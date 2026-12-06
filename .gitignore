@@ -1,6 +1,7 @@
 # Agent landmarks & local scratchpads
 AGENTS.md
 GEMINI.md
+.agents/
 internal/
 scratch/
 
