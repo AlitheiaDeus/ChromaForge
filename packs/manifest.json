@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "packs": [
+    "emergent-textures.js",
+    "emergent-shapes.js",
+    "emergent-effects.js"
+  ]
+}

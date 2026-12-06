@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Color Palette Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23120E0D'/%3E%3Cpolygon points='16,4 27,13 22,27 10,27 5,13' fill='%23EA580C'/%3E%3Cpolygon points='16,7 23,14 19,24 13,24 9,14' fill='%23FEF08A'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -304,6 +305,7 @@
           <option value="ui-light" class="bg-slab text-ash">UI Light</option>
           <option value="analogous" class="bg-slab text-ash">Analogous</option>
           <option value="triadic" class="bg-slab text-ash">Triadic</option>
+          <option value="wada-relational" id="opt-wada-relational" class="bg-slab text-ash hidden">Wada Relational</option>
         </select>
       </div>
 
@@ -337,6 +339,12 @@
           <polyline points="7 3 7 8 15 8"/>
         </svg>
         <span>Save / Load</span>
+      </button>
+
+      <!-- Quit Server Button (Visible only when served via serve.py) -->
+      <button id="btn-quit-server" title="Stop local ChromaForge server"
+        class="hidden forge-btn px-2.5 py-1 text-xs font-medium rounded-sm text-cinder hover:text-red-400">
+        Quit
       </button>
     </div>
   </header>
@@ -372,9 +380,9 @@
   <!-- 3. MAIN VIEWPORT STAGE + FLOATING MODE CONTROLS + BOTTOM STRIP        -->
   <!-- ===================================================================== -->
   <main id="main-frame" class="flex-1 relative overflow-hidden flex flex-col lava-underglow">
-    <!-- Floating Auxiliary Controls for Mosaic / Scatter / UI / Creature -->
+    <!-- In-Flow Auxiliary Controls for Mosaic / Scatter / UI / Creature (never overlaps stage) -->
     <div id="mode-aux-controls"
-      class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 basalt-slab px-3 py-1.5 rounded-sm flex flex-wrap items-center gap-3 text-xs border border-bronze shadow-2xl">
+      class="hidden w-full bg-cavern/95 border-b border-chisel px-3 py-1.5 flex flex-wrap items-center justify-center gap-2.5 text-xs shrink-0 z-20">
       <!-- Populated dynamically per view -->
     </div>
 
@@ -1003,6 +1011,7 @@
      */
     const STORAGE_KEY_SAVED = "chromaforge_studio_saved_v3";
     const STORAGE_KEY_PINNED = "chromaforge_studio_pinned_v3";
+    const STORAGE_KEY_PREFS = "chromaforge_studio_prefs_v1";
 
     const STARTER_PALETTES = [
       {
@@ -1057,8 +1066,136 @@
       dotsBackdrop: "dark", // 'dark' | 'gray' | 'light' | 'slot1'
       // Creature parameters
       creatureArchetype: "titan", // 'titan' | 'wraith' | 'construct'
-      dragSourceIndex: null
+      dragSourceIndex: null,
+      // Serve-only Emergent UI Lab settings
+      uiLab: {
+        seed: 1337,
+        textureId: "auto",
+        shapeId: "auto",
+        effectId: "auto",
+        specimenMode: false,
+        chained: true,
+        smartReuse: true,
+        wadaBaseOnly: false,
+        intensity: 0.55,
+        contour: 0.5
+      }
     };
+
+    /**
+     * Serve-Only ES Pack Registry & Core Bridge (no-op in standalone file:// mode)
+     */
+    const ChromaForgeCore = {
+      hexToOklch,
+      oklchToHex,
+      enforceOklchContrast,
+      getRelativeLuminance,
+      contrastRatio,
+      hexWithAlpha,
+      seededRng
+    };
+    window.ChromaForgeCore = ChromaForgeCore;
+
+    const ChromaForgePacks = {
+      loaded: false,
+      textures: new Map(),
+      shapes: new Map(),
+      effects: new Map(),
+      harmonizers: new Map(),
+      exporters: new Map(),
+      coreMod: null,
+      lastExportContext: null,
+      registerTexture(def) { if (def?.id) this.textures.set(def.id, def); },
+      registerShape(def) { if (def?.id) this.shapes.set(def.id, def); },
+      registerEffect(def) { if (def?.id) this.effects.set(def.id, def); },
+      registerHarmonizer(def) { if (def?.id) this.harmonizers.set(def.id, def); },
+      registerExporter(def) { if (def?.id) this.exporters.set(def.id, def); },
+      clearObservers() {
+        if (this.coreMod?.clearUiLabObservers) this.coreMod.clearUiLabObservers();
+      }
+    };
+    window.ChromaForgePacks = ChromaForgePacks;
+
+    function getAppPrefsPayload() {
+      return {
+        view: state.view,
+        seamless: state.seamless,
+        labelMode: state.labelMode,
+        baseDeltaE: state.baseDeltaE,
+        harmonyMode: state.harmonyMode,
+        uiLab: state.uiLab
+      };
+    }
+
+    function applyAppPrefs(prefs) {
+      if (!prefs || typeof prefs !== "object") return;
+      if (typeof prefs.view === "string" && VIEW_MODES.some(m => m.id === prefs.view)) state.view = prefs.view;
+      if (typeof prefs.seamless === "boolean") state.seamless = prefs.seamless;
+      if (["hover", "always", "off"].includes(prefs.labelMode)) state.labelMode = prefs.labelMode;
+      if (typeof prefs.baseDeltaE === "number") state.baseDeltaE = prefs.baseDeltaE;
+      if (typeof prefs.harmonyMode === "string") state.harmonyMode = prefs.harmonyMode;
+      if (prefs.uiLab && typeof prefs.uiLab === "object") Object.assign(state.uiLab, prefs.uiLab);
+    }
+
+    function saveAppPrefs() {
+      const payload = getAppPrefsPayload();
+      try {
+        localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify(payload));
+      } catch (e) {}
+      if (window.location.protocol !== "file:") {
+        try {
+          fetch("/api/prefs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function saveUiLabPrefs() {
+      saveAppPrefs();
+    }
+
+    async function loadChromaForgePacks() {
+      if (window.location.protocol === "file:") return;
+      try {
+        try {
+          const prefsRes = await fetch("/api/prefs", { cache: "no-store" });
+          if (prefsRes.ok) {
+            const prefs = await prefsRes.json();
+            applyAppPrefs(prefs);
+          }
+        } catch (e) {}
+
+        const res = await fetch("./packs/manifest.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const manifest = await res.json();
+        const packList = Array.isArray(manifest?.packs) ? manifest.packs : [];
+        if (packList.length === 0) return;
+
+        ChromaForgePacks.coreMod = await import("./packs/emergent-core.js");
+        for (const packFile of packList) {
+          const mod = await import(`./packs/${packFile}`);
+          if (typeof mod?.register === "function") {
+            mod.register(ChromaForgePacks);
+          }
+        }
+        ChromaForgePacks.loaded = true;
+        const wadaOpt = document.getElementById("opt-wada-relational");
+        if (wadaOpt && ChromaForgePacks.harmonizers.has("wada-relational")) {
+          wadaOpt.classList.remove("hidden");
+        }
+        const hSel = document.getElementById("harmony-select");
+        const gSel = document.getElementById("guard-select");
+        if (hSel) hSel.value = state.harmonyMode;
+        if (gSel) gSel.value = String(state.baseDeltaE);
+        renderViewSwitcher();
+        renderAll();
+      } catch (e) {
+        // Keep standalone mode silently intact if packs are absent
+      }
+    }
 
     let uidCounter = 1;
     function nextSlotId() {
@@ -1226,6 +1363,7 @@
 
       let nextSlots;
       if (state.harmonyMode === "random" || state.harmonyMode === "ui-rand") {
+        ChromaForgePacks.lastWadaChord = null;
         nextSlots = state.slots.map(slot => {
           if (slot.locked) return { ...slot };
           const newHex = generateDistinctColor(acceptedLabs, threshold);
@@ -1271,8 +1409,11 @@
             acceptedLabs.push(hexToLab(chosenHex));
             return { ...slot, hex: chosenHex };
           });
+        } else if (state.harmonyMode === "wada-relational" && ChromaForgePacks.harmonizers.has("wada-relational")) {
+          nextSlots = ChromaForgePacks.harmonizers.get("wada-relational").generate(state.slots, ChromaForgeCore, ChromaForgePacks);
         } else {
-          // ui-dark or ui-light
+          ChromaForgePacks.lastWadaChord = null;
+          // ui-dark or ui-light (also fallback if wada-relational not loaded)
           const isDark = state.harmonyMode === "ui-dark";
           const accentH = (baseH + 145 + (Math.random() - 0.5) * 50 + 360) % 360;
           const urgentH = 22 + Math.random() * 18;
@@ -2044,45 +2185,356 @@
      * 11. VIEW MODE 3: UI MOCKUP (CLEAN INTERACTIVE APPLICATION PREVIEW)
      * =========================================================================
      */
+    function resolveUiLabSelection(profile) {
+      const texKeys = [...ChromaForgePacks.textures.keys()];
+      const shpKeys = [...ChromaForgePacks.shapes.keys()];
+      const fxKeys = [...ChromaForgePacks.effects.keys()];
+      const pick = (id, list, offset) => {
+        if (id === "none" || list.length === 0) return "none";
+        if (id !== "auto" && list.includes(id)) return id;
+        const idx = Math.abs((state.uiLab.seed + offset + Math.round(profile.meanChroma * 100)) % list.length);
+        return list[idx];
+      };
+      return {
+        textureId: pick(state.uiLab.textureId, texKeys, 0),
+        shapeId: pick(state.uiLab.shapeId, shpKeys, 1),
+        effectId: pick(state.uiLab.effectId, fxKeys, 2)
+      };
+    }
+
+    function applyEmergentSurface(wrapperEl, surfaceEl, meta, resolved, profile, sampleOutputs) {
+      if (!ChromaForgePacks.loaded || !ChromaForgePacks.coreMod) return;
+      const { hashSeed } = ChromaForgePacks.coreMod;
+      const elSeed = hashSeed(state.uiLab.seed, meta.key);
+      const ctx = {
+        key: meta.key,
+        elSeed,
+        baseSeed: state.uiLab.seed,
+        surface: meta,
+        profile,
+        intensity: state.uiLab.intensity,
+        contour: state.uiLab.contour,
+        core: ChromaForgeCore
+      };
+
+      const texDef = resolved.textureId !== "none" ? ChromaForgePacks.textures.get(resolved.textureId) : null;
+      // Keep the outer viewport shell rectangular; docked panels use cornersMask on open edges only
+      const shpDef = (meta.role !== "shell" && resolved.shapeId !== "none") ? ChromaForgePacks.shapes.get(resolved.shapeId) : null;
+      const fxDef = resolved.effectId !== "none" ? ChromaForgePacks.effects.get(resolved.effectId) : null;
+
+      const texture = texDef ? texDef.apply(surfaceEl, ctx) : null;
+      const shape = shpDef ? shpDef.apply(surfaceEl, ctx) : null;
+      const effect = fxDef ? fxDef.apply(wrapperEl || surfaceEl, surfaceEl, ctx) : null;
+      if (sampleOutputs) {
+        sampleOutputs.push({ key: meta.key, texture, shape, effect });
+      }
+    }
+
+    function renderUiSpecimenView(wrapper, colors, profile) {
+      const { bg, bgAccent, plainText, urgentText, panel, button, buttonFg, mutedText, border, accent2 } = colors;
+      const texKeys = [...ChromaForgePacks.textures.keys()];
+      const shpKeys = [...ChromaForgePacks.shapes.keys()];
+      const fxKeys = [...ChromaForgePacks.effects.keys()];
+      const grid = document.createElement("div");
+      grid.className = "w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-4";
+      grid.style.color = plainText;
+
+      const count = Math.max(4, texKeys.length);
+      const sampleOutputs = [];
+      for (let i = 0; i < count; i++) {
+        const texId = texKeys[i % texKeys.length] || "none";
+        const shpId = shpKeys[i % shpKeys.length] || "none";
+        const fxId = fxKeys[i % fxKeys.length] || "none";
+
+        const cardWrap = document.createElement("div");
+        cardWrap.className = "flex flex-col";
+        const card = document.createElement("div");
+        card.style.backgroundColor = i % 2 === 0 ? panel : bgAccent;
+        card.style.borderColor = state.seamless ? "transparent" : border;
+        card.className = `${state.seamless ? "" : "border"} p-5 flex flex-col justify-between gap-4 min-h-[190px]`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono uppercase tracking-wider" style="color:${mutedText}">Variant ${i + 1}</span>
+            <span class="text-[11px] font-mono px-2 py-0.5" style="background:${bg}; color:${accent2}">${texId} · ${shpId}</span>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold">Emergent Surface Specimen</h3>
+            <p class="text-xs mt-1 leading-relaxed" style="color:${mutedText}">
+              Unique seed #${i + 1} evaluated in 1:1 CSS pixel space with ${fxId} depth.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs font-medium" style="color:${i === 2 ? urgentText : plainText}">Contrast Check</span>
+            <button type="button" class="px-3 py-1.5 text-xs font-semibold cursor-pointer" style="background:${button}; color:${buttonFg}">Inspect</button>
+          </div>
+        `;
+        cardWrap.appendChild(card);
+        grid.appendChild(cardWrap);
+
+        applyEmergentSurface(
+          cardWrap,
+          card,
+          { key: `specimen-${i}`, role: "card", bgHex: i % 2 === 0 ? panel : bgAccent, fgHex: plainText, accentHex: accent2, borderHex: border },
+          { textureId: texId, shapeId: shpId, effectId: fxId },
+          profile,
+          sampleOutputs
+        );
+      }
+
+      ChromaForgePacks.lastExportContext = {
+        slots: state.slots,
+        uiLab: state.uiLab,
+        resolved: { textureId: "specimen", shapeId: "specimen", effectId: "specimen" },
+        sampleOutputs
+      };
+      wrapper.appendChild(grid);
+    }
+
+    function pickBestSlotHex(slots, scoreFn, minScore = -Infinity) {
+      if (!slots || !slots.length) return null;
+      let bestHex = null;
+      let bestScore = minScore;
+      for (const s of slots) {
+        const sc = scoreFn(s.hex, getRelativeLuminance(s.hex), hexToOklch(s.hex));
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestHex = s.hex;
+        }
+      }
+      return bestHex;
+    }
+
+    function resolveUiRoleColors(slots) {
+      const n = slots.length;
+      const pickAccentFallback = (againstBg, excludeHex) =>
+        pickBestSlotHex(slots, (hex, lum, ok) => {
+          const cr = contrastRatio(hex, againstBg);
+          const diffPenalty = hex === excludeHex ? -3 : 0;
+          return ok.C * 8.0 + Math.min(cr, 6) * 0.45 + diffPenalty;
+        }) || slots[n - 1]?.hex || againstBg;
+
+      if (!state.uiLab.smartReuse) {
+        const bg = slots[0]?.hex || "#0F1115";
+        const bgAccent = slots[1]?.hex || bg;
+        const plainText = slots[2]?.hex || pickBestSlotHex(slots, hex => contrastRatio(hex, bg), 4.2) || getContrastText(bg);
+        const panel = slots[4]?.hex || bgAccent;
+        const button = slots[6]?.hex || pickAccentFallback(bg, plainText);
+        const urgentText = slots[3]?.hex || pickBestSlotHex(slots, (hex, lum, ok) => {
+          const warm = (ok.H <= 50 || ok.H >= 320) ? 2.0 : 0;
+          return warm + ok.C * 6.0 + Math.min(contrastRatio(hex, panel), 6) * 0.35;
+        }) || button;
+        const hover = slots[5]?.hex || hexWithAlpha(plainText, 0.12);
+        const mutedText = slots[7]?.hex || hexWithAlpha(plainText, 0.65);
+        const border = slots[8]?.hex || (state.seamless ? "transparent" : hexWithAlpha(plainText, 0.18));
+        const accent2 = slots[9]?.hex || pickAccentFallback(panel, button);
+        return { bg, bgAccent, plainText, urgentText, panel, hover, button, buttonFg: getContrastText(button), mutedText, border, accent2 };
+      }
+
+      // Smart Reuse mode: pick best-fitting slots with reuse so clashing outliers aren't forced into UI roles
+      const avgLum = slots.reduce((acc, s) => acc + getRelativeLuminance(s.hex), 0) / Math.max(1, n);
+      const isDark = avgLum < 0.42;
+
+      const bg = (slots[0]?.locked ? slots[0].hex : null)
+        || pickBestSlotHex(slots, (hex, lum, ok) => (isDark ? -lum : lum) * 2.4 - ok.C * 2.6)
+        || "#0F1115";
+      const bgLum = getRelativeLuminance(bg);
+
+      const panel = (slots[4]?.locked ? slots[4].hex : null)
+        || pickBestSlotHex(slots, (hex, lum, ok) => {
+          const d = Math.abs(lum - bgLum);
+          if (d > 0.38) return -10; // Never force a stark outlier into panel
+          const stepBonus = d >= 0.02 && d <= 0.16 ? 1.5 : 0;
+          return stepBonus - Math.abs(d - 0.06) * 4.0 - ok.C * 2.0;
+        })
+        || bg;
+      const panelLum = getRelativeLuminance(panel);
+
+      const bgAccent = (slots[1]?.locked ? slots[1].hex : null)
+        || pickBestSlotHex(slots, (hex, lum, ok) => {
+          const d = Math.abs(lum - bgLum);
+          if (d > 0.35) return -10;
+          return -Math.abs(d - 0.04) * 3.5 - ok.C * 1.8;
+        })
+        || panel;
+
+      const plainText = (slots[2]?.locked ? slots[2].hex : null)
+        || pickBestSlotHex(slots, (hex, lum, ok) => {
+          const cr = Math.min(contrastRatio(hex, bg), contrastRatio(hex, panel));
+          return cr >= 4.5 ? cr - ok.C * 1.5 : -10;
+        }, -5)
+        || getContrastText(panel);
+
+      const button = (slots[6]?.locked ? slots[6].hex : null)
+        || pickBestSlotHex(slots, (hex, lum, ok) => {
+          if (hex === bg || hex === panel) return -8;
+          const cr = contrastRatio(hex, bg);
+          return (cr >= 2.8 ? 2.0 : 0) + ok.C * 8.5 + Math.min(cr, 6) * 0.4;
+        })
+        || pickAccentFallback(bg, plainText);
+
+      const urgentText = (slots[3]?.locked ? slots[3].hex : null)
+        || pickBestSlotHex(slots, (hex, lum, ok) => {
+          const cr = contrastRatio(hex, panel);
+          if (cr < 3.0) return -10;
+          const warm = (ok.H <= 50 || ok.H >= 320) ? 2.4 : 0;
+          return warm + ok.C * 7.0 + Math.min(cr, 6) * 0.3;
+        }, -5)
+        || button;
+
+      const accent2 = (slots[9]?.locked ? slots[9].hex : null)
+        || pickBestSlotHex(slots, (hex, lum, ok) => {
+          if (hex === bg || hex === panel) return -8;
+          const cr = contrastRatio(hex, panel);
+          const distinct = hex !== button ? 1.5 : 0;
+          return distinct + ok.C * 7.5 + (cr >= 2.6 ? 1.5 : 0);
+        })
+        || button;
+
+      const hoverCandidate = (slots[5]?.locked ? slots[5].hex : null)
+        || pickBestSlotHex(slots, (hex, lum, ok) => {
+          const d = Math.abs(lum - panelLum);
+          if (hex === bg || hex === panel || d > 0.28) return -10;
+          return -Math.abs(d - 0.08) * 4.0 - ok.C * 1.5;
+        }, -2);
+      const hover = hoverCandidate || hexWithAlpha(plainText, 0.12);
+
+      const mutedCandidate = (slots[7]?.locked ? slots[7].hex : null)
+        || pickBestSlotHex(slots, (hex, lum, ok) => {
+          const cr = contrastRatio(hex, panel);
+          if (cr < 2.3 || cr > 6.5) return -10;
+          return 2.0 - ok.C * 2.5;
+        }, -2);
+      const mutedText = mutedCandidate || hexWithAlpha(plainText, 0.65);
+
+      const border = state.seamless
+        ? "transparent"
+        : ((slots[8]?.locked ? slots[8].hex : null) || hexWithAlpha(plainText, 0.2));
+
+      return { bg, bgAccent, plainText, urgentText, panel, hover, button, buttonFg: getContrastText(button), mutedText, border, accent2 };
+    }
+
+    /** Pick a legible text/accent color for a specific surface background from active slots. */
+    function pickSurfaceText(surfaceBgHex, slots, preferredHex, minRatio = 4.5, fallbackOpaque = true) {
+      const bg = (!surfaceBgHex || surfaceBgHex === "transparent" || String(surfaceBgHex).startsWith("rgba("))
+        ? (slots[0]?.hex || "#181B22")
+        : surfaceBgHex;
+      if (preferredHex && !String(preferredHex).startsWith("rgba(") && contrastRatio(preferredHex, bg) >= minRatio) {
+        return preferredHex;
+      }
+      const bestFromPalette = pickBestSlotHex(slots, (hex) => {
+        const cr = contrastRatio(hex, bg);
+        return cr >= minRatio ? cr : -10 + cr;
+      }, minRatio - 0.01);
+      if (bestFromPalette) return bestFromPalette;
+      return fallbackOpaque ? getContrastText(bg) : preferredHex;
+    }
+
     function renderUiMockupView(container) {
       const slots = state.slots;
       const n = slots.length;
+      const hasWadaChord = Boolean(state.harmonyMode === "wada-relational" && ChromaForgePacks.lastWadaChord?.colors?.length);
+      const effectiveSlots = (hasWadaChord && state.uiLab.wadaBaseOnly)
+        ? ChromaForgePacks.lastWadaChord.colors.map((hex, i) => ({ id: `wada_${i}`, hex, locked: false }))
+        : slots;
+      const { bg, bgAccent, plainText, urgentText, panel, hover, button, buttonFg, mutedText, border, accent2 } = resolveUiRoleColors(effectiveSlots);
 
-      const bg = slots[0]?.hex || "#0F1115";
-      const bgAccent = slots[1]?.hex || (getRelativeLuminance(bg) > 0.4 ? "#E5E7EB" : "#181B22");
-      const plainText = slots[2]?.hex || getContrastText(bg);
-      const urgentText = slots[3]?.hex || "#EF4444";
-      const panel = slots[4]?.hex || bgAccent;
-      const hover = slots[5]?.hex || hexWithAlpha(plainText, 0.12);
-      const button = slots[6]?.hex || "#F59E0B";
-      const buttonFg = getContrastText(button);
-      const mutedText = slots[7]?.hex || hexWithAlpha(plainText, 0.62);
-      const border = slots[8]?.hex || (state.seamless ? "transparent" : hexWithAlpha(plainText, 0.16));
-      const accent2 = slots[9]?.hex || button;
+      // Per-surface legible text/accent pairs derived from effectiveSlots
+      const bgText = pickSurfaceText(bg, effectiveSlots, plainText, 4.5);
+      const bgMuted = pickSurfaceText(bg, effectiveSlots, null, 3.6, false) || hexWithAlpha(bgText, 0.74);
+      const sidebarText = pickSurfaceText(bgAccent, effectiveSlots, plainText, 4.5);
+      const sidebarMuted = pickSurfaceText(bgAccent, effectiveSlots, null, 3.6, false) || hexWithAlpha(sidebarText, 0.74);
+      const panelText = pickSurfaceText(panel, effectiveSlots, plainText, 4.5);
+      const panelMuted = pickSurfaceText(panel, effectiveSlots, null, 3.6, false) || hexWithAlpha(panelText, 0.74);
+      const panelAccent = pickSurfaceText(panel, effectiveSlots, accent2, 3.0);
+      const panelUrgent = pickSurfaceText(panel, effectiveSlots, urgentText, 3.2);
+      const alertText = pickSurfaceText(bgAccent, effectiveSlots, plainText, 4.5);
+      const alertUrgent = pickSurfaceText(bgAccent, effectiveSlots, urgentText, 3.2);
+
+      const packsActive = Boolean(ChromaForgePacks.loaded && ChromaForgePacks.coreMod);
+      const profile = packsActive ? ChromaForgePacks.coreMod.analyzePaletteProfile(slots, ChromaForgeCore) : null;
+      const resolved = packsActive ? resolveUiLabSelection(profile) : null;
+      const sampleOutputs = [];
 
       const wrapper = document.createElement("div");
-      wrapper.className = "w-full h-full overflow-y-auto p-3 sm:p-6 pt-14 flex flex-col items-center justify-center gap-3 relative";
+      wrapper.className = "w-full h-full overflow-y-auto p-3 sm:p-6 flex flex-col items-center gap-3 relative";
 
       const toolbar = document.createElement("div");
-      toolbar.className = "w-full max-w-5xl flex justify-end";
+      toolbar.className = "w-full max-w-5xl flex flex-wrap items-center justify-between gap-2";
+
+      const wadaInfo = document.createElement("div");
+      wadaInfo.className = "flex flex-wrap items-center gap-1.5";
+      if (hasWadaChord) {
+        const chord = ChromaForgePacks.lastWadaChord;
+        const badge = document.createElement("span");
+        badge.className = "text-[11px] font-mono text-cinder mr-1";
+        badge.textContent = `Wada Base (${chord.size}):`;
+        wadaInfo.appendChild(badge);
+        chord.colors.forEach(hex => {
+          const sw = document.createElement("button");
+          sw.type = "button";
+          sw.className = "flex items-center gap-1 carved-recess px-1.5 py-0.5 text-[10px] font-mono text-ash hover:border-magma rounded-sm cursor-pointer";
+          sw.title = `Wada base pigment ${hex} — click to copy`;
+          sw.innerHTML = `<span class="w-2.5 h-2.5 inline-block border border-white/20" style="background:${hex}"></span><span>${hex}</span>`;
+          sw.onclick = () => copyTextToClipboard(hex, `Copied Wada base ${hex}`);
+          wadaInfo.appendChild(sw);
+        });
+        const fitWadaBtn = document.createElement("button");
+        fitWadaBtn.type = "button";
+        fitWadaBtn.className = `forge-btn px-2 py-0.5 text-[10px] font-mono rounded-sm ml-1 ${state.uiLab.wadaBaseOnly ? "forge-btn-active" : "text-cinder"}`;
+        fitWadaBtn.title = "Fit only the 2–4 raw Wada base colors onto the UI mockup";
+        fitWadaBtn.textContent = state.uiLab.wadaBaseOnly ? "Preview: Wada Base" : "Fit Wada Base";
+        fitWadaBtn.onclick = () => {
+          state.uiLab.wadaBaseOnly = !state.uiLab.wadaBaseOnly;
+          saveUiLabPrefs();
+          renderStage();
+        };
+        wadaInfo.appendChild(fitWadaBtn);
+      }
+      toolbar.appendChild(wadaInfo);
+
+      const toolbarRight = document.createElement("div");
+      toolbarRight.className = "flex items-center gap-2 ml-auto";
+
+      const reuseBtn = document.createElement("button");
+      reuseBtn.className = `forge-btn px-3 py-1.5 text-xs font-mono rounded-sm ${state.uiLab.smartReuse ? "forge-btn-active" : "text-cinder"}`;
+      reuseBtn.title = "Smart Reuse picks best-fitting colors from your palette with reuse (ignores clashing outliers) instead of forcing 1:1 slots";
+      reuseBtn.textContent = state.uiLab.smartReuse ? "Fit: Smart Reuse" : "Fit: 1:1 Slots";
+      reuseBtn.addEventListener("click", () => {
+        state.uiLab.smartReuse = !state.uiLab.smartReuse;
+        saveUiLabPrefs();
+        renderStage();
+      });
+      toolbarRight.appendChild(reuseBtn);
+
       const autoFitBtn = document.createElement("button");
       autoFitBtn.id = "btn-auto-fit-roles";
       autoFitBtn.className = "forge-btn px-3 py-1.5 text-xs font-mono rounded-sm flex items-center gap-1.5";
       autoFitBtn.title = "Sort unlocked palette slots into optimal UI roles";
       autoFitBtn.textContent = "Auto-Fit Roles";
       autoFitBtn.addEventListener("click", () => autoFitUiSlots(true));
-      toolbar.appendChild(autoFitBtn);
+      toolbarRight.appendChild(autoFitBtn);
+      toolbar.appendChild(toolbarRight);
       wrapper.appendChild(toolbar);
+
+      if (packsActive && state.uiLab.specimenMode) {
+        renderUiSpecimenView(wrapper, { bg, bgAccent, plainText: panelText, urgentText: panelUrgent, panel, button, buttonFg, mutedText: panelMuted, border, accent2: panelAccent }, profile);
+        container.appendChild(wrapper);
+        return;
+      }
+
+      const mockupOuter = document.createElement("div");
+      mockupOuter.className = "w-full max-w-5xl my-auto";
 
       const mockup = document.createElement("div");
       mockup.style.backgroundColor = bg;
-      mockup.style.color = plainText;
+      mockup.style.color = bgText;
       mockup.style.borderColor = state.seamless ? "transparent" : border;
-      mockup.className = `w-full max-w-5xl min-h-[440px] ${state.seamless ? "" : "border-2"} shadow-2xl overflow-hidden flex flex-col md:flex-row rounded-sm`;
+      mockup.className = `w-full min-h-[440px] ${state.seamless ? "" : "border-2"} ${packsActive ? "" : "shadow-2xl rounded-sm"} overflow-hidden flex flex-col md:flex-row`;
 
       // Sidebar (BG Accent)
       const sidebar = document.createElement("aside");
       sidebar.style.backgroundColor = bgAccent;
+      sidebar.style.color = sidebarText;
       sidebar.style.borderColor = border;
       sidebar.className = `w-full md:w-56 p-4 flex flex-col justify-between gap-4 ${state.seamless ? "" : "border-b md:border-b-0 md:border-r"}`;
 
@@ -2108,18 +2560,18 @@
         row.className = "px-3 py-2 rounded-sm text-xs font-medium flex items-center justify-between cursor-pointer transition-colors";
         if (item.active) {
           row.style.backgroundColor = hover;
-          row.style.color = plainText;
+          row.style.color = sidebarText;
         } else {
-          row.style.color = mutedText;
+          row.style.color = sidebarMuted;
         }
         row.addEventListener("mouseenter", () => {
           row.style.backgroundColor = hover;
-          row.style.color = plainText;
+          row.style.color = sidebarText;
         });
         row.addEventListener("mouseleave", () => {
           if (!item.active) {
             row.style.backgroundColor = "transparent";
-            row.style.color = mutedText;
+            row.style.color = sidebarMuted;
           }
         });
         row.innerHTML = `<span>${item.label}</span>${item.active ? `<span class="w-1.5 h-1.5 rounded-full" style="background:${button}"></span>` : ""}`;
@@ -2129,19 +2581,21 @@
       sidebar.appendChild(navTop);
 
       // Urgent Banner inside Sidebar
+      const alertWrap = document.createElement("div");
       const alertBox = document.createElement("div");
       alertBox.style.backgroundColor = hexWithAlpha(urgentText, 0.14);
       alertBox.style.borderColor = state.seamless ? "transparent" : urgentText;
-      alertBox.className = `${state.seamless ? "" : "border"} p-3 rounded-sm text-xs space-y-1`;
+      alertBox.className = `${(state.seamless || packsActive) ? "" : "border"} p-3 ${packsActive ? "" : "rounded-sm"} text-xs space-y-1`;
       alertBox.innerHTML = `
-        <div class="font-semibold flex items-center gap-1.5" style="color:${urgentText}">
+        <div class="font-semibold flex items-center gap-1.5" style="color:${alertUrgent}">
           <span>●</span><span>Urgent Notice</span>
         </div>
-        <p class="text-[11px] leading-relaxed" style="color:${plainText}">
+        <p class="text-[11px] leading-relaxed" style="color:${alertText}">
           2 tasks require review before deployment.
         </p>
       `;
-      sidebar.appendChild(alertBox);
+      alertWrap.appendChild(alertBox);
+      sidebar.appendChild(alertWrap);
       mockup.appendChild(sidebar);
 
       // Main Content Area
@@ -2151,20 +2605,58 @@
       // Header row with Primary Button
       const header = document.createElement("div");
       header.className = "flex flex-wrap items-center justify-between gap-3";
-      header.innerHTML = `
-        <div>
-          <h2 class="text-base font-semibold">Project Overview</h2>
-          <p class="text-xs" style="color:${mutedText}">Live preview of your active palette tokens</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" style="background:${panel}; color:${plainText}; border-color:${border}" class="px-3 py-1.5 text-xs font-medium rounded-sm ${state.seamless ? "" : "border"} cursor-pointer">
-            Filter
-          </button>
-          <button type="button" style="background:${button}; color:${buttonFg}" class="px-3.5 py-1.5 text-xs font-semibold rounded-sm shadow-sm cursor-pointer">
-            New Release
-          </button>
-        </div>
+      const headerLeft = document.createElement("div");
+      headerLeft.innerHTML = `
+        <h2 class="text-base font-semibold" style="color:${bgText}">Project Overview</h2>
+        <p class="text-xs" style="color:${bgMuted}">Live preview of your active palette tokens</p>
       `;
+      const headerActions = document.createElement("div");
+      headerActions.className = "flex items-center gap-2";
+
+      const btnGhostWrap = document.createElement("div");
+      const btnGhost = document.createElement("button");
+      btnGhost.type = "button";
+      btnGhost.style.background = "transparent";
+      btnGhost.style.color = bgText;
+      btnGhost.className = `px-2.5 py-1.5 text-xs font-medium opacity-80 hover:opacity-100 ${packsActive ? "" : "rounded-sm"} cursor-pointer`;
+      btnGhost.textContent = "Docs";
+      btnGhostWrap.appendChild(btnGhost);
+
+      const btnFilterWrap = document.createElement("div");
+      const btnFilter = document.createElement("button");
+      btnFilter.type = "button";
+      btnFilter.style.background = panel;
+      btnFilter.style.color = panelText;
+      btnFilter.style.borderColor = border;
+      btnFilter.className = `px-3 py-1.5 text-xs font-medium ${packsActive ? "" : "rounded-sm"} ${(state.seamless || packsActive) ? "" : "border"} cursor-pointer`;
+      btnFilter.textContent = "Filter";
+      btnFilterWrap.appendChild(btnFilter);
+
+      const btnUrgentWrap = document.createElement("div");
+      const btnUrgent = document.createElement("button");
+      btnUrgent.type = "button";
+      btnUrgent.style.background = hexWithAlpha(urgentText, 0.16);
+      btnUrgent.style.color = pickSurfaceText(bg, effectiveSlots, urgentText, 3.2);
+      btnUrgent.style.borderColor = state.seamless ? "transparent" : urgentText;
+      btnUrgent.className = `px-3 py-1.5 text-xs font-medium ${packsActive ? "" : "rounded-sm"} ${(state.seamless || packsActive) ? "" : "border"} cursor-pointer`;
+      btnUrgent.textContent = "Archive";
+      btnUrgentWrap.appendChild(btnUrgent);
+
+      const btnPrimaryWrap = document.createElement("div");
+      const btnPrimary = document.createElement("button");
+      btnPrimary.type = "button";
+      btnPrimary.style.background = button;
+      btnPrimary.style.color = buttonFg;
+      btnPrimary.className = `px-3.5 py-1.5 text-xs font-semibold ${packsActive ? "" : "rounded-sm shadow-sm"} cursor-pointer`;
+      btnPrimary.textContent = "New Release";
+      btnPrimaryWrap.appendChild(btnPrimary);
+
+      headerActions.appendChild(btnGhostWrap);
+      headerActions.appendChild(btnFilterWrap);
+      headerActions.appendChild(btnUrgentWrap);
+      headerActions.appendChild(btnPrimaryWrap);
+      header.appendChild(headerLeft);
+      header.appendChild(headerActions);
       content.appendChild(header);
 
       // Stat Cards (UI Panel)
@@ -2175,19 +2667,24 @@
         { title: "Response Time", val: "142 ms", tag: "Optimal", urgent: false },
         { title: "Open Alerts", val: "3", tag: "Action Needed", urgent: true }
       ];
-      stats.forEach(st => {
+      const statCards = [];
+      stats.forEach((st, idx) => {
+        const cWrap = document.createElement("div");
         const c = document.createElement("div");
         c.style.backgroundColor = panel;
+        c.style.color = panelText;
         c.style.borderColor = border;
-        c.className = `${state.seamless ? "" : "border rounded-sm"} p-3.5 flex flex-col justify-between`;
+        c.className = `${(state.seamless || packsActive) ? "" : "border"} ${packsActive ? "" : "rounded-sm"} p-3.5 flex flex-col justify-between h-full`;
         c.innerHTML = `
-          <span class="text-[11px]" style="color:${mutedText}">${st.title}</span>
+          <span class="text-[11px]" style="color:${panelMuted}">${st.title}</span>
           <div class="flex items-baseline justify-between mt-2">
-            <span class="text-lg font-bold" style="color:${st.urgent ? urgentText : plainText}">${st.val}</span>
-            <span class="text-[11px] font-medium" style="color:${st.urgent ? urgentText : accent2}">${st.tag}</span>
+            <span class="text-lg font-bold" style="color:${st.urgent ? panelUrgent : panelText}">${st.val}</span>
+            <span class="text-[11px] font-medium" style="color:${st.urgent ? panelUrgent : panelAccent}">${st.tag}</span>
           </div>
         `;
-        cardsGrid.appendChild(c);
+        cWrap.appendChild(c);
+        cardsGrid.appendChild(cWrap);
+        statCards.push({ wrap: cWrap, el: c, key: `stat-${idx}`, urgent: st.urgent });
       });
       content.appendChild(cardsGrid);
 
@@ -2196,10 +2693,13 @@
       bottomSplit.className = `grid grid-cols-1 lg:grid-cols-12 ${state.seamless ? "gap-0" : "gap-4"} flex-1`;
 
       // Interactive Hover List
+      const listWrap = document.createElement("div");
+      listWrap.className = "lg:col-span-7 flex";
       const listPanel = document.createElement("div");
       listPanel.style.backgroundColor = panel;
+      listPanel.style.color = panelText;
       listPanel.style.borderColor = border;
-      listPanel.className = `lg:col-span-7 ${state.seamless ? "" : "border rounded-sm"} p-4 flex flex-col justify-between`;
+      listPanel.className = `w-full ${(state.seamless || packsActive) ? "" : "border"} ${packsActive ? "" : "rounded-sm"} p-4 flex flex-col justify-between`;
       listPanel.innerHTML = `<div class="text-xs font-semibold mb-2">Recent Items (Hover to test highlight)</div>`;
 
       const listRows = document.createElement("div");
@@ -2216,18 +2716,22 @@
         r.addEventListener("mouseleave", () => { r.style.backgroundColor = "transparent"; });
         r.innerHTML = `
           <span class="font-medium">${item.name}</span>
-          <span class="font-mono text-[11px] font-semibold" style="color:${item.urgent ? urgentText : mutedText}">${item.status}</span>
+          <span class="font-mono text-[11px] font-semibold" style="color:${item.urgent ? panelUrgent : panelMuted}">${item.status}</span>
         `;
         listRows.appendChild(r);
       });
       listPanel.appendChild(listRows);
-      bottomSplit.appendChild(listPanel);
+      listWrap.appendChild(listPanel);
+      bottomSplit.appendChild(listWrap);
 
       // Palette Distribution Bar Preview (uses all N colors)
+      const chartWrap = document.createElement("div");
+      chartWrap.className = "lg:col-span-5 flex";
       const chartPanel = document.createElement("div");
       chartPanel.style.backgroundColor = panel;
+      chartPanel.style.color = panelText;
       chartPanel.style.borderColor = border;
-      chartPanel.className = `lg:col-span-5 ${state.seamless ? "" : "border rounded-sm"} p-4 flex flex-col justify-between`;
+      chartPanel.className = `w-full ${(state.seamless || packsActive) ? "" : "border"} ${packsActive ? "" : "rounded-sm"} p-4 flex flex-col justify-between`;
       chartPanel.innerHTML = `<div class="text-xs font-semibold mb-2">All ${n} Palette Colors</div>`;
 
       const barsWrap = document.createElement("div");
@@ -2243,12 +2747,100 @@
         barsWrap.appendChild(bar);
       });
       chartPanel.appendChild(barsWrap);
-      bottomSplit.appendChild(chartPanel);
+      chartWrap.appendChild(chartPanel);
+      bottomSplit.appendChild(chartWrap);
 
       content.appendChild(bottomSplit);
-      mockup.appendChild(content);
-      wrapper.appendChild(mockup);
+
+      // Soft-Docked Inspector Drawer + Hovering Floating Card (cleanly stacked with zero awkward overlap)
+      const mainBody = document.createElement("div");
+      mainBody.className = "flex-1 flex flex-col lg:flex-row min-w-0 relative";
+      mainBody.appendChild(content);
+
+      const softDrawerWrap = document.createElement("div");
+      softDrawerWrap.className = `w-full lg:w-56 p-3 ${state.seamless ? "" : "lg:pl-0"} flex flex-col gap-3 justify-between`;
+      const softDrawerHolder = document.createElement("div");
+      softDrawerHolder.className = "flex-1 flex";
+      const softDrawer = document.createElement("aside");
+      softDrawer.style.backgroundColor = bgAccent;
+      softDrawer.style.color = sidebarText;
+      softDrawer.style.borderColor = border;
+      softDrawer.className = `w-full ${(state.seamless || packsActive) ? "" : "border"} ${packsActive ? "" : "rounded-sm"} p-3.5 flex flex-col justify-start gap-4`;
+      const chipBg1 = hover;
+      const chipFg1 = pickSurfaceText(bgAccent, effectiveSlots, sidebarText, 4.5);
+      const chipBg2 = button;
+      const chipFg2 = buttonFg;
+      const drawerAccent = pickSurfaceText(bgAccent, effectiveSlots, accent2, 3.0);
+      softDrawer.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider" style="color:${sidebarMuted}">Soft-Docked</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5" style="background:${hexWithAlpha(drawerAccent, 0.16)}; color:${drawerAccent}">Live</span>
+          </div>
+          <div class="text-xs font-medium">Inspector Drawer</div>
+          <div class="text-[11px] space-y-1" style="color:${sidebarMuted}">
+            <div class="flex justify-between"><span>Tokens</span><span style="color:${sidebarText}">${effectiveSlots.length}</span></div>
+            <div class="flex justify-between"><span>Contrast</span><span style="color:${drawerAccent}">AA+</span></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          <span class="text-[10px] font-mono px-2 py-0.5" style="background:${chipBg1}; color:${chipFg1}">Chip A</span>
+          <span class="text-[10px] font-mono px-2 py-0.5" style="background:${chipBg2}; color:${chipFg2}">Chip B</span>
+        </div>
+      `;
+      softDrawerHolder.appendChild(softDrawer);
+      softDrawerWrap.appendChild(softDrawerHolder);
+
+      // Hovering Floating Card (cleanly placed below soft-drawer with subtle elevation)
+      const floatWrap = document.createElement("div");
+      floatWrap.className = "w-full";
+      const floatCard = document.createElement("div");
+      floatCard.style.backgroundColor = panel;
+      floatCard.style.color = panelText;
+      floatCard.style.borderColor = state.seamless ? "transparent" : accent2;
+      floatCard.className = `${(state.seamless || packsActive) ? "" : "border"} ${packsActive ? "" : "rounded-sm shadow-xl"} p-3 text-xs space-y-1`;
+      floatCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-semibold" style="color:${panelText}">Floating Overlay</span>
+          <span class="w-2 h-2 rounded-full" style="background:${panelAccent}"></span>
+        </div>
+        <p class="text-[11px]" style="color:${panelMuted}">Elevated popover / toast card.</p>
+      `;
+      floatWrap.appendChild(floatCard);
+      softDrawerWrap.appendChild(floatWrap);
+      mainBody.appendChild(softDrawerWrap);
+
+      mockup.appendChild(mainBody);
+      mockupOuter.appendChild(mockup);
+      wrapper.appendChild(mockupOuter);
       container.appendChild(wrapper);
+
+      if (packsActive) {
+        const useChained = state.seamless && state.uiLab.chained;
+        const statMasks = useChained
+          ? [[true, false, false, true], [false, false, false, false], [false, true, true, false]]
+          : [[true, true, true, true], [true, true, true, true], [true, true, true, true]];
+        const listMask = useChained ? [true, false, false, true] : [true, true, true, true];
+        const chartMask = useChained ? [false, true, true, false] : [true, true, true, true];
+
+        applyEmergentSurface(mockupOuter, mockup, { key: "shell", role: "shell", bgHex: bg, fgHex: plainText, accentHex: button, borderHex: border }, resolved, profile, sampleOutputs);
+        // Hard-docked sidebar shapes only its open right edge (TR, BR)
+        applyEmergentSurface(null, sidebar, { key: "sidebar", role: "docked", cornersMask: [false, true, true, false], bgHex: bgAccent, fgHex: plainText, accentHex: button, borderHex: border }, resolved, profile, sampleOutputs);
+        applyEmergentSurface(alertWrap, alertBox, { key: "alert-box", role: "card", bgHex: hexWithAlpha(urgentText, 0.14), fgHex: plainText, accentHex: urgentText, borderHex: urgentText }, resolved, profile, sampleOutputs);
+        applyEmergentSurface(btnGhostWrap, btnGhost, { key: "btn-ghost", role: "button", bgHex: "transparent", fgHex: mutedText, accentHex: accent2, borderHex: border }, resolved, profile, sampleOutputs);
+        applyEmergentSurface(btnFilterWrap, btnFilter, { key: "btn-secondary", role: "button", bgHex: panel, fgHex: plainText, accentHex: accent2, borderHex: border }, resolved, profile, sampleOutputs);
+        applyEmergentSurface(btnUrgentWrap, btnUrgent, { key: "btn-urgent", role: "button", bgHex: hexWithAlpha(urgentText, 0.14), fgHex: urgentText, accentHex: urgentText, borderHex: urgentText }, resolved, profile, sampleOutputs);
+        applyEmergentSurface(btnPrimaryWrap, btnPrimary, { key: "btn-primary", role: "button", bgHex: button, fgHex: buttonFg, accentHex: buttonFg, borderHex: border }, resolved, profile, sampleOutputs);
+        statCards.forEach((sc, idx) => {
+          applyEmergentSurface(sc.wrap, sc.el, { key: sc.key, role: "card", cornersMask: statMasks[idx], bgHex: panel, fgHex: plainText, accentHex: sc.urgent ? urgentText : accent2, borderHex: border }, resolved, profile, sampleOutputs);
+        });
+        applyEmergentSurface(listWrap, listPanel, { key: "list-panel", role: "panel", cornersMask: listMask, bgHex: panel, fgHex: plainText, accentHex: accent2, borderHex: border }, resolved, profile, sampleOutputs);
+        applyEmergentSurface(chartWrap, chartPanel, { key: "chart-panel", role: "panel", cornersMask: chartMask, bgHex: panel, fgHex: plainText, accentHex: accent2, borderHex: border }, resolved, profile, sampleOutputs);
+        applyEmergentSurface(softDrawerHolder, softDrawer, { key: "soft-drawer", role: "panel", bgHex: bgAccent, fgHex: plainText, accentHex: accent2, borderHex: border }, resolved, profile, sampleOutputs);
+        applyEmergentSurface(floatWrap, floatCard, { key: "floating-card", role: "card", bgHex: panel, fgHex: plainText, accentHex: accent2, borderHex: border }, resolved, profile, sampleOutputs);
+
+        ChromaForgePacks.lastExportContext = { slots, uiLab: state.uiLab, resolved, sampleOutputs };
+      }
     }
 
     /**
@@ -2798,6 +3390,8 @@
         if (rawSaved) state.savedLibraries = JSON.parse(rawSaved);
         const rawPinned = localStorage.getItem(STORAGE_KEY_PINNED);
         if (rawPinned) state.pinned = JSON.parse(rawPinned);
+        const rawPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
+        if (rawPrefs) applyAppPrefs(JSON.parse(rawPrefs));
       } catch (e) {}
     }
 
@@ -2951,6 +3545,7 @@
         btn.textContent = mode.label;
         btn.onclick = () => {
           state.view = mode.id;
+          saveAppPrefs();
           renderViewSwitcher();
           renderAuxControls();
           renderStage();
@@ -3071,11 +3666,115 @@
 
       } else if (state.view === "ui") {
         aux.classList.remove("hidden");
+        const addSep = () => {
+          const s = document.createElement("span");
+          s.className = "h-4 w-px bg-chisel mx-0.5 hidden sm:inline-block";
+          aux.appendChild(s);
+        };
+
         const rotBtn = document.createElement("button");
-        rotBtn.className = "forge-btn px-3 py-1 text-xs rounded-sm text-whitehot";
-        rotBtn.textContent = "Rotate Role Mapping";
+        rotBtn.className = "forge-btn px-2.5 py-1 text-xs rounded-sm text-whitehot";
+        rotBtn.title = "Cycle palette slot assignments across UI roles";
+        rotBtn.textContent = "Rotate Colors";
         rotBtn.onclick = () => rotateSlots();
         aux.appendChild(rotBtn);
+
+        if (ChromaForgePacks.loaded) {
+          const specBtn = document.createElement("button");
+          specBtn.className = `forge-btn px-2.5 py-1 text-xs rounded-sm ${state.uiLab.specimenMode ? "forge-btn-active" : "text-cinder"}`;
+          specBtn.title = "Switch between full Dashboard mockup and side-by-side Material Specimen cards";
+          specBtn.textContent = state.uiLab.specimenMode ? "View: Specimen" : "View: Dashboard";
+          specBtn.onclick = () => {
+            state.uiLab.specimenMode = !state.uiLab.specimenMode;
+            saveUiLabPrefs();
+            renderAuxControls();
+            renderStage();
+          };
+          aux.appendChild(specBtn);
+
+          const chainBtn = document.createElement("button");
+          chainBtn.className = `forge-btn px-2.5 py-1 text-xs rounded-sm ${state.uiLab.chained ? "forge-btn-active" : "text-cinder"}`;
+          chainBtn.title = "In Seamless mode, shape only outer perimeter corners of touching cards";
+          chainBtn.textContent = state.uiLab.chained ? "Corners: Chained" : "Corners: All";
+          chainBtn.onclick = () => {
+            state.uiLab.chained = !state.uiLab.chained;
+            saveUiLabPrefs();
+            renderAuxControls();
+            renderStage();
+          };
+          aux.appendChild(chainBtn);
+
+          addSep();
+
+          const rerollSurf = document.createElement("button");
+          rerollSurf.className = "forge-btn px-2.5 py-1 text-xs rounded-sm text-amber-300";
+          rerollSurf.title = "Generate a new deterministic surface & geometry seed";
+          rerollSurf.textContent = "Re-roll Surface";
+          rerollSurf.onclick = () => {
+            state.uiLab.seed += 31;
+            saveUiLabPrefs();
+            renderStage();
+          };
+          aux.appendChild(rerollSurf);
+
+          const makeSelect = (label, map, key) => {
+            const wrap = document.createElement("label");
+            wrap.className = "flex items-center gap-1 text-cinder";
+            wrap.textContent = `${label}:`;
+            const sel = document.createElement("select");
+            sel.className = "bg-slab border border-chisel text-ash font-mono text-[11px] px-1.5 py-0.5 rounded-sm focus:outline-none";
+            sel.innerHTML = `<option value="auto">Auto</option>` +
+              [...map.values()].map(d => `<option value="${d.id}">${d.label}</option>`).join("") +
+              `<option value="none">None</option>`;
+            sel.value = state.uiLab[key];
+            sel.onchange = e => {
+              state.uiLab[key] = e.target.value;
+              saveUiLabPrefs();
+              renderStage();
+            };
+            wrap.appendChild(sel);
+            return wrap;
+          };
+
+          aux.appendChild(makeSelect("Tex", ChromaForgePacks.textures, "textureId"));
+          aux.appendChild(makeSelect("Shape", ChromaForgePacks.shapes, "shapeId"));
+          aux.appendChild(makeSelect("Shadow", ChromaForgePacks.effects, "effectId"));
+
+          const makeSlider = (label, key) => {
+            const wrap = document.createElement("label");
+            wrap.className = "flex items-center gap-1.5 text-cinder";
+            wrap.textContent = `${label}:`;
+            const inp = document.createElement("input");
+            inp.type = "range";
+            inp.min = "0";
+            inp.max = "100";
+            inp.step = "5";
+            inp.value = String(Math.round(state.uiLab[key] * 100));
+            inp.className = "forge-slider w-16";
+            inp.oninput = e => {
+              state.uiLab[key] = parseInt(e.target.value, 10) / 100;
+              saveUiLabPrefs();
+              renderStage();
+            };
+            wrap.appendChild(inp);
+            return wrap;
+          };
+          aux.appendChild(makeSlider("Grain", "intensity"));
+          aux.appendChild(makeSlider("Contour", "contour"));
+
+          addSep();
+
+          const exportBtn = document.createElement("button");
+          exportBtn.className = "forge-btn px-2.5 py-1 text-xs rounded-sm text-whitehot font-mono";
+          exportBtn.textContent = "Copy Tailwind";
+          exportBtn.onclick = () => {
+            const exporter = ChromaForgePacks.exporters.get("tailwind-bundle");
+            if (!exporter || !ChromaForgePacks.lastExportContext) return;
+            const bundle = exporter.buildBundle(ChromaForgePacks.lastExportContext);
+            copyTextToClipboard(bundle, "Copied Tailwind/SVG Bundle");
+          };
+          aux.appendChild(exportBtn);
+        }
 
       } else if (state.view === "creature") {
         aux.classList.remove("hidden");
@@ -3106,6 +3805,7 @@
     }
 
     function renderStage() {
+      ChromaForgePacks.clearObservers();
       const stage = document.getElementById("stage");
       stage.innerHTML = "";
 
@@ -3142,6 +3842,7 @@
     function initApp() {
       forgeFx.init();
       loadSavedFromStorage();
+      loadChromaForgePacks();
 
       // Start with 6 full-spectrum generated colors
       state.slots = Array.from({ length: 6 }, () => ({
@@ -3155,10 +3856,24 @@
       bindPopoverEvents();
       renderAll();
 
+      document.getElementById("harmony-select").value = state.harmonyMode;
+      document.getElementById("guard-select").value = String(state.baseDeltaE);
+
+      const quitBtn = document.getElementById("btn-quit-server");
+      if (quitBtn && window.location.protocol !== "file:") {
+        quitBtn.classList.remove("hidden");
+        quitBtn.addEventListener("click", () => {
+          fetch("/api/quit", { method: "POST" }).catch(() => {});
+          showToast("Server stopped — you can close this tab", "#EF4444");
+          quitBtn.disabled = true;
+        });
+      }
+
       // Top Bar Controls
       document.getElementById("btn-generate").addEventListener("click", () => generatePalette(true, true));
       document.getElementById("harmony-select").addEventListener("change", (e) => {
         state.harmonyMode = e.target.value;
+        saveAppPrefs();
         generatePalette(true, true);
       });
       document.getElementById("btn-undo").addEventListener("click", undo);
@@ -3168,21 +3883,25 @@
 
       document.getElementById("btn-mode-seamless").addEventListener("click", () => {
         state.seamless = true;
+        saveAppPrefs();
         renderAll();
       });
       document.getElementById("btn-mode-framed").addEventListener("click", () => {
         state.seamless = false;
+        saveAppPrefs();
         renderAll();
       });
 
       document.getElementById("btn-toggle-labels").addEventListener("click", () => {
         const order = ["hover", "always", "off"];
         state.labelMode = order[(order.indexOf(state.labelMode) + 1) % order.length];
+        saveAppPrefs();
         renderAll();
       });
 
       document.getElementById("guard-select").addEventListener("change", e => {
         state.baseDeltaE = parseInt(e.target.value, 10);
+        saveAppPrefs();
       });
 
       document.getElementById("btn-toggle-pins").addEventListener("click", () => {

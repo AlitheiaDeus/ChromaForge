@@ -10,3 +10,7 @@ scratch/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local server prefs & Python cache
+chromaforge_prefs.json
+__pycache__/
