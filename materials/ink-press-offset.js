@@ -45,7 +45,7 @@ export default {
     const alpha = clamp(0.75 * state.contrast, 0.2, 0.95);
 
           ctx.fillStyle = `rgba(${sc[0]},${sc[1]},${sc[2]},${alpha})`;
-          ctx.beginPath(); ctx.roundRect(bx + 8, by + 8, bw, bh, 8); ctx.fill();
+          ctx.fillRect(bx + 8, by + 8, bw, bh);
         
   }
 };

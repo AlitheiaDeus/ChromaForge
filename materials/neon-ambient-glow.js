@@ -35,16 +35,14 @@ export default {
     const con = state.contrast;
     if (hostEl) hostEl.style.backdropFilter = "none";
 
-          ctx.fillStyle = state.c1; ctx.fillRect(0, 0, w, h);
-          if (shadowCanvas) {
-            const dpr = window.devicePixelRatio || 1;
-            const sw = Math.round((w + 68) * dpr), sh = Math.round((h + 68) * dpr);
-            if (shadowCanvas.width !== sw || shadowCanvas.height !== sh) { shadowCanvas.width = sw; shadowCanvas.height = sh; }
-            const sctx = shadowCanvas.getContext("2d");
-            sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.clearRect(0, 0, w + 68, h + 68);
-            sctx.save(); sctx.shadowColor = state.c2; sctx.shadowBlur = 28 * con; sctx.fillStyle = state.c2;
-            sctx.beginPath(); sctx.roundRect(34, 34, w, h, 8); sctx.fill(); sctx.restore();
-          }
-        
+    if (shadowCanvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const sw = Math.round((w + 68) * dpr), sh = Math.round((h + 68) * dpr);
+      if (shadowCanvas.width !== sw || shadowCanvas.height !== sh) { shadowCanvas.width = sw; shadowCanvas.height = sh; }
+      const sctx = shadowCanvas.getContext("2d");
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.clearRect(0, 0, w + 68, h + 68);
+      sctx.save(); sctx.shadowColor = state.c2; sctx.shadowBlur = 28 * con; sctx.fillStyle = state.c2;
+      sctx.fillRect(34, 34, w, h); sctx.restore();
+    }
   }
 };

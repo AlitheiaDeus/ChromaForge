@@ -5,104 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChromaForge — Material Studio</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23120E0D'/%3E%3Cpolygon points='16,4 27,13 22,27 10,27 5,13' fill='%23EA580C'/%3E%3Cpolygon points='16,7 23,14 19,24 13,24 9,14' fill='%23FEF08A'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="chromaforge_theme.css" />
   <style>
-    :root {
-      --basalt: #0B090A;
-      --cavern: #120E0D;
-      --slab: #191311;
-      --chisel: #2C201B;
-      --bronze: #4A3325;
-      --ash: #F3EDE4;
-      --cinder: #A69588;
-      --magma: #EA580C;
-      --whitehot: #FEF08A;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; margin: 0; }
     body {
-      background: var(--basalt);
-      color: var(--ash);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       font-size: 13px;
       line-height: 1.45;
       display: flex;
-      overflow: hidden;
     }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: var(--basalt); }
-    ::-webkit-scrollbar-thumb { background: var(--chisel); border: 1px solid var(--bronze); }
-    ::-webkit-scrollbar-thumb:hover { background: var(--magma); }
-
-    .basalt-slab {
-      background: linear-gradient(180deg, #1C1513 0%, #130E0D 100%);
-      border-top: 1px solid rgba(255, 190, 110, 0.16);
-      border-bottom: 2px solid #050404;
-      box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.06), 0 6px 20px rgba(0, 0, 0, 0.75);
-    }
-    .carved-recess {
-      background-color: #0D0A09;
-      border: 1px solid #2A1E19;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 180, 100, 0.07);
-    }
-    .forge-btn {
-      background: linear-gradient(180deg, #241B18 0%, #17110F 100%);
-      color: #E7DFD5;
-      border: 1px solid #3A281E;
-      border-top-color: rgba(255, 195, 120, 0.22);
-      border-bottom: 2px solid #070505;
-      box-shadow: 0 2px 0 #050404;
-      transition: all 0.1s ease;
-      cursor: pointer;
-      border-radius: 3px;
-    }
-    .forge-btn:hover:not(:disabled) {
-      background: linear-gradient(180deg, #2F231E 0%, #1F1714 100%);
-      border-color: #6E4730;
-      color: #FFFFFF;
-      box-shadow: 0 2px 0 #050404, 0 0 10px rgba(234, 88, 12, 0.22);
-    }
-    .forge-btn-active {
-      background: linear-gradient(180deg, #331C12 0%, #1F100A 100%) !important;
-      border-color: #EA580C !important;
-      border-top-color: #FDBA74 !important;
-      color: #FEF08A !important;
-      box-shadow: inset 0 0 10px rgba(234, 88, 12, 0.35), 0 1px 0 #050404 !important;
-    }
-    .whitehot-btn {
-      background: linear-gradient(135deg, #FFFBEB 0%, #FEF08A 24%, #FB923C 62%, #EA580C 100%);
-      color: #140B07;
-      font-weight: 700;
-      border: 1px solid #FFFBEB;
-      border-bottom: 2px solid #9A3412;
-      box-shadow: 0 2px 0 #2A0F05, 0 0 14px rgba(251, 146, 60, 0.45);
-      cursor: pointer;
-      border-radius: 3px;
-    }
-    .whitehot-btn:hover { filter: brightness(1.07); }
 
     input[type="range"].forge-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
       height: 7px;
-      outline: none;
-      cursor: pointer;
-      border: 1px solid #3A281E;
-      background: #0D0A09;
-      border-radius: 2px;
     }
     input[type="range"].forge-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
       width: 12px;
       height: 16px;
-      background: linear-gradient(180deg, #FEF08A 0%, #EA580C 100%);
-      border: 1px solid #FFFBEB;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-      cursor: pointer;
-      border-radius: 1px;
+    }
+    input[type="range"].forge-slider::-moz-range-thumb {
+      width: 12px;
+      height: 16px;
     }
 
     /* Left Rail */
@@ -120,7 +43,7 @@
     .rail-head { padding: 10px 14px; }
     .rail-head-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
     .back-link { text-decoration: none; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; }
-    .count-pill { font-size: 11px; padding: 2px 7px; border-radius: 3px; background: #0D0A09; border: 1px solid var(--chisel); color: var(--whitehot); }
+    .count-pill { font-size: 11px; padding: 2px 7px; border-radius: var(--cf-radius); background: #0D0A09; border: 1px solid var(--chisel); color: var(--whitehot); }
     .rail-title { font-size: 15px; font-weight: 700; margin: 0; color: var(--ash); letter-spacing: 0.02em; }
 
     .rail-filters { padding: 9px 14px 8px; border-bottom: 1px solid var(--chisel); background: var(--slab); }
@@ -129,7 +52,7 @@
 
     .mat-list { flex: 1; overflow-y: auto; padding: 6px 8px; background: #0D0A09; }
     .mat-item {
-      width: 100%; height: 92px; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 3px;
+      width: 100%; height: 92px; text-align: left; background: transparent; border: 1px solid transparent; border-radius: var(--cf-radius);
       padding: 10px 14px; color: var(--ash); cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; margin-bottom: 5px;
     }
     .mat-item:hover { background: rgba(234, 88, 12, 0.08); }
@@ -137,7 +60,7 @@
     .mat-item-name { font-weight: 600; font-size: 13px; }
     .mat-variants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
     .mat-var-btn {
-      padding: 3px 6px; font-size: 10px; font-weight: 600; border-radius: 2px; cursor: pointer; text-align: center;
+      padding: 3px 6px; font-size: 10px; font-weight: 600; border-radius: var(--cf-radius); cursor: pointer; text-align: center;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       background: rgba(13, 10, 9, 0.75); border: 1px solid #3A281E; color: var(--cinder);
     }
@@ -156,7 +79,7 @@
       height: 26px; padding: 0 8px; font-family: inherit; font-size: 11px; line-height: 1; font-weight: 600;
       display: flex; align-items: center; justify-content: flex-start; overflow: hidden;
       border: 1px solid #3A281E; border-top-color: rgba(255, 195, 120, 0.22); border-bottom: 2px solid #070505;
-      box-shadow: 0 2px 0 #050404; border-radius: 3px; cursor: pointer; transition: all 0.1s ease;
+      box-shadow: 0 2px 0 #050404; border-radius: var(--cf-radius); cursor: pointer; transition: all 0.1s ease;
     }
     .finish-btn:hover { filter: brightness(1.08); border-color: #6E4730; box-shadow: 0 2px 0 #050404, 0 0 10px rgba(234, 88, 12, 0.22); }
     .finish-btn.finish-active {
@@ -173,7 +96,7 @@
     .mini-btn { flex: 1; padding: 4px 6px; font-size: 11px; white-space: nowrap; text-align: center; }
 
     /* Main Bench */
-    main.bench { flex: 1; height: 100vh; overflow-y: auto; padding: 16px 22px 36px; transition: background-color 0.2s ease, color 0.2s ease; }
+    main.bench { flex: 1; height: 100vh; overflow-y: auto; padding: 16px 22px 22px; display: flex; flex-direction: column; transition: background-color 0.2s ease, color 0.2s ease; }
     main.bench.stage-dark {
       background: radial-gradient(ellipse 80% 55% at 50% 105%, rgba(234, 88, 12, 0.16) 0%, rgba(154, 52, 18, 0.05) 50%, transparent 80%), #0B090A;
       color: var(--ash);
@@ -183,14 +106,14 @@
       color: #1C1612;
     }
 
-    .bench-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 4px; margin-bottom: 14px; }
+    .bench-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: var(--cf-radius); margin-bottom: 14px; }
     main.bench.stage-paper .bench-banner { background: rgba(255, 251, 245, 0.94); border: 1px solid #CFC3B0; box-shadow: 0 3px 10px rgba(40, 25, 10, 0.08); color: #1C1612; }
     .banner-title { font-size: 16px; font-weight: 700; margin: 0; }
     .banner-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     /* Specimen Grid */
-    .bench-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
-    .specimen-section { background: rgba(25, 19, 17, 0.72); border: 1px solid var(--chisel); border-radius: 4px; padding: 14px; }
+    .bench-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 16px; align-items: stretch; }
+    .specimen-section { background: rgba(25, 19, 17, 0.72); border: 1px solid var(--chisel); border-radius: var(--cf-radius); padding: 14px; }
     .specimen-section.is-hidden { display: none; }
     main.bench.stage-paper .specimen-section { background: rgba(255, 252, 246, 0.72); border-color: #D2C6B4; }
     .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
@@ -200,21 +123,141 @@
 
     .col-12 { grid-column: span 12; }
 
+    /* 4-Quadrant Stage Stack */
+    .stage-stack {
+      grid-column: span 12;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 540px;
+      border: 1px solid var(--chisel);
+      overflow: hidden;
+    }
+    main.bench.stage-paper .stage-stack { border-color: #CFC3B0; }
+    .split-stage {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 50%;
+      min-height: 250px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    .stage-half { position: relative; height: 100%; overflow: hidden; }
+    .stage-half.stage-plain { border-right: 1px solid rgba(255, 255, 255, 0.08); }
+    main.bench.stage-paper .stage-half.stage-plain { border-right: 1px solid rgba(28, 22, 18, 0.12); }
+    .mat-stage {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 50%;
+      min-height: 250px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      border-top: 1px solid var(--chisel);
+    }
+    main.bench.stage-paper .mat-stage { border-top-color: #CFC3B0; }
+    .bottom-left {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    main.bench.stage-paper .bottom-left { border-right-color: rgba(28, 22, 18, 0.12); }
+    .bl-row { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; }
+    .bl-text-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; justify-items: center; align-items: center; }
+    .upper-el-wrap { position: relative; display: inline-block; }
+    .upper-el-box {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background: #1A1614;
+      border: 1px solid #3A302B;
+      color: #F3EDE4;
+    }
+    .upper-el-panel { width: 144px; height: 64px; flex-direction: column; gap: 2px; padding: 8px 12px; align-items: flex-start; justify-content: center; }
+    .upper-plain-text {
+      position: relative;
+      z-index: 2;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+    .bottom-right {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .br-sub { position: relative; height: 100%; overflow: hidden; }
+    .br-sub:first-child { border-right: 1px solid rgba(255, 255, 255, 0.08); }
+    main.bench.stage-paper .br-sub:first-child { border-right-color: rgba(28, 22, 18, 0.12); }
+    .stage-half {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+    }
+    .stage-half.stage-plain {
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    main.bench.stage-paper .stage-half.stage-plain {
+      border-right: 1px solid rgba(28, 22, 18, 0.12);
+    }
+    .geo-bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .sample-card {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      border-radius: 0;
+      box-sizing: border-box;
+    }
+
     /* Material Host */
     .mat-wrap { position: relative; display: inline-block; width: 100%; }
+    .mat-wrap.draggable-card {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 10;
+      width: 340px;
+      max-width: 44%;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .mat-wrap.draggable-card.is-dragging { cursor: grabbing; }
     .mat-host { position: relative; overflow: hidden; isolation: isolate; }
     .mat-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; z-index: 1; }
     .shadow-canvas { position: absolute; inset: -34px; width: calc(100% + 68px); height: calc(100% + 68px); pointer-events: none; z-index: 0; }
-    .mat-content { position: relative; z-index: 3; }
+    .mat-content { position: relative; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
 
     /* Export Modal */
     .modal-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(5, 4, 4, 0.82); display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-overlay.open { display: flex; }
-    .modal-card { width: 100%; max-width: 680px; border-radius: 4px; border: 1px solid var(--bronze); overflow: hidden; }
+    .modal-card { width: 100%; max-width: 680px; border-radius: var(--cf-radius); border: 1px solid var(--bronze); overflow: hidden; }
     .modal-head { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--chisel); }
     .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--cavern); }
-    .code-area { width: 100%; height: 190px; padding: 10px; border-radius: 3px; color: var(--whitehot); font-size: 11px; resize: vertical; }
-    .toast { position: fixed; bottom: 18px; right: 18px; z-index: 80; padding: 8px 14px; border-radius: 3px; background: #1C1513; border: 1px solid var(--magma); color: var(--whitehot); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
+    .code-area { width: 100%; height: 190px; padding: 10px; border-radius: var(--cf-radius); color: var(--whitehot); font-size: 11px; resize: vertical; }
+    .toast { position: fixed; bottom: 18px; right: 18px; z-index: 80; padding: 8px 14px; border-radius: var(--cf-radius); background: #1C1513; border: 1px solid var(--magma); color: var(--whitehot); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -293,7 +336,57 @@
       </div>
     </div>
 
-    <div class="bench-grid"></div>
+    <div class="bench-grid">
+      <div class="stage-stack" id="stage-stack">
+        <div class="split-stage" id="split-stage">
+          <div class="stage-half stage-plain"></div>
+          <div class="stage-half stage-geo" id="stage-geo">
+            <canvas class="geo-bg-canvas" id="geo-bg-canvas"></canvas>
+          </div>
+        </div>
+        <div class="mat-stage" id="mat-stage">
+          <canvas class="mat-canvas" id="canvas-bottom-mat"></canvas>
+          <div class="bottom-left" id="bottom-left">
+            <div class="bl-row">
+              <div class="upper-el-wrap">
+                <div class="upper-el-box upper-el-panel" id="el-plain">
+                  <span>Sample Element</span>
+                  <span style="font-size:10px;opacity:0.72;font-weight:400;">No shadow</span>
+                </div>
+              </div>
+              <div class="upper-el-wrap">
+                <canvas class="shadow-canvas" id="shadow-el-panel"></canvas>
+                <div class="upper-el-box upper-el-panel" id="el-shadow">
+                  <span>Sample Element</span>
+                  <span style="font-size:10px;opacity:0.72;font-weight:400;">With shadow</span>
+                </div>
+              </div>
+            </div>
+            <div class="bl-text-grid">
+              <div class="upper-plain-text" id="txt-dark" style="color:#1C1612;">Sample Text</div>
+              <div class="upper-plain-text" id="txt-paper" style="color:#F3EDE4;">Sample Text</div>
+              <div class="upper-plain-text" id="txt-dark-shadow" style="color:#1C1612;">Sample Text</div>
+              <div class="upper-plain-text" id="txt-paper-shadow" style="color:#F3EDE4;">Sample Text</div>
+            </div>
+          </div>
+          <div class="bottom-right">
+            <div class="br-sub" id="br-left">
+              <canvas class="geo-bg-canvas" id="canvas-br-left"></canvas>
+            </div>
+            <div class="br-sub" id="br-right">
+              <canvas class="geo-bg-canvas" id="canvas-br-right"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="mat-wrap draggable-card" id="draggable-card">
+          <canvas class="shadow-canvas" id="shadow-sample"></canvas>
+          <div class="mat-host sample-card" id="host-sample">
+            <canvas class="mat-canvas" id="canvas-sample"></canvas>
+            <div class="mat-content"></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- Export Code & PNG Modal -->
@@ -323,6 +416,7 @@
       const state = {
         cat: "Materials",
         matId: "carbon-fibre",
+        shadowId: "none",
         finishIdx: 0,
         patternIdx: 0,
         c1: "#141820",
@@ -346,18 +440,337 @@
       const elFinishLabel = document.getElementById("finish-label");
       const elBench = document.getElementById("bench");
 
-      const activeMaterial = () => MATERIALS.find(m => m.id === state.matId) || MATERIALS[0];
+      const activeMaterial = () => {
+        if (state.cat === "Shadows" && state.shadowId !== "none") {
+          return MATERIALS.find(m => m.id === state.shadowId) || MATERIALS.find(m => m.id === state.matId) || MATERIALS[0];
+        }
+        return MATERIALS.find(m => m.id === state.matId) || MATERIALS[0];
+      };
+      const activeBaseMaterial = () => MATERIALS.find(m => m.id === state.matId) || MATERIALS[0];
+      const activeShadow = () => state.shadowId !== "none" ? MATERIALS.find(m => m.id === state.shadowId) : null;
+
+      function updateBannerTitle() {
+        const mat = activeBaseMaterial();
+        const shad = activeShadow();
+        document.getElementById("active-title").textContent = shad ? `${mat.name} + ${shad.name}` : mat.name;
+      }
 
       // =========================================================================
       // 7. CONTEXT LAYOUT & SPECIMEN ORCHESTRATION
       // =========================================================================
       function updateSectionVisibility() {
-        const isEmpty = state.cat === "Animations";
+        const isEmpty = state.cat === "Animations" || (state.cat === "Shadows" && state.shadowId === "none");
         document.querySelector(".rail-controls").style.display = isEmpty ? "none" : "flex";
-        document.querySelector(".banner-actions").style.display = isEmpty ? "none" : "flex";
+        document.querySelector(".banner-actions").style.display = state.cat === "Animations" ? "none" : "flex";
       }
 
-      function renderAll() {}
+      function drawGeoPattern(containerId, canvasId, shad = null, shadState = null) {
+        const container = document.getElementById(containerId);
+        const canvas = document.getElementById(canvasId);
+        if (!container || !canvas) return;
+        const rect = container.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const wb = state.stage === "dark" ? "#FFFFFF" : "#000000";
+        const palette = ["#FF2A2A", "#22DD44", "#2266FF", "#00E5FF", "#FF22CC", "#FFE600", wb];
+        let s = hashSeed(state.seed, "geo-bg") >>> 0;
+        const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+
+        const cols = Math.max(3, Math.round(w / 62));
+        const rows = Math.max(3, Math.round(h / 62));
+        const cellW = w / cols, cellH = h / rows;
+        const placed = [];
+        const pad = 6;
+        let colorIdx = 0;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const size = 14 + rand() * 30;
+            const radius = size * 0.62;
+            const cx = (c + 0.5) * cellW + (rand() - 0.5) * (cellW * 0.5);
+            const cy = (r + 0.5) * cellH + (rand() - 0.5) * (cellH * 0.5);
+            const x = Math.min(w - radius - pad, Math.max(radius + pad, cx));
+            const y = Math.min(h - radius - pad, Math.max(radius + pad, cy));
+
+            let ok = true;
+            for (let j = 0; j < placed.length; j++) {
+              const p = placed[j];
+              const dx = x - p.x, dy = y - p.y;
+              if (dx * dx + dy * dy < (radius + p.r + pad) * (radius + p.r + pad)) { ok = false; break; }
+            }
+            if (!ok) continue;
+            placed.push({ x, y, r: radius });
+
+            const rot = rand() * Math.PI * 2;
+            const color = palette[colorIdx++ % palette.length];
+            const shape = Math.floor(rand() * 5);
+            const hollow = rand() < 0.45;
+            const rw = size * 0.52;
+            const rh = size * (0.2 + rand() * 0.16);
+            const alpha = 0.65 + rand() * 0.3;
+
+            const drawShape = () => {
+              if (shape === 0) {
+                ctx.beginPath(); ctx.arc(0, 0, size * 0.42, 0, Math.PI * 2);
+                hollow ? ctx.stroke() : ctx.fill();
+              } else if (shape === 1) {
+                const s2 = size * 0.42;
+                hollow ? ctx.strokeRect(-s2, -s2, s2 * 2, s2 * 2) : ctx.fillRect(-s2, -s2, s2 * 2, s2 * 2);
+              } else if (shape === 2) {
+                ctx.beginPath();
+                ctx.moveTo(0, -size * 0.5); ctx.lineTo(size * 0.46, size * 0.4); ctx.lineTo(-size * 0.46, size * 0.4);
+                ctx.closePath();
+                hollow ? ctx.stroke() : ctx.fill();
+              } else if (shape === 3) {
+                hollow ? ctx.strokeRect(-rw, -rh, rw * 2, rh * 2) : ctx.fillRect(-rw, -rh, rw * 2, rh * 2);
+              } else {
+                const arm = size * 0.46, thick = size * 0.14;
+                ctx.beginPath();
+                ctx.moveTo(-thick, -arm); ctx.lineTo(thick, -arm); ctx.lineTo(thick, -thick);
+                ctx.lineTo(arm, -thick); ctx.lineTo(arm, thick); ctx.lineTo(thick, thick);
+                ctx.lineTo(thick, arm); ctx.lineTo(-thick, arm); ctx.lineTo(-thick, thick);
+                ctx.lineTo(-arm, thick); ctx.lineTo(-arm, -thick); ctx.lineTo(-thick, -thick);
+                ctx.closePath();
+                hollow ? ctx.stroke() : ctx.fill();
+              }
+            };
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.lineWidth = Math.max(2, size * 0.1);
+            ctx.globalAlpha = alpha;
+            if (shad && shadState) {
+              const sc = shadState.c2;
+              const con = shadState.contrast;
+              if (shad.id === "neon-ambient-glow") {
+                ctx.shadowColor = sc;
+                ctx.shadowBlur = 18 * con;
+              } else if (shad.id === "soft-elevation") {
+                ctx.shadowColor = sc;
+                ctx.shadowBlur = 14 * con;
+                ctx.shadowOffsetX = 3;
+                ctx.shadowOffsetY = 8;
+              } else {
+                ctx.shadowColor = sc;
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetX = 5;
+                ctx.shadowOffsetY = 5;
+              }
+            }
+            ctx.fillStyle = color;
+            ctx.strokeStyle = color;
+            drawShape();
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawGeoBackground() {
+        drawGeoPattern("stage-geo", "geo-bg-canvas", null, null);
+      }
+
+      function buildLayerState(layer) {
+        const isCurrentlyEdited = activeMaterial().id === layer.id;
+        if (isCurrentlyEdited) return state;
+        const pidx = (layer.patterns && matPatterns[layer.id] < layer.patterns.length) ? matPatterns[layer.id] : 0;
+        const ck = cutKey(layer.id, pidx);
+        const t = matTuning[ck] || DEFAULT_TUNING;
+        const savedFidx = matFinishes[ck];
+        const fidx = (savedFidx === -1 || (typeof savedFidx === "number" && savedFidx >= 0 && savedFidx < layer.finishes.length)) ? savedFidx : 0;
+        const chosen = fidx === -1 ? getCustomFinish(layer, ck) : layer.finishes[fidx];
+        return { ...state, ...t, patternIdx: pidx, finishIdx: fidx, c1: chosen.c1, c2: chosen.c2 };
+      }
+
+      function renderShadowLayer(shad, shadState, shadowCanvas, w, h, specCtx, hostEl, cardCtx) {
+        if (!shad || !shadowCanvas) return;
+        if (shad.kind === "shadow") {
+          shad.render(shadowCanvas, w, h, shadState, specCtx);
+        } else {
+          shad.render(cardCtx, w, h, shadState, specCtx, hostEl, shadowCanvas);
+        }
+      }
+
+      function renderSampleCard(hostId, canvasId, shadowId, siblingIndex) {
+        const host = document.getElementById(hostId);
+        const canvas = document.getElementById(canvasId);
+        const shadowCanvas = document.getElementById(shadowId);
+        const upperWrap = document.getElementById("upper-chip-wrap");
+        const upperChip = document.getElementById("upper-chip");
+        const upperShadow = document.getElementById("shadow-upper");
+        if (!host || !canvas) return;
+        const rect = host.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+
+        const mat = activeBaseMaterial();
+        const matState = buildLayerState(mat);
+        const dpr = (window.devicePixelRatio || 1) * matState.resScale;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        if (shadowCanvas) {
+          const sdpr = window.devicePixelRatio || 1;
+          shadowCanvas.width = Math.round((w + 68) * sdpr);
+          shadowCanvas.height = Math.round((h + 68) * sdpr);
+          const sctx = shadowCanvas.getContext("2d");
+          sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
+          sctx.clearRect(0, 0, w + 68, h + 68);
+        }
+
+        const rotOverride = matState.rotMode === "auto" ? "auto" : String(matState.rotDeg);
+        const orientInfo = resolveOrientation(mat.orient, w, h, rotOverride);
+        const specCtx = {
+          seed: hashSeed(state.seed, "sample"),
+          rad: orientInfo.rad,
+          role: "card",
+          siblingIndex,
+          siblingCount: 1
+        };
+        mat.render(ctx, w, h, matState, specCtx, host, null);
+
+        const shad = activeShadow();
+        if (shad) {
+          const shadState = buildLayerState(shad);
+          const sSpecCtx = { ...specCtx, role: "card" };
+          renderShadowLayer(shad, shadState, shadowCanvas, w, h, sSpecCtx, host, ctx);
+        }
+      }
+
+      function renderBottomMaterialStage() {
+        const stage = document.getElementById("mat-stage");
+        const canvas = document.getElementById("canvas-bottom-mat");
+        if (!stage || !canvas) return;
+        const rect = stage.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+
+        const mat = activeBaseMaterial();
+        const matState = buildLayerState(mat);
+        const dpr = (window.devicePixelRatio || 1) * matState.resScale;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const rotOverride = matState.rotMode === "auto" ? "auto" : String(matState.rotDeg);
+        const orientInfo = resolveOrientation(mat.orient, w, h, rotOverride);
+        const specCtx = {
+          seed: hashSeed(state.seed, "bottom-stage"),
+          rad: orientInfo.rad,
+          role: "card",
+          siblingIndex: 0,
+          siblingCount: 1
+        };
+        mat.render(ctx, w, h, matState, specCtx, stage, null);
+
+        const isPaper = state.stage === "paper";
+        const shad = activeShadow();
+        const shadState = shad ? buildLayerState(shad) : null;
+
+        [document.getElementById("el-plain"), document.getElementById("el-shadow")].forEach(box => {
+          if (!box) return;
+          box.style.background = isPaper ? "#F5EFE6" : "#1A1614";
+          box.style.borderColor = isPaper ? "#CFC3B0" : "#3A302B";
+          box.style.color = isPaper ? "#1C1612" : "#F3EDE4";
+        });
+
+        const sBox = document.getElementById("el-shadow");
+        const sCanvas = document.getElementById("shadow-el-panel");
+        if (sBox && sCanvas) {
+          const bRect = sBox.getBoundingClientRect();
+          const bw = Math.max(1, Math.round(bRect.width));
+          const bh = Math.max(1, Math.round(bRect.height));
+          const sdpr = window.devicePixelRatio || 1;
+          sCanvas.width = Math.round((bw + 68) * sdpr);
+          sCanvas.height = Math.round((bh + 68) * sdpr);
+          const sctx = sCanvas.getContext("2d");
+          sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
+          sctx.clearRect(0, 0, bw + 68, bh + 68);
+          if (shad && shadState) {
+            renderShadowLayer(shad, shadState, sCanvas, bw, bh, { ...specCtx, role: "card" }, sBox, ctx);
+          }
+        }
+
+        const shadowCss = (() => {
+          if (!shad || !shadState) return "none";
+          const c2 = shadState.c2, con = shadState.contrast;
+          if (shad.id === "neon-ambient-glow") return `0 0 ${Math.round(14 * con)}px ${c2}, 0 0 ${Math.round(28 * con)}px ${c2}`;
+          if (shad.id === "soft-elevation") return `3px 8px ${Math.round(16 * con)}px ${c2}`;
+          return `4px 4px 0 ${c2}`;
+        })();
+        const tDarkShad = document.getElementById("txt-dark-shadow");
+        const tPaperShad = document.getElementById("txt-paper-shadow");
+        if (tDarkShad) tDarkShad.style.textShadow = shadowCss;
+        if (tPaperShad) tPaperShad.style.textShadow = shadowCss;
+
+        drawGeoPattern("br-left", "canvas-br-left", null, null);
+        drawGeoPattern("br-right", "canvas-br-right", shad, shadState);
+      }
+
+      function renderAll() {
+        drawGeoBackground();
+        renderSampleCard("host-sample", "canvas-sample", "shadow-sample", 0);
+        renderBottomMaterialStage();
+      }
+
+      // Draggable 3:2 card across the entire 4-quadrant stage stack
+      (() => {
+        const stage = document.getElementById("stage-stack");
+        const card = document.getElementById("draggable-card");
+        if (!stage || !card) return;
+        let dragging = false, startX = 0, startY = 0, posX = 0, posY = 0, baseX = 0, baseY = 0;
+
+        const centerCard = () => {
+          posX = Math.max(0, (stage.clientWidth - card.offsetWidth) / 2);
+          posY = Math.max(0, (stage.clientHeight - card.offsetHeight) / 2);
+          card.style.left = `${posX}px`;
+          card.style.top = `${posY}px`;
+        };
+        requestAnimationFrame(centerCard);
+
+        card.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          card.classList.add("is-dragging");
+          card.setPointerCapture(e.pointerId);
+          startX = e.clientX;
+          startY = e.clientY;
+          baseX = posX;
+          baseY = posY;
+        });
+
+        card.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const maxX = Math.max(0, stage.clientWidth - card.offsetWidth);
+          const maxY = Math.max(0, stage.clientHeight - card.offsetHeight);
+          posX = Math.min(maxX, Math.max(0, baseX + (e.clientX - startX)));
+          posY = Math.min(maxY, Math.max(0, baseY + (e.clientY - startY)));
+          card.style.left = `${posX}px`;
+          card.style.top = `${posY}px`;
+        });
+
+        const endDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          card.classList.remove("is-dragging");
+          try { card.releasePointerCapture(e.pointerId); } catch (_) {}
+        };
+        card.addEventListener("pointerup", endDrag);
+        card.addEventListener("pointercancel", endDrag);
+      })();
+
+      window.addEventListener("resize", () => renderAll());
 
       // =========================================================================
       // 8. UI BINDINGS & EXPORT
@@ -374,13 +787,20 @@
         `).join("");
         elCatGrid.querySelectorAll(".cat-btn").forEach(btn => {
           btn.addEventListener("click", () => {
-            state.cat = btn.dataset.cat;
-            const first = MATERIALS.find(m => m.cat === state.cat);
-            if (first) {
-              selectMaterial(first.id);
+            const nextCat = btn.dataset.cat;
+            if (activeLoaded && activeMaterial()) saveMaterialTuning(cutKey(activeMaterial().id, state.patternIdx));
+            state.cat = nextCat;
+            if (nextCat === "Materials") {
+              selectMaterial(state.matId);
+            } else if (nextCat === "Shadows") {
+              if (state.shadowId !== "none") {
+                selectMaterial(state.shadowId);
+              } else {
+                updateBannerTitle();
+                renderCategories(); renderMaterialList(); updateSectionVisibility();
+              }
             } else {
-              document.getElementById("active-title").textContent = state.cat;
-              try { localStorage.setItem("cf_mat_studio_active", JSON.stringify({ cat: state.cat, matId: state.matId })); } catch {}
+              updateBannerTitle();
               renderCategories(); renderMaterialList(); updateSectionVisibility();
             }
           });
@@ -393,8 +813,12 @@
           elMatList.innerHTML = `<div style="padding:14px 10px;font-size:11px;color:var(--cinder);text-align:center;">No ${state.cat.toLowerCase()} yet.</div>`;
           return;
         }
-        elMatList.innerHTML = items.map(m => {
-          const isCur = m.id === state.matId;
+        const activeId = state.cat === "Shadows" ? state.shadowId : state.matId;
+        const noneBtn = state.cat === "Shadows"
+          ? `<button type="button" class="mat-item ${state.shadowId === "none" ? "active" : ""}" data-id="none" style="height:42px;justify-content:center;"><div class="mat-item-name">None (No Shadow)</div></button>`
+          : "";
+        elMatList.innerHTML = noneBtn + items.map(m => {
+          const isCur = m.id === activeId;
           const vars = (m.patterns && m.patterns.length)
             ? `<div class="mat-variants">${m.patterns.map((p, i) => `<span role="button" tabindex="0" class="mat-var-btn ${isCur && i === state.patternIdx ? "active" : ""}" data-id="${m.id}" data-pidx="${i}">${p}</span>`).join("")}</div>`
             : "";
@@ -412,10 +836,21 @@
             selectMaterial(id, pidx);
           });
         });
-        elMatList.querySelectorAll(".mat-item").forEach(btn => btn.addEventListener("click", () => selectMaterial(btn.dataset.id)));
+        elMatList.querySelectorAll(".mat-item").forEach(btn => btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          if (id === "none") {
+            if (activeLoaded && state.shadowId !== "none") saveMaterialTuning(cutKey(state.shadowId, state.patternIdx));
+            state.shadowId = "none";
+            try { localStorage.setItem("cf_mat_studio_active", JSON.stringify({ cat: state.cat, matId: state.matId, shadowId: state.shadowId, patternIdx: state.patternIdx })); } catch {}
+            updateBannerTitle();
+            renderMaterialList(); updateSectionVisibility(); renderAll();
+            return;
+          }
+          selectMaterial(id);
+        }));
       }
 
-      const cutKey = (id = state.matId, pidx = state.patternIdx) => `${id}::${pidx}`;
+      const cutKey = (id = activeMaterial().id, pidx = state.patternIdx) => `${id}::${pidx}`;
       let customFinishes = {};
       try { customFinishes = JSON.parse(localStorage.getItem("cf_mat_studio_custom_finishes") || "{}"); } catch {}
       let matFinishes = {};
@@ -529,20 +964,68 @@
         document.getElementById("val-rot").textContent = state.rotMode === "auto" ? "Auto" : `${state.rotDeg}°`;
       }
 
-      const LIT_MATS = new Set(["carbon-fibre", "crumpled-paper", "wood-grain", "vulcanized-rubber", "brushed-metal", "hammered-metal", "sealing-wax", "speckled-granite", "frosted-mirror"]);
-      const VAR_MATS = new Set(["carbon-fibre", "houndstooth", "sashiko-quilt", "cracked-clay", "wood-grain", "hammered-metal", "carrara-marble", "cleaved-slate", "anisotropic-strata", "risograph-halftone-shadow"]);
+      // Exact per-material (and pattern-aware) control capabilities:
+      // [scale, resScale, density, contrast, variance, light, rot, seed]
+      const MAT_CONTROLS = {
+        "anisotropic-strata":       { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 0, rot: 1, seed: 1 },
+        "brushed-metal":            { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 1, rot: 1, seed: 1 },
+        "carbon-fibre":             (pat) => pat === 2
+          ? { scale: 1, resScale: 0, density: 1, contrast: 1, variance: 1, light: 1, rot: 0, seed: 1 }
+          : { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 1, rot: 1, seed: 0 },
+        "carrara-marble":           { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 0, rot: 1, seed: 1 },
+        "celtic-knot":              { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 0, rot: 1, seed: 0 },
+        "chladni-relief":           { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 0, rot: 1, seed: 1 },
+        "chromatic-prism":          { scale: 0, resScale: 0, density: 0, contrast: 0, variance: 0, light: 0, rot: 0, seed: 0 },
+        "cleaved-slate":            { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 0, rot: 1, seed: 1 },
+        "coffee-stains":            { scale: 1, resScale: 0, density: 1, contrast: 1, variance: 1, light: 0, rot: 0, seed: 1 },
+        "cracked-clay":             { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 0, rot: 0, seed: 1 },
+        "cross-hatched-shadow":     { scale: 1, resScale: 0, density: 1, contrast: 1, variance: 0, light: 0, rot: 0, seed: 0 },
+        "crumpled-paper":           { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 1, rot: 0, seed: 1 },
+        "film-dust-scratches":      { scale: 0, resScale: 0, density: 1, contrast: 1, variance: 0, light: 0, rot: 0, seed: 1 },
+        "fluted-reeded-glass":      { scale: 0, resScale: 0, density: 0, contrast: 1, variance: 0, light: 0, rot: 0, seed: 0 },
+        "frosted-glass":            { scale: 0, resScale: 0, density: 0, contrast: 1, variance: 0, light: 0, rot: 0, seed: 0 },
+        "frosted-mirror":           { scale: 0, resScale: 0, density: 0, contrast: 1, variance: 0, light: 0, rot: 0, seed: 0 },
+        "hammered-metal":           { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 1, rot: 0, seed: 1 },
+        "houndstooth":              { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 0, rot: 1, seed: 1 },
+        "ink-press-offset":         { scale: 1, resScale: 0, density: 0, contrast: 1, variance: 0, light: 0, rot: 0, seed: 0 },
+        "knitted-weave":            { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 0, rot: 1, seed: 1 },
+        "mdf-board":                { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 0, rot: 0, seed: 1 },
+        "mineral-paper":            { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 0, rot: 0, seed: 1 },
+        "neon-ambient-glow":        { scale: 0, resScale: 0, density: 0, contrast: 1, variance: 0, light: 0, rot: 0, seed: 0 },
+        "phosphor-grain":           { scale: 1, resScale: 0, density: 0, contrast: 1, variance: 0, light: 0, rot: 0, seed: 0 },
+        "rain-condensation":        { scale: 1, resScale: 0, density: 1, contrast: 1, variance: 0, light: 0, rot: 0, seed: 1 },
+        "risograph-halftone-shadow":{ scale: 1, resScale: 0, density: 1, contrast: 1, variance: 1, light: 0, rot: 0, seed: 1 },
+        "rusted-iron":              { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 0, rot: 0, seed: 1 },
+        "sashiko-quilt":            { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 0, rot: 1, seed: 1 },
+        "sealing-wax":              { scale: 1, resScale: 1, density: 0, contrast: 1, variance: 0, light: 1, rot: 0, seed: 1 },
+        "soft-elevation":           { scale: 1, resScale: 0, density: 0, contrast: 1, variance: 0, light: 0, rot: 0, seed: 0 },
+        "speckled-granite":         { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 1, rot: 0, seed: 1 },
+        "stochastic-ink":           { scale: 1, resScale: 0, density: 1, contrast: 1, variance: 0, light: 0, rot: 0, seed: 1 },
+        "tinted-glass":             { scale: 0, resScale: 0, density: 0, contrast: 1, variance: 0, light: 0, rot: 0, seed: 0 },
+        "vulcanized-rubber":        { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 1, rot: 0, seed: 1 },
+        "washi-paper":              { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 0, rot: 1, seed: 1 },
+        "wet-stain-wash":           { scale: 1, resScale: 1, density: 0, contrast: 1, variance: 0, light: 0, rot: 0, seed: 1 },
+        "wood-grain":               { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 1, rot: 1, seed: 1 },
+        "wool-felt":                { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 0, light: 0, rot: 0, seed: 1 },
+        "woven-fabric":             { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 0, rot: 1, seed: 1 }
+      };
 
       function updateSliderVisibility(mat) {
-        const active = new Set(["contrast"]);
-        if (mat.kind === "surface" || mat.kind === "fx" || mat.id === "coffee-stains" || mat.id === "rain-condensation") active.add("scale");
-        if ((mat.kind === "surface" && mat.id !== "stochastic-ink") || mat.id === "frosted-glass" || mat.id === "frosted-mirror") active.add("resScale");
-        if (mat.kind === "surface" || mat.id === "frosted-glass" || mat.id === "frosted-mirror" || mat.id === "rain-condensation" || mat.id === "film-dust-scratches" || mat.id === "risograph-halftone-shadow" || mat.id === "cross-hatched-shadow") active.add("density");
-        if (VAR_MATS.has(mat.id)) active.add("variance");
-        if (LIT_MATS.has(mat.id)) { active.add("lightInt"); active.add("lightAng"); }
-        if (mat.orient === "major-axis") active.add("rot");
+        const entry = MAT_CONTROLS[mat.id];
+        const caps = typeof entry === "function" ? entry(state.patternIdx) : (entry || { scale: 1, resScale: 1, density: 1, contrast: 1, variance: 1, light: 1, rot: 1, seed: 1 });
+        const active = new Set();
+        if (caps.scale) active.add("scale");
+        if (caps.resScale) active.add("resScale");
+        if (caps.density) active.add("density");
+        if (caps.contrast) active.add("contrast");
+        if (caps.variance) active.add("variance");
+        if (caps.light) { active.add("lightInt"); active.add("lightAng"); }
+        if (caps.rot) active.add("rot");
         document.querySelectorAll("#slider-grid [data-ctrl]").forEach(el => {
           el.style.display = active.has(el.dataset.ctrl) ? "" : "none";
         });
+        const btnMutate = document.getElementById("btn-mutate");
+        if (btnMutate) btnMutate.style.display = caps.seed ? "" : "none";
       }
 
       let matPatterns = {};
@@ -554,9 +1037,14 @@
 
       let activeLoaded = false;
       function selectMaterial(id, patternIdx) {
-        if (activeLoaded && state.matId) saveMaterialTuning(cutKey());
+        if (activeLoaded && activeMaterial()) saveMaterialTuning(cutKey(activeMaterial().id, state.patternIdx));
         const mat = MATERIALS.find(m => m.id === id) || MATERIALS[0];
-        state.matId = mat.id; state.cat = mat.cat;
+        if (mat.cat === "Shadows") {
+          state.shadowId = mat.id;
+        } else {
+          state.matId = mat.id;
+        }
+        state.cat = mat.cat;
         const resolvedPat = patternIdx !== undefined ? patternIdx : (matPatterns[mat.id] || 0);
         state.patternIdx = (mat.patterns && resolvedPat < mat.patterns.length) ? resolvedPat : 0;
         const ck = cutKey(mat.id, state.patternIdx);
@@ -567,8 +1055,8 @@
         activeLoaded = true;
         const chosen = state.finishIdx === -1 ? getCustomFinish(mat, ck) : mat.finishes[state.finishIdx];
         state.c1 = chosen.c1; state.c2 = chosen.c2;
-        document.getElementById("active-title").textContent = mat.name;
-        try { localStorage.setItem("cf_mat_studio_active", JSON.stringify({ cat: state.cat, matId: state.matId, patternIdx: state.patternIdx })); } catch {}
+        updateBannerTitle();
+        try { localStorage.setItem("cf_mat_studio_active", JSON.stringify({ cat: state.cat, matId: state.matId, shadowId: state.shadowId, patternIdx: state.patternIdx })); } catch {}
         updateSliderVisibility(mat);
         renderCategories(); renderMaterialList(); renderFinishes(); updateSectionVisibility();
         requestAnimationFrame(renderAll);
@@ -654,13 +1142,28 @@
 
       let savedActive = null;
       try { savedActive = JSON.parse(localStorage.getItem("cf_mat_studio_active") || "null"); } catch {}
+      if (savedActive && savedActive.shadowId && MATERIALS.some(m => m.id === savedActive.shadowId && m.cat === "Shadows")) {
+        state.shadowId = savedActive.shadowId;
+      }
+      if (savedActive && savedActive.matId && MATERIALS.some(m => m.id === savedActive.matId && m.cat === "Materials")) {
+        state.matId = savedActive.matId;
+      }
       if (savedActive && savedActive.cat === "Animations") {
         state.cat = "Animations";
-        document.getElementById("active-title").textContent = "Animations";
+        updateBannerTitle();
         renderCategories(); renderMaterialList(); updateSectionVisibility();
+        requestAnimationFrame(renderAll);
+      } else if (savedActive && savedActive.cat === "Shadows") {
+        state.cat = "Shadows";
+        if (state.shadowId !== "none") {
+          selectMaterial(state.shadowId);
+        } else {
+          updateBannerTitle();
+          renderCategories(); renderMaterialList(); updateSectionVisibility();
+          requestAnimationFrame(renderAll);
+        }
       } else {
-        const initId = savedActive && MATERIALS.some(m => m.id === savedActive.matId) ? savedActive.matId : "carbon-fibre";
-        selectMaterial(initId, savedActive?.patternIdx);
+        selectMaterial(state.matId, savedActive?.patternIdx);
       }
   </script>
 </body>

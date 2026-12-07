@@ -47,7 +47,7 @@ export default {
           ctx.save(); ctx.shadowColor = `rgba(${sc[0]},${sc[1]},${sc[2]},${alpha})`;
           ctx.shadowBlur = 24; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 12;
           ctx.fillStyle = `rgba(${sc[0]},${sc[1]},${sc[2]},0.9)`;
-          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill(); ctx.restore();
+          ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.fill(); ctx.restore();
         
   }
 };

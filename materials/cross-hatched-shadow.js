@@ -46,13 +46,13 @@ export default {
 
           const off = 14;
           ctx.save();
-          ctx.beginPath(); ctx.roundRect(bx + off, by + off, bw, bh, 8); ctx.roundRect(bx, by, bw, bh, 8); ctx.clip("evenodd");
+          ctx.beginPath(); ctx.rect(bx + off, by + off, bw, bh); ctx.rect(bx, by, bw, bh); ctx.clip("evenodd");
           ctx.strokeStyle = `rgba(${sc[0]},${sc[1]},${sc[2]},${alpha})`; ctx.lineWidth = 1.15;
           const sp = clamp(5 / state.density, 3, 9);
           for (let d = -bh; d < bw + bh + off * 2; d += sp) {
             ctx.beginPath(); ctx.moveTo(bx + d, by); ctx.lineTo(bx + d - (bh + off), by + bh + off); ctx.stroke();
           }
-          ctx.beginPath(); ctx.roundRect(bx + 7, by + 7, bw, bh, 8); ctx.roundRect(bx, by, bw, bh, 8); ctx.clip("evenodd");
+          ctx.beginPath(); ctx.rect(bx + 7, by + 7, bw, bh); ctx.rect(bx, by, bw, bh); ctx.clip("evenodd");
           for (let d = -bh; d < bw + bh + off * 2; d += sp * 1.3) {
             ctx.beginPath(); ctx.moveTo(bx + d, by); ctx.lineTo(bx + d + (bh + off), by + bh + off); ctx.stroke();
           }
