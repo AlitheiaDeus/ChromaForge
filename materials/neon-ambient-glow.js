@@ -43,6 +43,7 @@ export default {
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.clearRect(0, 0, w + 68, h + 68);
       sctx.save(); sctx.shadowColor = state.c2; sctx.shadowBlur = 28 * con; sctx.fillStyle = state.c2;
       sctx.fillRect(34, 34, w, h); sctx.restore();
+      sctx.clearRect(34, 34, w, h);
     }
   }
 };

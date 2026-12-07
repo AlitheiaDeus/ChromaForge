@@ -56,7 +56,7 @@ export default {
               ctx.fillStyle = rgbToHex(darkBase[0], darkBase[1], darkBase[2]);
               ctx.fillRect(0, 0, w, h);
 
-              const chipCount = Math.min(1400, Math.max(90, Math.round(((w * h) / 48) * den)));
+              const chipCount = Math.min(8000, Math.max(90, Math.round(((w * h) / 48) * den)));
               for (let i = 0; i < chipCount; i++) {
                 const cx = rng() * (w + 24) - 12;
                 const cy = rng() * (h + 24) - 12;

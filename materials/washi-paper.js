@@ -51,7 +51,7 @@ const isWashi = true;
               const tooth = valueNoise2D(px * 0.85 * sc, py * 0.85 * sc, seed + 41);
               return mixRgb(c1, c2, clamp(((pulp * 0.5 + tooth * 0.5) - 0.32) * 0.36 * con, 0, 0.44));
             });
-            const count = Math.min(320, Math.round(((w * h) / (isWashi ? 200 : 310)) * den));
+            const count = Math.min(2400, Math.round(((w * h) / (isWashi ? 200 : 310)) * den));
             for (let i = 0; i < count; i++) {
               const x = rng() * w, y = rng() * h;
               if (isWashi) {

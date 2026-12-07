@@ -46,6 +46,7 @@ export default {
 
           ctx.fillStyle = `rgba(${sc[0]},${sc[1]},${sc[2]},${alpha})`;
           ctx.fillRect(bx + 8, by + 8, bw, bh);
+          ctx.clearRect(bx, by, bw, bh);
         
   }
 };

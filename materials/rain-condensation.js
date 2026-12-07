@@ -39,7 +39,7 @@ export default {
     const isSmall = Math.min(w, h) < 90 || role === "button";
 
           // Real convex droplet micro-lens: top specular + soft shadow + bottom inverted caustic crescent
-          const dropCount = isSmall ? Math.round(7 * state.density) : Math.min(68, Math.round(((w * h) / 1300) * state.density));
+          const dropCount = isSmall ? Math.round(7 * state.density) : Math.min(500, Math.round(((w * h) / 1300) * state.density));
           for (let i = 0; i < dropCount; i++) {
             const x = rng() * w, y = rng() * h, dr = ((isSmall ? 1.8 : 2.5) + rng() * (isSmall ? 2.6 : 4.6)) * state.scale;
             if (!isSmall && rng() < 0.28) {

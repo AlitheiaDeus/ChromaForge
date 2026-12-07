@@ -50,7 +50,7 @@ export default {
               const g = valueNoise2D(px * 0.95 * den, py * 0.95 * den, seed + 19);
               return mixRgb(c1, c2, clamp((m * 0.4 + g * 0.55 - 0.3) * 0.42 * con, 0, 0.52));
             });
-            const n = Math.min(420, Math.round(((w * h) / 130) * den));
+            const n = Math.min(4500, Math.round(((w * h) / 130) * den));
             for (let i = 0; i < n; i++) {
               const x = rng() * w, y = rng() * h, a = rng() * Math.PI * 2, l = 4 + rng() * 6;
               ctx.strokeStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${(0.16 + rng() * 0.18) * con})`;

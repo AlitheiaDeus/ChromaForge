@@ -38,7 +38,7 @@ export default {
     const con = state.contrast;
     const isSmall = Math.min(w, h) < 90 || role === "button";
 
-          const scratches = Math.round((isSmall ? 3 : 11) * state.density);
+          const scratches = isSmall ? Math.round(3 * state.density) : Math.max(4, Math.min(160, Math.round(((w * h) / 6000) * state.density)));
           ctx.strokeStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${0.34 * con})`; ctx.lineWidth = 0.85;
           for (let i = 0; i < scratches; i++) {
             const x = rng() * w, y = rng() * h, len = 10 + rng() * 28, a = rng() * Math.PI * 2;

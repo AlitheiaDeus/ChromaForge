@@ -46,7 +46,7 @@ export default {
     const ox = rng() * 350, oy = rng() * 350;
 
             ctx.fillStyle = state.c1; ctx.fillRect(0, 0, w, h);
-            const dotCount = Math.min(1100, Math.round(((w * h) / 50) * den));
+            const dotCount = Math.min(12000, Math.round(((w * h) / 50) * den));
             for (let i = 0; i < dotCount; i++) {
               const dx = rng() * w, dy = rng() * h;
               const d = fbm2D((dx + ox) * 0.02 * sc, (dy + oy) * 0.02 * sc, 2, seed);

@@ -166,7 +166,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 14px;
+      gap: 20px;
       border-right: 1px solid rgba(255, 255, 255, 0.08);
     }
     main.bench.stage-paper .bottom-left { border-right-color: rgba(28, 22, 18, 0.12); }
@@ -186,7 +186,7 @@
       border: 1px solid #3A302B;
       color: #F3EDE4;
     }
-    .upper-el-panel { width: 144px; height: 64px; flex-direction: column; gap: 2px; padding: 8px 12px; align-items: flex-start; justify-content: center; }
+    .upper-el-panel { width: 136px; height: 52px; flex-direction: column; gap: 2px; padding: 6px 10px; align-items: flex-start; justify-content: center; }
     .upper-plain-text {
       position: relative;
       z-index: 2;
@@ -349,16 +349,31 @@
           <div class="bottom-left" id="bottom-left">
             <div class="bl-row">
               <div class="upper-el-wrap">
-                <div class="upper-el-box upper-el-panel" id="el-plain">
+                <div class="upper-el-box upper-el-panel" id="el-dark-plain" style="background:#1A1614;border-color:#3A302B;color:#F3EDE4;">
                   <span>Sample Element</span>
-                  <span style="font-size:10px;opacity:0.72;font-weight:400;">No shadow</span>
+                  <span style="font-size:10px;opacity:0.72;font-weight:400;">Dark · No shadow</span>
                 </div>
               </div>
               <div class="upper-el-wrap">
-                <canvas class="shadow-canvas" id="shadow-el-panel"></canvas>
-                <div class="upper-el-box upper-el-panel" id="el-shadow">
+                <canvas class="shadow-canvas" id="shadow-el-dark"></canvas>
+                <div class="upper-el-box upper-el-panel" id="el-dark-shadow" style="background:#1A1614;border-color:#3A302B;color:#F3EDE4;">
                   <span>Sample Element</span>
-                  <span style="font-size:10px;opacity:0.72;font-weight:400;">With shadow</span>
+                  <span style="font-size:10px;opacity:0.72;font-weight:400;">Dark · With shadow</span>
+                </div>
+              </div>
+            </div>
+            <div class="bl-row">
+              <div class="upper-el-wrap">
+                <div class="upper-el-box upper-el-panel" id="el-paper-plain" style="background:#F5EFE6;border-color:#CFC3B0;color:#1C1612;">
+                  <span>Sample Element</span>
+                  <span style="font-size:10px;opacity:0.72;font-weight:400;">Paper · No shadow</span>
+                </div>
+              </div>
+              <div class="upper-el-wrap">
+                <canvas class="shadow-canvas" id="shadow-el-paper"></canvas>
+                <div class="upper-el-box upper-el-panel" id="el-paper-shadow" style="background:#F5EFE6;border-color:#CFC3B0;color:#1C1612;">
+                  <span>Sample Element</span>
+                  <span style="font-size:10px;opacity:0.72;font-weight:400;">Paper · With shadow</span>
                 </div>
               </div>
             </div>
@@ -483,17 +498,17 @@
         let s = hashSeed(state.seed, "geo-bg") >>> 0;
         const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 
-        const cols = Math.max(3, Math.round(w / 62));
-        const rows = Math.max(3, Math.round(h / 62));
+        const cols = Math.max(3, Math.round(w / 44));
+        const rows = Math.max(3, Math.round(h / 44));
         const cellW = w / cols, cellH = h / rows;
         const placed = [];
-        const pad = 6;
+        const pad = 3;
         let colorIdx = 0;
 
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
-            const size = 14 + rand() * 30;
-            const radius = size * 0.62;
+            const size = 12 + rand() * 26;
+            const radius = size * 0.52;
             const cx = (c + 0.5) * cellW + (rand() - 0.5) * (cellW * 0.5);
             const cy = (r + 0.5) * cellH + (rand() - 0.5) * (cellH * 0.5);
             const x = Math.min(w - radius - pad, Math.max(radius + pad, cx));
@@ -514,7 +529,6 @@
             const hollow = rand() < 0.45;
             const rw = size * 0.52;
             const rh = size * (0.2 + rand() * 0.16);
-            const alpha = 0.65 + rand() * 0.3;
 
             const drawShape = () => {
               if (shape === 0) {
@@ -546,7 +560,6 @@
             ctx.translate(x, y);
             ctx.rotate(rot);
             ctx.lineWidth = Math.max(2, size * 0.1);
-            ctx.globalAlpha = alpha;
             if (shad && shadState) {
               const sc = shadState.c2;
               const con = shadState.contrast;
@@ -578,7 +591,9 @@
       }
 
       function buildLayerState(layer) {
-        const isCurrentlyEdited = activeMaterial().id === layer.id;
+        const isCurrentlyEdited =
+          (state.cat === "Materials" && layer.id === state.matId) ||
+          (state.cat === "Shadows" && state.shadowId !== "none" && layer.id === state.shadowId);
         if (isCurrentlyEdited) return state;
         const pidx = (layer.patterns && matPatterns[layer.id] < layer.patterns.length) ? matPatterns[layer.id] : 0;
         const ck = cutKey(layer.id, pidx);
@@ -675,20 +690,16 @@
         };
         mat.render(ctx, w, h, matState, specCtx, stage, null);
 
-        const isPaper = state.stage === "paper";
         const shad = activeShadow();
         const shadState = shad ? buildLayerState(shad) : null;
 
-        [document.getElementById("el-plain"), document.getElementById("el-shadow")].forEach(box => {
-          if (!box) return;
-          box.style.background = isPaper ? "#F5EFE6" : "#1A1614";
-          box.style.borderColor = isPaper ? "#CFC3B0" : "#3A302B";
-          box.style.color = isPaper ? "#1C1612" : "#F3EDE4";
-        });
-
-        const sBox = document.getElementById("el-shadow");
-        const sCanvas = document.getElementById("shadow-el-panel");
-        if (sBox && sCanvas) {
+        [
+          ["el-dark-shadow", "shadow-el-dark"],
+          ["el-paper-shadow", "shadow-el-paper"]
+        ].forEach(([boxId, canvasId]) => {
+          const sBox = document.getElementById(boxId);
+          const sCanvas = document.getElementById(canvasId);
+          if (!sBox || !sCanvas) return;
           const bRect = sBox.getBoundingClientRect();
           const bw = Math.max(1, Math.round(bRect.width));
           const bh = Math.max(1, Math.round(bRect.height));
@@ -701,7 +712,7 @@
           if (shad && shadState) {
             renderShadowLayer(shad, shadState, sCanvas, bw, bh, { ...specCtx, role: "card" }, sBox, ctx);
           }
-        }
+        });
 
         const shadowCss = (() => {
           if (!shad || !shadState) return "none";
@@ -733,8 +744,8 @@
         let dragging = false, startX = 0, startY = 0, posX = 0, posY = 0, baseX = 0, baseY = 0;
 
         const centerCard = () => {
-          posX = Math.max(0, (stage.clientWidth - card.offsetWidth) / 2);
-          posY = Math.max(0, (stage.clientHeight - card.offsetHeight) / 2);
+          posX = Math.max(0, (stage.clientWidth / 2 - card.offsetWidth) / 2);
+          posY = Math.max(0, (stage.clientHeight / 2 - card.offsetHeight) / 2);
           card.style.left = `${posX}px`;
           card.style.top = `${posY}px`;
         };

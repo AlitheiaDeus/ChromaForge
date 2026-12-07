@@ -87,20 +87,21 @@ export default {
       return;
     }
 
-    const ringCount = Math.max(1, Math.min(4, Math.round((1 + rng() * 1.5) * den)));
+    const areaScale = Math.max(1, (w * h) / 70000);
+    const ringCount = Math.max(1, Math.min(16, Math.round((1 + rng() * 1.5) * den * areaScale)));
     const wobbleAmp = 0.02 + 0.09 * vari;
 
     for (let i = 0; i < ringCount; i++) {
-      const cx = w * (0.2 + rng() * 0.6);
-      const cy = h * (0.2 + rng() * 0.6);
-      const r = clamp(Math.min(w, h) * (0.18 + rng() * 0.18), 22, 82) * state.scale;
+      const cx = w * (0.12 + rng() * 0.76);
+      const cy = h * (0.12 + rng() * 0.76);
+      const r = clamp(Math.min(w, h) * (0.16 + rng() * 0.16), 22, 82) * state.scale;
       const rimW = 1.4 + rng() * 2.2;
       const alpha = 0.42 + rng() * 0.35;
       drawWobblyRing(cx, cy, r, rimW, alpha, wobbleAmp);
     }
 
     // Scattered coffee droplets
-    const drops = Math.round((3 + rng() * 8) * den * (0.3 + vari));
+    const drops = Math.min(120, Math.round((3 + rng() * 8) * den * (0.3 + vari) * areaScale));
     for (let d = 0; d < drops; d++) {
       const dx = w * (0.1 + rng() * 0.8);
       const dy = h * (0.1 + rng() * 0.8);
