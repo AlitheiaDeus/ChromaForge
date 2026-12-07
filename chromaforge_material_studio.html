@@ -107,8 +107,8 @@
 
     /* Left Rail */
     aside.rail {
-      width: 318px;
-      min-width: 294px;
+      width: 360px;
+      min-width: 350px;
       background: var(--cavern);
       border-right: 1px solid var(--chisel);
       display: flex;
@@ -122,28 +122,27 @@
     .back-link { text-decoration: none; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; }
     .count-pill { font-size: 11px; padding: 2px 7px; border-radius: 3px; background: #0D0A09; border: 1px solid var(--chisel); color: var(--whitehot); }
     .rail-title { font-size: 15px; font-weight: 700; margin: 0; color: var(--ash); letter-spacing: 0.02em; }
-    .rail-sub { font-size: 11px; color: var(--cinder); margin: 2px 0 0; }
-
-    .palette-handoff { display: none; padding: 8px 14px; background: rgba(234, 88, 12, 0.07); border-bottom: 1px solid var(--chisel); }
-    .palette-handoff.active { display: block; }
-    .palette-swatches { display: flex; gap: 4px; margin: 5px 0 0; }
-    .palette-swatch { flex: 1; height: 15px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.2); }
 
     .rail-filters { padding: 9px 14px 8px; border-bottom: 1px solid var(--chisel); background: var(--slab); }
-    .cat-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-    .cat-btn { padding: 4px 7px; font-size: 10.5px; font-weight: 600; text-align: center; flex: 1 0 auto; }
-    .search-box { width: 100%; color: var(--ash); padding: 6px 9px; font-size: 12px; outline: none; border-radius: 3px; }
-    .search-box:focus { border-color: var(--magma); }
+    .cat-grid { display: flex; gap: 4px; }
+    .cat-btn { padding: 5px 6px; font-size: 12px; font-weight: 600; text-align: center; flex: 1 1 auto; white-space: nowrap; }
 
     .mat-list { flex: 1; overflow-y: auto; padding: 6px 8px; background: #0D0A09; }
     .mat-item {
-      width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 3px;
-      padding: 6px 9px; color: var(--ash); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px;
+      width: 100%; height: 92px; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 3px;
+      padding: 10px 14px; color: var(--ash); cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; margin-bottom: 5px;
     }
     .mat-item:hover { background: rgba(234, 88, 12, 0.08); }
     .mat-item.active { background: linear-gradient(180deg, #331C12 0%, #1F100A 100%); border-color: var(--magma); color: var(--whitehot); }
-    .mat-item-name { font-weight: 600; font-size: 12px; }
-    .mat-item-meta { font-size: 10px; color: var(--cinder); }
+    .mat-item-name { font-weight: 600; font-size: 13px; }
+    .mat-variants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .mat-var-btn {
+      padding: 3px 6px; font-size: 10px; font-weight: 600; border-radius: 2px; cursor: pointer; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background: rgba(13, 10, 9, 0.75); border: 1px solid #3A281E; color: var(--cinder);
+    }
+    .mat-var-btn:hover { border-color: #6E4730; color: var(--ash); }
+    .mat-var-btn.active { border-color: #EA580C; color: #FEF08A; background: #2A160E; }
 
     .rail-controls {
       padding: 9px 14px 11px; border-top: 1px solid var(--bronze); background: var(--slab);
@@ -153,11 +152,23 @@
     .ctrl-val { color: var(--whitehot); font-weight: 600; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .finish-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-    .finish-btn { padding: 4px 6px; font-size: 11px; display: flex; align-items: center; gap: 6px; overflow: hidden; }
-    .finish-dot { width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.28); flex-shrink: 0; }
+    .finish-btn {
+      height: 26px; padding: 0 8px; font-family: inherit; font-size: 11px; line-height: 1; font-weight: 600;
+      display: flex; align-items: center; justify-content: flex-start; overflow: hidden;
+      border: 1px solid #3A281E; border-top-color: rgba(255, 195, 120, 0.22); border-bottom: 2px solid #070505;
+      box-shadow: 0 2px 0 #050404; border-radius: 3px; cursor: pointer; transition: all 0.1s ease;
+    }
+    .finish-btn:hover { filter: brightness(1.08); border-color: #6E4730; box-shadow: 0 2px 0 #050404, 0 0 10px rgba(234, 88, 12, 0.22); }
+    .finish-btn.finish-active {
+      border-color: #EA580C; border-top-color: #FDBA74;
+      box-shadow: inset 0 0 10px rgba(234, 88, 12, 0.35), 0 1px 0 #050404;
+    }
     .finish-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .color-pick { display: flex; align-items: center; gap: 6px; padding: 3px 6px; font-size: 11px; border-radius: 3px; }
-    .color-pick input[type="color"] { width: 20px; height: 17px; border: none; background: transparent; padding: 0; cursor: pointer; }
+    .custom-finish { position: relative; padding: 0; }
+    .custom-half { position: relative; display: flex; align-items: center; height: 100%; cursor: pointer; }
+    .custom-half.base { flex: 0 0 75%; padding: 0 8px; overflow: hidden; }
+    .custom-half.accent { flex: 0 0 25%; height: 100%; }
+    .custom-half input[type="color"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: none; padding: 0; cursor: pointer; }
     .btn-row { display: flex; gap: 4px; flex-wrap: wrap; }
     .mini-btn { flex: 1; padding: 4px 6px; font-size: 11px; white-space: nowrap; text-align: center; }
 
@@ -175,12 +186,6 @@
     .bench-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 4px; margin-bottom: 14px; }
     main.bench.stage-paper .bench-banner { background: rgba(255, 251, 245, 0.94); border: 1px solid #CFC3B0; box-shadow: 0 3px 10px rgba(40, 25, 10, 0.08); color: #1C1612; }
     .banner-title { font-size: 16px; font-weight: 700; margin: 0; }
-    .banner-desc { font-size: 12px; opacity: 0.82; margin: 2px 0 0; }
-    .anatomy-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
-    .anat-tag { font-size: 10.5px; padding: 2px 7px; border-radius: 3px; background: #0D0A09; border: 1px solid var(--chisel); color: var(--cinder); }
-    .anat-tag b { color: var(--whitehot); font-weight: 600; }
-    main.bench.stage-paper .anat-tag { background: #F4EFE6; border-color: #C7B9A5; color: #4A3B2C; }
-    main.bench.stage-paper .anat-tag b { color: #7C2D12; }
     .banner-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     /* Specimen Grid */
@@ -193,76 +198,14 @@
     main.bench.stage-paper .sec-title { color: #7C2D12; }
     .sec-note { font-size: 11px; opacity: 0.72; }
 
-    .col-7 { grid-column: span 7; }
-    .col-5 { grid-column: span 5; }
-    .col-6 { grid-column: span 6; }
     .col-12 { grid-column: span 12; }
-    @media (max-width: 1160px) { .col-7, .col-5, .col-6 { grid-column: span 12; } }
 
-    /* Material Host (True Material = Shadow Wrapper + Clipped Body + Rim + Lighting + Overlay) */
+    /* Material Host */
     .mat-wrap { position: relative; display: inline-block; width: 100%; }
     .mat-host { position: relative; overflow: hidden; isolation: isolate; }
     .mat-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; z-index: 1; }
     .shadow-canvas { position: absolute; inset: -34px; width: calc(100% + 68px); height: calc(100% + 68px); pointer-events: none; z-index: 0; }
     .mat-content { position: relative; z-index: 3; }
-    .proof-hud {
-      display: none; position: absolute; bottom: 6px; right: 8px; z-index: 6; font-size: 10px;
-      padding: 2px 6px; border-radius: 3px; background: rgba(11, 9, 10, 0.92); color: var(--whitehot);
-      border: 1px solid var(--bronze); pointer-events: none; white-space: nowrap;
-    }
-    body.show-proof .proof-hud { display: block; }
-
-    /* 1. Resizable Hero Card */
-    .resizable-wrap { display: flex; align-items: flex-start; justify-content: flex-start; min-height: 224px; }
-    #spec-hero {
-      width: 460px; height: 224px; min-width: 210px; min-height: 140px; max-width: 100%; max-height: 440px;
-      resize: both; overflow: hidden; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .wcag-pill { font-size: 10px; padding: 2px 7px; border-radius: 3px; font-weight: 700; border: 1px solid currentColor; opacity: 0.92; }
-    .resize-grip-hint { position: absolute; right: 6px; bottom: 5px; z-index: 5; font-size: 10px; opacity: 0.65; pointer-events: none; }
-
-    /* 2. Aspect Orientation Pair */
-    .aspect-pair { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
-    .aspect-col { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 210px; }
-    #spec-wide { width: 100%; max-width: 340px; height: 50px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
-    #spec-tall { width: 80px; height: 220px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font-weight: 600; writing-mode: vertical-rl; }
-
-    /* 3. Sibling Button Matrix */
-    .btn-matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .matrix-btn { height: 46px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 12px; cursor: pointer; }
-
-    /* 4. Lines & Outlines/Edges */
-    .lines-stage { position: relative; height: 210px; border-radius: 6px; background: rgba(11, 9, 10, 0.55); border: 1px dashed rgba(166, 149, 136, 0.25); overflow: hidden; }
-    main.bench.stage-paper .lines-stage { background: rgba(255, 252, 245, 0.72); border-color: rgba(120, 100, 80, 0.28); }
-
-    /* 5. Typography */
-    .typo-input { background: #0D0A09; border: 1px solid var(--bronze); color: var(--ash); border-radius: 3px; padding: 4px 8px; font-size: 12px; width: 160px; }
-    #spec-typo-wrap { width: 100%; height: 96px; border-radius: 6px; overflow: hidden; }
-
-    /* 6. Floating Context Layer */
-    .layer-backdrop {
-      position: relative; padding: 26px; border-radius: 6px;
-      background:
-        linear-gradient(135deg, rgba(234, 88, 12, 0.24), rgba(56, 189, 248, 0.22), rgba(254, 240, 138, 0.14)),
-        repeating-linear-gradient(0deg, rgba(166,149,136,0.12) 0 1px, transparent 1px 22px),
-        repeating-linear-gradient(90deg, rgba(166,149,136,0.08) 0 1px, transparent 1px 22px);
-      border: 1px solid rgba(166,149,136,0.25);
-    }
-    #spec-floating { width: 100%; min-height: 124px; padding: 18px 20px; }
-
-    /* 7. Adjacency & Overlap Composition Specimen */
-    .compose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    @media (max-width: 900px) { .compose-grid { grid-template-columns: 1fr; } }
-    .docked-pair { display: flex; align-items: stretch; width: 100%; height: 120px; }
-    .dock-panel { flex: 1; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
-    .overlap-stage {
-      position: relative; height: 120px; border-radius: 6px; padding: 12px 14px;
-      background: linear-gradient(120deg, #1E293B 0%, #7C2D12 50%, #0F172A 100%);
-      border: 1px solid var(--chisel); display: flex; align-items: center; justify-content: flex-end;
-    }
-    .overlap-base-text { position: absolute; left: 16px; top: 14px; font-size: 12px; color: #FDE68A; opacity: 0.9; pointer-events: none; max-width: 55%; }
-    #spec-overlap-top { width: 64%; height: 86px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; }
 
     /* Export Modal */
     .modal-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(5, 4, 4, 0.82); display: none; align-items: center; justify-content: center; padding: 20px; }
@@ -280,103 +223,61 @@
     <div class="rail-head basalt-slab">
       <div class="rail-head-top">
         <a class="back-link forge-btn" href="chromaforge_palette_studio.html">← Palette Studio</a>
-        <span id="mat-count-pill" class="count-pill mono">50 Materials</span>
+        <span id="mat-count-pill" class="count-pill mono">39 Items</span>
       </div>
       <h1 class="rail-title">ChromaForge Material Studio</h1>
-      <p class="rail-sub">True 1:1 CSS/DPR · Material Physics & 7-Channel Anatomy</p>
-    </div>
-
-    <div id="palette-handoff" class="palette-handoff">
-      <div class="ctrl-label">
-        <span>Palette Studio Handoff</span>
-        <div style="display:flex;gap:4px;">
-          <button id="btn-theme-lock" class="forge-btn mini-btn" style="padding:2px 6px;">Theme Lock: OFF</button>
-          <button id="btn-apply-palette" class="forge-btn mini-btn" style="padding:2px 6px;">Apply</button>
-        </div>
-      </div>
-      <div id="palette-swatches" class="palette-swatches"></div>
     </div>
 
     <div class="rail-filters">
       <div id="cat-grid" class="cat-grid"></div>
-      <input id="search-input" class="search-box carved-recess" type="text" placeholder="Search 50 materials..." />
     </div>
 
     <div id="mat-list" class="mat-list"></div>
 
     <div class="rail-controls">
-      <div id="pattern-wrap" style="display:none;">
-        <div class="ctrl-label"><span>Variant / Cut</span><span id="pattern-label" class="ctrl-val"></span></div>
-        <div id="pattern-row" class="btn-row"></div>
-      </div>
-
       <div>
         <div class="ctrl-label"><span>Finishes</span><span id="finish-label" class="ctrl-val"></span></div>
         <div id="finish-row" class="finish-row"></div>
       </div>
 
-      <div class="two-col">
-        <label class="color-pick carved-recess"><input id="pick-base" type="color" value="#141820" /><span>Base</span></label>
-        <label class="color-pick carved-recess"><input id="pick-accent" type="color" value="#3a4559" /><span>Accent</span></label>
-      </div>
-
-      <div class="two-col">
-        <div>
-          <div class="ctrl-label"><span>Zoom / Scale</span><span id="val-scale" class="ctrl-val mono">1.00×</span></div>
+      <div class="two-col" id="slider-grid">
+        <div data-ctrl="scale">
+          <div class="ctrl-label"><span>Scale</span><span id="val-scale" class="ctrl-val mono">1.00×</span></div>
           <input id="rng-scale" class="forge-slider" type="range" min="0.40" max="2.50" step="0.05" value="1.00" />
         </div>
-        <div>
+        <div data-ctrl="resScale">
           <div class="ctrl-label"><span>Resolution</span><span id="val-res" class="ctrl-val mono">1.00×</span></div>
           <input id="rng-res" class="forge-slider" type="range" min="0.50" max="2.00" step="0.25" value="1.00" />
         </div>
-      </div>
-
-      <div class="two-col">
-        <div>
+        <div data-ctrl="density">
           <div class="ctrl-label"><span>Density</span><span id="val-density" class="ctrl-val mono">1.00</span></div>
           <input id="rng-density" class="forge-slider" type="range" min="0.25" max="2.00" step="0.05" value="1.00" />
         </div>
-        <div>
+        <div data-ctrl="contrast">
           <div class="ctrl-label"><span>Contrast</span><span id="val-contrast" class="ctrl-val mono">0.85</span></div>
           <input id="rng-contrast" class="forge-slider" type="range" min="0.20" max="1.50" step="0.05" value="0.85" />
         </div>
-      </div>
-
-      <div class="two-col">
-        <div>
+        <div data-ctrl="variance">
           <div class="ctrl-label"><span>Variance</span><span id="val-variance" class="ctrl-val mono">0.50</span></div>
           <input id="rng-variance" class="forge-slider" type="range" min="0.00" max="1.00" step="0.05" value="0.50" />
         </div>
-        <div>
+        <div data-ctrl="lightInt">
           <div class="ctrl-label"><span>Light Intensity</span><span id="val-light-int" class="ctrl-val mono">0.70</span></div>
           <input id="rng-light-int" class="forge-slider" type="range" min="0.00" max="1.00" step="0.05" value="0.70" />
         </div>
-      </div>
-
-      <div class="two-col">
-        <div>
+        <div data-ctrl="lightAng">
           <div class="ctrl-label"><span>Light Angle</span><span id="val-light-ang" class="ctrl-val mono">315°</span></div>
           <input id="rng-light-ang" class="forge-slider" type="range" min="0" max="360" step="5" value="315" />
         </div>
-        <div>
+        <div data-ctrl="rot">
           <div class="ctrl-label"><span>Rotation</span><span id="val-rot" class="ctrl-val mono">Auto</span></div>
           <input id="rng-rot" class="forge-slider" type="range" min="0" max="360" step="5" value="0" />
         </div>
       </div>
 
-      <div class="btn-row" id="orient-row">
-        <button class="forge-btn mini-btn forge-btn-active" data-rot="auto">Auto</button>
-        <button class="forge-btn mini-btn" data-rot="0">0°</button>
-        <button class="forge-btn mini-btn" data-rot="45">45°</button>
-        <button class="forge-btn mini-btn" data-rot="90">90°</button>
-        <button class="forge-btn mini-btn" data-rot="135">135°</button>
-      </div>
-
       <div class="btn-row">
-        <button id="btn-anatomy" class="forge-btn mini-btn forge-btn-active">Anatomy: ON</button>
         <button id="btn-mutate" class="forge-btn mini-btn">Mutate Seed</button>
         <button id="btn-stage" class="forge-btn mini-btn">Stage: Dark</button>
-        <button id="btn-proof" class="forge-btn mini-btn">Proof</button>
       </div>
     </div>
   </aside>
@@ -385,8 +286,6 @@
     <div class="bench-banner basalt-slab">
       <div style="flex:1;min-width:260px;">
         <h2 id="active-title" class="banner-title">Carbon Fibre</h2>
-        <p id="active-desc" class="banner-desc">Orthogonal cylindrical filament tows in 2×2 twill with phase-shifted anisotropic specular highlights.</p>
-        <div class="anatomy-strip" id="anatomy-strip"></div>
       </div>
       <div class="banner-actions">
         <button id="btn-copy-colors" class="forge-btn" style="padding:5px 10px;font-size:11px;">Copy Colors</button>
@@ -394,171 +293,7 @@
       </div>
     </div>
 
-    <div class="bench-grid">
-      <!-- 1. Resizable Hero Card -->
-      <section id="sec-hero" class="specimen-section col-7">
-        <div class="sec-head">
-          <span class="sec-title">1. Material Specimen (Drag Corner to Resize)</span>
-          <span class="sec-note">Full 7-channel material: crop · rim · optics · shadow</span>
-        </div>
-        <div class="resizable-wrap">
-          <div class="mat-wrap" style="width:auto;">
-            <canvas class="shadow-canvas" id="shadow-hero"></canvas>
-            <div id="spec-hero" class="mat-host">
-              <canvas class="mat-canvas"></canvas>
-              <div class="mat-content hero-top">
-                <strong style="font-size:15px;">Material Specimen Card</strong>
-                <span id="hero-wcag" class="wcag-pill mono">WCAG 8.2:1</span>
-              </div>
-              <div class="mat-content" style="font-size:12px;opacity:0.9;">
-                True 1:1 native pixel evaluation with material-specific crop silhouette, rim treatment, optical model, and coupled ground shadow.
-              </div>
-              <div class="mat-content" style="display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:0.84;">
-                <span id="hero-dims" class="mono">460 × 224 px</span>
-                <span>Contrast-Guarded Ink</span>
-              </div>
-              <span class="resize-grip-hint mono">◢</span>
-              <span class="proof-hud mono" id="proof-hero"></span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. Aspect Orientation Pair -->
-      <section id="sec-aspect" class="specimen-section col-5">
-        <div class="sec-head">
-          <span class="sec-title">2. Aspect & Orientation Translation</span>
-          <span class="sec-note">Wide bar vs. tall rail</span>
-        </div>
-        <div class="aspect-pair">
-          <div class="aspect-col">
-            <div class="mat-wrap">
-              <canvas class="shadow-canvas" id="shadow-wide"></canvas>
-              <div id="spec-wide" class="mat-host">
-                <canvas class="mat-canvas"></canvas>
-                <span class="mat-content">Wide Action Bar</span>
-                <span class="mat-content mono" style="font-size:10px;opacity:0.8;">340×50</span>
-                <span class="proof-hud mono" id="proof-wide"></span>
-              </div>
-            </div>
-            <div style="font-size:11px;opacity:0.78;line-height:1.45;">
-              Anisotropic materials align along the major axis (<strong>0°</strong> wide, <strong>90°</strong> tall), while world-gravity materials stay locked vertically.
-            </div>
-          </div>
-          <div class="mat-wrap" style="width:auto;">
-            <canvas class="shadow-canvas" id="shadow-tall"></canvas>
-            <div id="spec-tall" class="mat-host">
-              <canvas class="mat-canvas"></canvas>
-              <span class="mat-content">Tall Rail</span>
-              <span class="mat-content mono" style="font-size:10px;opacity:0.8;">80×220</span>
-              <span class="proof-hud mono" id="proof-tall"></span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. Sibling Button Matrix -->
-      <section id="sec-matrix" class="specimen-section col-6">
-        <div class="sec-head">
-          <span class="sec-title">3. Sibling Button Matrix</span>
-          <span class="sec-note">Scale & sibling-aware adaptation</span>
-        </div>
-        <div class="btn-matrix" id="btn-matrix">
-          <div class="mat-wrap"><canvas class="shadow-canvas" id="shadow-btn-0"></canvas><div class="matrix-btn mat-host" data-btn-idx="0"><canvas class="mat-canvas"></canvas><span class="mat-content">Primary</span><span class="mat-content mono wcag-pill" data-btn-wcag="0">AA</span><span class="proof-hud mono" id="proof-btn-0"></span></div></div>
-          <div class="mat-wrap"><canvas class="shadow-canvas" id="shadow-btn-1"></canvas><div class="matrix-btn mat-host" data-btn-idx="1"><canvas class="mat-canvas"></canvas><span class="mat-content">Secondary</span><span class="mat-content mono wcag-pill" data-btn-wcag="1">AA</span><span class="proof-hud mono" id="proof-btn-1"></span></div></div>
-          <div class="mat-wrap"><canvas class="shadow-canvas" id="shadow-btn-2"></canvas><div class="matrix-btn mat-host" data-btn-idx="2"><canvas class="mat-canvas"></canvas><span class="mat-content">Inspector</span><span class="mat-content mono wcag-pill" data-btn-wcag="2">AA</span><span class="proof-hud mono" id="proof-btn-2"></span></div></div>
-          <div class="mat-wrap"><canvas class="shadow-canvas" id="shadow-btn-3"></canvas><div class="matrix-btn mat-host" data-btn-idx="3"><canvas class="mat-canvas"></canvas><span class="mat-content">Export</span><span class="mat-content mono wcag-pill" data-btn-wcag="3">AA</span><span class="proof-hud mono" id="proof-btn-3"></span></div></div>
-        </div>
-      </section>
-
-      <!-- 4. Adjacency & Overlap Composition -->
-      <section id="sec-compose" class="specimen-section col-6">
-        <div class="sec-head">
-          <span class="sec-title">4. Adjacency & Overlap Composition</span>
-          <span class="sec-note">Docked seam (cornersMask) & overlapping stack</span>
-        </div>
-        <div class="compose-grid">
-          <div class="docked-pair">
-            <div id="spec-dock-left" class="dock-panel mat-host" style="border-right:1px solid rgba(255,255,255,0.14);">
-              <canvas class="mat-canvas"></canvas>
-              <strong class="mat-content" style="font-size:12px;">Docked Left</strong>
-              <span class="mat-content" style="font-size:10.5px;opacity:0.8;">Flush seam · Outer crop</span>
-              <span class="proof-hud mono" id="proof-dock-left"></span>
-            </div>
-            <div id="spec-dock-right" class="dock-panel mat-host">
-              <canvas class="mat-canvas"></canvas>
-              <strong class="mat-content" style="font-size:12px;">Docked Right</strong>
-              <span class="mat-content" style="font-size:10.5px;opacity:0.8;">Unique seed · Joined</span>
-              <span class="proof-hud mono" id="proof-dock-right"></span>
-            </div>
-          </div>
-          <div class="overlap-stage">
-            <div class="overlap-base-text">Underlying UI Content & Warm Grid Layer</div>
-            <div class="mat-wrap" style="width:64%;">
-              <canvas class="shadow-canvas" id="shadow-overlap"></canvas>
-              <div id="spec-overlap-top" class="mat-host" style="width:100%;">
-                <canvas class="mat-canvas"></canvas>
-                <strong class="mat-content" style="font-size:12px;">Overlapping Layer</strong>
-                <span class="mat-content" style="font-size:10.5px;opacity:0.85;">Shadow / Frost / Overlay</span>
-                <span class="proof-hud mono" id="proof-overlap"></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. Lines & Outlines/Edges -->
-      <section id="sec-lines" class="specimen-section col-6">
-        <div class="sec-head">
-          <span class="sec-title">5. Lines, Outlines & Edge Erosion</span>
-          <span class="sec-note">1D paths vs. closed perimeter loops vs. eroded edges</span>
-        </div>
-        <div id="spec-lines" class="lines-stage mat-host">
-          <canvas class="mat-canvas"></canvas>
-          <span class="proof-hud mono" id="proof-lines"></span>
-        </div>
-      </section>
-
-      <!-- 6. Typography -->
-      <section id="sec-typo" class="specimen-section col-12">
-        <div class="sec-head">
-          <span class="sec-title">6. Display Typography Specimen</span>
-          <label style="font-size:11px;opacity:0.85;">Text:
-            <input id="typo-input" class="typo-input mono" type="text" maxlength="16" value="CHROMAFORGE" />
-          </label>
-        </div>
-        <div id="spec-typo-wrap" class="mat-host">
-          <canvas class="mat-canvas"></canvas>
-          <span class="proof-hud mono" id="proof-typo"></span>
-        </div>
-      </section>
-
-      <!-- 7. Floating Context Layer -->
-      <section id="sec-floating" class="specimen-section col-12">
-        <div class="sec-head">
-          <span class="sec-title">7. Context Layer (Cast Shadows · Overlays Above Text · Optical FX)</span>
-          <span class="sec-note">Live interaction with underlying grid & typography</span>
-        </div>
-        <div class="layer-backdrop">
-          <div class="mat-wrap">
-            <canvas class="shadow-canvas" id="shadow-floating"></canvas>
-            <div id="spec-floating" class="mat-host">
-              <canvas class="mat-canvas"></canvas>
-              <div class="mat-content" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-                <div>
-                  <strong style="font-size:14px;">Floating Context Card</strong>
-                  <div style="font-size:12px;opacity:0.88;margin-top:3px;">
-                    Shadows cast outside the silhouette; Overlays composite ABOVE this text; Optical FX refract, scatter, and tint what sits beneath.
-                  </div>
-                </div>
-                <span class="wcag-pill mono" id="floating-wcag">WCAG 7.5:1</span>
-              </div>
-              <span class="proof-hud mono" id="proof-floating"></span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+    <div class="bench-grid"></div>
   </main>
 
   <!-- Export Code & PNG Modal -->
@@ -572,7 +307,6 @@
         <div class="btn-row">
           <button id="btn-dl-512" class="whitehot-btn" style="padding:6px 12px;font-size:11px;">Download 512×512 PNG</button>
           <button id="btn-dl-1024" class="forge-btn" style="padding:6px 12px;font-size:11px;">Download 1024×1024 PNG</button>
-          <button id="btn-dl-hero" class="forge-btn" style="padding:6px 12px;font-size:11px;">Download Hero W×H PNG</button>
           <button id="btn-copy-code" class="forge-btn" style="padding:6px 12px;font-size:11px;">Copy Code</button>
         </div>
         <textarea id="export-code-box" class="code-area carved-recess mono" readonly></textarea>
@@ -582,220 +316,12 @@
 
   <div id="toast" class="toast">Copied</div>
 
-  <script>
-    (() => {
-      "use strict";
+  <script type="module">
+    import { CATEGORIES, MATERIALS } from "./materials/index.js";
+    import { hashSeed, pickSafeInk, resolveOrientation } from "./materials/lib.js";
 
-      // =========================================================================
-      // 1. DETERMINISTIC PIXEL-SPACE MATH, NOISE & WCAG COLOR UTILITIES
-      // =========================================================================
-      function hashSeed(baseSeed, key) {
-        let h = (2166136261 ^ (Number(baseSeed) | 0)) >>> 0;
-        const s = String(key ?? "");
-        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-        return h || 1;
-      }
-
-      function mulberry32(seed) {
-        let a = (seed >>> 0) || 1;
-        return () => {
-          a |= 0; a = (a + 0x6d2b79f5) | 0;
-          let t = Math.imul(a ^ (a >>> 15), 1 | a);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-      }
-
-      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const lerp = (a, b, t) => a + (b - a) * t;
-      const smooth = (t) => t * t * (3 - 2 * t);
-
-      function hash2(ix, iy, seed) {
-        let h = (ix * 374761393 + iy * 668265263 + seed * 1442695041) | 0;
-        h = Math.imul(h ^ (h >>> 13), 1274126177);
-        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-      }
-
-      function valueNoise2D(x, y, seed) {
-        const ix = Math.floor(x), iy = Math.floor(y);
-        const fx = smooth(x - ix), fy = smooth(y - iy);
-        const a = hash2(ix, iy, seed), b = hash2(ix + 1, iy, seed);
-        const c = hash2(ix, iy + 1, seed), d = hash2(ix + 1, iy + 1, seed);
-        return lerp(lerp(a, b, fx), lerp(c, d, fx), fy);
-      }
-
-      function fbm2D(x, y, octaves, seed) {
-        let val = 0, amp = 0.5, norm = 0;
-        for (let i = 0; i < octaves; i++) {
-          val += amp * valueNoise2D(x, y, seed + i * 97);
-          norm += amp; x *= 2.03; y *= 2.03; amp *= 0.5;
-        }
-        return val / norm;
-      }
-
-      // Ridged absolute-value turbulence matching SVG feTurbulence type="turbulence"
-      function turbulence2D(x, y, octaves, seed) {
-        let val = 0, amp = 0.5, norm = 0;
-        for (let i = 0; i < octaves; i++) {
-          const n = valueNoise2D(x, y, seed + i * 97) * 2 - 1;
-          val += amp * Math.abs(n);
-          norm += amp; x *= 2.04; y *= 2.04; amp *= 0.5;
-        }
-        return val / norm;
-      }
-
-      function worley2D(x, y, seed, jitter = 0.72) {
-        const ix = Math.floor(x), iy = Math.floor(y);
-        let d1 = 999, d2 = 999, cxBest = 0, cyBest = 0;
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            const cx = ix + dx, cy = iy + dy;
-            const off = (1 - jitter) * 0.5;
-            const jx = cx + off + jitter * hash2(cx, cy, seed);
-            const jy = cy + off + jitter * hash2(cx, cy, seed + 53);
-            const dist = Math.hypot(x - jx, y - jy);
-            if (dist < d1) { d2 = d1; d1 = dist; cxBest = cx; cyBest = cy; }
-            else if (dist < d2) { d2 = dist; }
-          }
-        }
-        return { d1, d2, edge: d2 - d1, cx: cxBest, cy: cyBest };
-      }
-
-      function hexToRgb(hex) {
-        const h = String(hex || "#1e293b").replace("#", "");
-        const n = parseInt(h.length === 3 ? h.split("").map(c => c + c).join("") : h, 16) || 0;
-        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-      }
-
-      function rgbToHex(r, g, b) {
-        const toHex = (v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0");
-        return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-      }
-
-      function mixRgb(a, b, t) {
-        return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-      }
-
-      function relativeLuminance([r, g, b]) {
-        const lin = [r, g, b].map((c) => {
-          const s = c / 255;
-          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-        });
-        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-      }
-
-      function contrastRatio(rgbA, rgbB) {
-        const l1 = relativeLuminance(rgbA), l2 = relativeLuminance(rgbB);
-        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-      }
-
-      function pickSafeInk(baseHex) {
-        const bg = hexToRgb(baseHex);
-        const lightInk = [255, 255, 255], darkInk = [9, 13, 20];
-        const crLight = contrastRatio(lightInk, bg), crDark = contrastRatio(darkInk, bg);
-        if (crLight >= crDark) return { hex: "#ffffff", rgb: lightInk, ratio: crLight, isDarkBg: true };
-        return { hex: "#090d14", rgb: darkInk, ratio: crDark, isDarkBg: false };
-      }
-
-      function resolveOrientation(mode, w, h, override) {
-        if (override !== "auto") {
-          const deg = Number(override);
-          return { rad: (deg * Math.PI) / 180, label: `${deg}°` };
-        }
-        if (mode === "major-axis") {
-          const vertical = h > w * 1.1;
-          return { rad: vertical ? Math.PI / 2 : 0, label: vertical ? "90° (Major)" : "0° (Major)" };
-        }
-        if (mode === "world-vertical") return { rad: Math.PI / 2, label: "World ↓" };
-        if (mode === "world-light") return { rad: Math.PI / 4, label: "Light ↘" };
-        if (mode === "path-tangent") return { rad: 0, label: "Path Tangent" };
-        return { rad: 0, label: "Free Organic" };
-      }
-
-      function rotCoord(x, y, rad) {
-        if (!rad) return [x, y];
-        const c = Math.cos(rad), s = Math.sin(rad);
-        return [x * c + y * s, -x * s + y * c];
-      }
-
-      // =========================================================================
-      // 2. 50-MATERIAL CATALOG WITH 7-CHANNEL ANATOMY METADATA
-      // =========================================================================
-      const CATEGORIES = ["Surfaces", "Typography", "Lines", "Outlines & Edges", "Shadows", "Overlays", "FX"];
-      const F = (name, c1, c2) => ({ name, c1, c2 });
-      const A = (crop, rim, light, shadow) => ({ crop, rim, light, shadow });
-
-      const MATERIALS = [
-        // --- SURFACES (25, including Cracked Clay & Chladni Organic Relief) ---
-        { id: "carbon-fibre", name: "Carbon Fibre", cat: "Surfaces", orient: "major-axis", patterns: ["2x2 Twill", "1x1 Plain", "Forged Composite"], anatomy: A("chamfer", "bevel-glint", "Anisotropic Tow Specular", "tight-umbra"), desc: "Cylindrical graphite filament tows under clearcoat; warp & weft catch light 90° out of phase.", finishes: [F("Onyx Twill", "#141820", "#4b596e"), F("Kevlar Amber", "#1d160c", "#b57e28"), F("Cobalt Weave", "#0e1729", "#3469bd"), F("Silver Tow", "#2b323d", "#94a3b8")] },
-        { id: "houndstooth", name: "Houndstooth Textile", cat: "Surfaces", orient: "major-axis", patterns: ["Classic 4/4", "Puppytooth 2/2", "Glen Check"], anatomy: A("superellipse", "hem-stitch", "Matte Yarn-Crown + Occlusion", "soft-fabric"), desc: "True 2/2 balanced twill combined with a 4-Dark / 4-Light warp & weft color-and-weave draft.", finishes: [F("Savile Slate", "#1f242d", "#5c687a"), F("Camel Tweed", "#bfa07a", "#755432"), F("Oxblood Wool", "#2b1218", "#7d2d3f"), F("Indigo Check", "#121e36", "#4263a3")] },
-        { id: "celtic-knot", name: "Celtic Knot", cat: "Surfaces", orient: "major-axis", patterns: ["Continuous Plait", "Key-Fret Interlace", "Triquetra Medallion"], anatomy: A("chamfer", "carved-rail", "Over/Under Crossing Occlusion", "carved-slab"), desc: "George Bain dot-grid continuous diagonal plaitwork with break-walls & crossing shadows.", finishes: [F("Aged Bronze", "#2e2014", "#94683e"), F("Emerald Enamel", "#102e26", "#2f856c"), F("Obsidian Gold", "#161a22", "#ba8c30"), F("Pewter Relief", "#282e3a", "#76839c")] },
-        { id: "knitted-weave", name: "Knitted Weave", cat: "Surfaces", orient: "major-axis", patterns: ["Stockinette V-Wale", "2x2 Rib Knit", "Cable Twist"], anatomy: A("superellipse", "selvedge", "Interlocking Loop Occlusion", "soft-fabric"), desc: "Interlocking continuous V-loop wales with symmetric twist & tucked purl crevice shadows.", finishes: [F("Merino Slate", "#1e242d", "#5a687d"), F("Oatmeal Wool", "#cfc2ae", "#91806b"), F("Crimson Cable", "#5c1a24", "#b53c4e"), F("Forest Moss", "#1e3324", "#497555")] },
-        { id: "woven-fabric", name: "Woven Fabric", cat: "Surfaces", orient: "major-axis", patterns: ["Plain Linen 1/1", "Herringbone Twill", "Basket Weave 2/2"], anatomy: A("superellipse", "selvedge", "Lambertian Yarn-Crown", "soft-fabric"), desc: "Spun natural warp/weft yarns with organic slubs & micro-crevice occlusion.", finishes: [F("Raw Linen", "#d8ccb8", "#998870"), F("Denim Twill", "#1f3557", "#6186ba"), F("Slate Canvas", "#28313d", "#6a798f"), F("Olive Duck", "#3b4732", "#7d916d")] },
-        { id: "sashiko-quilt", name: "Sashiko Quilt", cat: "Surfaces", orient: "major-axis", patterns: ["Hitomezashi", "Asanoha Star", "Seigaiha Waves"], anatomy: A("superellipse", "hem-stitch", "Puckered Cloth Diffuse", "soft-fabric"), desc: "Indigo cotton running-stitch (3:2 stitch-to-gap ratio, non-crossing vertices).", finishes: [F("Aizome Indigo", "#172b4d", "#dbe4f0"), F("Raw Ecru", "#d6c8b2", "#5c4328"), F("Charcoal Slate", "#1c222c", "#7dd3fc"), F("Persimmon", "#542a18", "#f3dfc9")] },
-        { id: "crumpled-paper", name: "Crumpled Paper", cat: "Surfaces", orient: "free", patterns: ["Origami Facets", "Heavily Crushed", "Coated Kraft"], anatomy: A("facet-poly", "folded-rim", "Developable Planar Facets (n·L)", "paper-lift"), desc: "Inextensible developable d-cone ridges separating flat matte polygonal facets under raking light.", finishes: [F("Bleached Bond", "#e4e8ee", "#9aa6b5"), F("Kraft Manila", "#d9c2a3", "#8a6d49"), F("Carbon Sheet", "#1d222b", "#4f5b6e"), F("Blueprint Fold", "#162d4d", "#4c82c2")] },
-        { id: "cracked-clay", name: "Cracked Clay", cat: "Surfaces", orient: "free", anatomy: A("eroded", "dry-crust", "Mud-Plate Desiccation Occlusion", "tight-umbra"), desc: "Recovered v1 Voronoi mud shrinkage fissures separating dusty matte clay plates.", finishes: [F("Desert Silt", "#b89f82", "#473522"), F("Terracotta Crack", "#9c5338", "#36180d"), F("Porcelain Craze", "#e4e6e8", "#596370"), F("Volcanic Ash", "#2a2e36", "#0b0c0f")] },
-        { id: "chladni-relief", name: "Chladni Organic Relief", cat: "Surfaces", orient: "free", anatomy: A("rounded", "plate-rim", "Harmonic Nodal Ridge Diffuse", "tight-umbra"), desc: "Recovered v1 vibrating-plate standing-wave nodal contours & resonant saddle valleys.", finishes: [F("Acoustic Sand", "#cfc2ad", "#6b5d49"), F("Basalt Plate", "#1b2029", "#5c6c85"), F("Bronze Plate", "#45301f", "#b0844c"), F("Teal Resonance", "#122b2e", "#469499")] },
-        { id: "washi-paper", name: "Washi Paper", cat: "Surfaces", orient: "major-axis", anatomy: A("deckle", "deckle-fiber", "Matte Pulp + Fiber Translucency", "paper-lift"), desc: "Long curved kozo mulberry bast fibers suspended in cloudy translucent pulp.", finishes: [F("Kinari Natural", "#e8dfd0", "#b8aa93"), F("Sakura Blush", "#edd8dc", "#b58d95"), F("Asagi Mist", "#cfe0eb", "#7e9cb0"), F("Sumi Charcoal", "#1b2028", "#57657a")] },
-        { id: "mineral-paper", name: "Mineral Paper", cat: "Surfaces", orient: "free", anatomy: A("rounded", "paper-cut", "Isotropic Felt-Pressed Tooth", "paper-lift"), desc: "Short cotton linters pressed against wool felt for crisp matte watercolor tooth.", finishes: [F("Warm Rag", "#ebe4d8", "#a89d8a"), F("Graphite Rag", "#222730", "#616d82"), F("Sage Cotton", "#cfdbd3", "#708a79"), F("Obsidian Note", "#14181f", "#455163")] },
-        { id: "mdf-board", name: "MDF Board", cat: "Surfaces", orient: "free", anatomy: A("rounded", "routed-bevel", "Ultra-Matte Sanded Flour", "tight-umbra"), desc: "Microscopic defibrillated wood flour + urea-formaldehyde resin sanded smooth (zero corrugated fibers).", finishes: [F("Raw Pine MDF", "#9e8568", "#6e563d"), F("Moisture Green", "#4e6e56", "#2e4534"), F("Tempered Dark", "#3b2f26", "#1f1813"), F("Primed Chalk", "#c4ccd6", "#838d9c")] },
-        { id: "wood-grain", name: "Wood Grain", cat: "Surfaces", orient: "major-axis", patterns: ["Rift-Sawn + Rays", "Flat-Sawn Cathedral", "Burl Swirl"], anatomy: A("chamfer", "bevel-glint", "Fiber Chatoyance + Pores", "solid-slab"), desc: "Earlywood/latewood annual rings with rift-sawn medullary ray flecks or flat-sawn cathedral arches.", finishes: [F("White Oak", "#c7a87d", "#876942"), F("American Walnut", "#472e1c", "#8c5f3e"), F("Shou Sugi Ban", "#18191d", "#45413d"), F("Cherry Heart", "#6e2e1e", "#b55a40")] },
-        { id: "wool-felt", name: "Wool Felt", cat: "Surfaces", orient: "free", anatomy: A("superellipse", "compressed-rim", "Lambertian Mat + Fuzz", "soft-fabric"), desc: "Barbed wool scales locked by heat & agitation into an ultra-matte heathered mat.", finishes: [F("Heather Grey", "#4c5463", "#8490a6"), F("Terracotta", "#8f3f2b", "#d16d54"), F("Mustard Ochre", "#94641e", "#d69e49"), F("Deep Petrol", "#1a434f", "#458294")] },
-        { id: "vulcanized-rubber", name: "Vulcanized Rubber", cat: "Surfaces", orient: "free", anatomy: A("superellipse", "mold-lip", "Dielectric Satin Fresnel", "tight-umbra"), desc: "Cross-linked elastomer molded against a micro-pebbled steel plate.", finishes: [F("EPDM Track", "#1a1e26", "#3b4454"), F("Neoprene Slate", "#2b3340", "#5d6c85"), F("Gum Amber", "#785027", "#b5824c"), F("Silicone Blue", "#1c3c70", "#4d7ac4")] },
-        { id: "brushed-metal", name: "Brushed Metal", cat: "Surfaces", orient: "major-axis", patterns: ["Linear Hairline", "Cross-Brushed", "Circular Spun"], anatomy: A("chamfer", "bevel-glint", "Anisotropic Specular Band", "metallic-umbra"), desc: "Conductive metal scratched at 120–400 grit, stretching specular sheen perpendicular to brush axis.", finishes: [F("Stainless Steel", "#626c7a", "#d0dae6"), F("Champagne Ti", "#7d6d51", "#d4c09c"), F("Brushed Brass", "#8a6d36", "#ebd086"), F("Gunmetal", "#2c333f", "#6b7991")] },
-        { id: "hammered-metal", name: "Hammered Metal", cat: "Surfaces", orient: "free", anatomy: A("harmonic", "forged-rim", "Concave Dimple Mirror Crescents", "metallic-umbra"), desc: "Cold-forged concave planishing dimples catching crescent reflections on light-facing walls.", finishes: [F("Forged Copper", "#7a3922", "#d9754f"), F("Wrought Iron", "#232833", "#5e6b82"), F("Sterling Silver", "#7a8494", "#e3eaf2"), F("Antique Gold", "#825d1a", "#e3b34b")] },
-        { id: "rusted-iron", name: "Rusted Iron", cat: "Surfaces", orient: "free", anatomy: A("eroded", "flaking-oxide", "Matte Crust vs. Steel Islands", "heavy-umber"), desc: "Electrochemical iron(III) oxide crusts lifting in porous flakes off dark magnetite mill scale.", finishes: [F("Corten Patina", "#5e2f16", "#b8632c"), F("Marine Oxide", "#2f3633", "#6d7d75"), F("Ochre Crust", "#704218", "#cc8235"), F("Mill Scale", "#1d2026", "#54473e")] },
-        { id: "sealing-wax", name: "Sealing Wax", cat: "Surfaces", orient: "free", anatomy: A("poured", "meniscus-lip", "Subsurface Edge Glow + Fresnel", "tight-umbra"), desc: "Cooled molten resin pool with surface-tension meniscus lip, flow ripples & trapped bubbles.", finishes: [F("Venetian Crimson", "#7a1622", "#cc394b"), F("Royal Burgundy", "#4d1222", "#962e49"), F("Forest Wax", "#173d2c", "#388060"), F("Beeswax Amber", "#8a5317", "#d9903b")] },
-        { id: "carrara-marble", name: "Carrara Marble", cat: "Surfaces", orient: "major-axis", patterns: ["Bianco Carrara", "Calacatta Gold"], anatomy: A("rounded", "bullnose-glint", "Calcite Subsurface + Stylolites", "solid-slab"), desc: "Metamorphosed limestone with finely disseminated grey clouds & feathery stylolite seams.", finishes: [F("Bianco Carrara", "#eceef0", "#76808e"), F("Nero Marquina", "#14171c", "#cbd5e1"), F("Verde Alpi", "#143026", "#87b5a1"), F("Calacatta Gold", "#f0ece4", "#b58b45")] },
-        { id: "speckled-granite", name: "Speckled Granite", cat: "Surfaces", orient: "free", anatomy: A("rounded", "chamfer-stone", "Interlocking Crystal + Mica Glint", "solid-slab"), desc: "Coarse igneous crystal mosaic of quartz, feldspar, and reflective biotite mica flakes.", finishes: [F("Salt & Pepper", "#7b8491", "#1d222b"), F("Rosa Porrino", "#b38d86", "#422c28"), F("Labradorite", "#1a2433", "#4ca3cf"), F("Basalt Ash", "#2a2f38", "#6f7a8c")] },
-        { id: "cleaved-slate", name: "Cleaved Slate", cat: "Surfaces", orient: "major-axis", anatomy: A("facet-poly", "cleft-ledge", "Stepped Slaty Cleavage", "solid-slab"), desc: "Low-grade metamorphic shale split along parallel mica planes into stepped ledges.", finishes: [F("Welsh Grey", "#272e38", "#5f6c80"), F("Heather Purple", "#362838", "#755a78"), F("Jade Quartzite", "#1e3836", "#548a85"), F("Graphite Shale", "#161a21", "#475263")] },
-        { id: "anisotropic-strata", name: "Anisotropic Strata", cat: "Surfaces", orient: "major-axis", anatomy: A("rounded", "layered-edge", "Directional Bedding Diffuse", "solid-slab"), desc: "Compressed parallel sedimentary bands aligned along the element's longest axis.", finishes: [F("Sandstone", "#c4a882", "#7d603d"), F("Obsidian Flow", "#1a202b", "#495973"), F("Verdigris", "#234a47", "#61a69e"), F("Sienna Clay", "#7a3b27", "#bd6c51")] },
-        { id: "stochastic-ink", name: "Stochastic Ink", cat: "Surfaces", orient: "free", anatomy: A("rounded", "paper-cut", "FM Soy-Ink Dot Absorption", "paper-lift"), desc: "Frequency-modulated risograph ink dots modulated by underlying paper-tooth absorption.", finishes: [F("Soy Black", "#e8e3d8", "#23272e"), F("Fluoro Coral", "#f2e6e1", "#e04f3e"), F("Cobalt Riso", "#dce6f2", "#1d56b8"), F("Night Print", "#171c24", "#7dd3fc")] },
-        { id: "wet-stain-wash", name: "Wet Stain Wash", cat: "Surfaces", orient: "free", anatomy: A("deckle", "damp-edge", "Pigment Valley Settling", "paper-lift"), desc: "Diluted watercolor pigment pooling into paper valleys with soft damp-edge blooms.", finishes: [F("Sepia Wash", "#e8dfd1", "#99704b"), F("Indigo Bloom", "#dce5f0", "#3d6296"), F("Sage Mist", "#d6e3da", "#4d7a5e"), F("Deep Ink Wash", "#1a222e", "#385175")] },
-
-        // --- TYPOGRAPHY (4) ---
-        { id: "chiseled-stone-text", name: "Chiseled Stone Text", cat: "Typography", orient: "world-light", anatomy: A("rounded", "v-cut-bevel", "Directional V-Wall Illumination", "none"), desc: "V-cut incised glyph walls illuminated by directional light angle over stone.", finishes: [F("Travertine", "#c7b8a1", "#6b5d49"), F("Basalt", "#232a36", "#7a8aa3"), F("Limestone", "#ddd5c7", "#857b6b"), F("Moss Granite", "#35473a", "#89a890")] },
-        { id: "embossed-foil-text", name: "Embossed Foil Text", cat: "Typography", orient: "major-axis", anatomy: A("rounded", "blind-deboss", "Anisotropic Foil Crown Sweep", "none"), desc: "Heat-stamped metallic foil crown with narrow blind-deboss perimeter gutter.", finishes: [F("24K Gold Leaf", "#181410", "#e6b84c"), F("Chrome Foil", "#141820", "#dce6f2"), F("Rose Copper", "#1f1314", "#d97b80"), F("Obsidian Foil", "#e6ebf0", "#3a4559")] },
-        { id: "neon-glass-text", name: "Neon Glass Text", cat: "Typography", orient: "path-tangent", anatomy: A("rounded", "glass-tube", "Emissive Plasma Core + Bloom", "none"), desc: "Low-pressure gas-discharge plasma core inside a bright glass wall highlight.", finishes: [F("Electric Cyan", "#091824", "#38bdf8"), F("Tokyo Magenta", "#210a1a", "#f472b6"), F("Warm Amber", "#211408", "#fbbf24"), F("Argon Violet", "#160c29", "#a78bfa")] },
-        { id: "engraved-brass-text", name: "Engraved Brass Text", cat: "Typography", orient: "major-axis", anatomy: A("chamfer", "chamfer-lip", "Brushed Brass + Matte Infill", "none"), desc: "CNC-milled enamel-filled glyph pocket cut into brushed brass plate.", finishes: [F("Marine Brass", "#b59045", "#1c160d"), F("Anodized Cyan", "#3b82c4", "#091a29"), F("Aged Bronze", "#8c5f38", "#17100a"), F("Brushed Pewter", "#8d99ab", "#151921")] },
-
-        // --- LINES (5 — 1D Rules & Connectors) ---
-        { id: "stitched-leather-seam", name: "Stitched Leather Seam", cat: "Lines", orient: "path-tangent", anatomy: A("superellipse", "awl-groove", "Cylindrical Thread Specular", "tight-umbra"), desc: "Slanted saddle stitches crossing inside awl holes along a compressed stitch groove.", finishes: [F("Saddle Tan", "#6e3b1c", "#f5e2bc"), F("Moto Black", "#1d222b", "#94a3b8"), F("Oxblood", "#591823", "#f2a7b3"), F("Navy Cream", "#1e293b", "#fef3c7")] },
-        { id: "soldered-pcb-trace", name: "Soldered PCB Trace", cat: "Lines", orient: "path-tangent", anatomy: A("chamfer", "copper-shoulder", "Metallic Trace Specular", "tight-umbra"), desc: "45°/90° etched copper/ENIG-gold tracks terminating in annular pads & drilled vias.", finishes: [F("ENIG Gold", "#0f3325", "#fbbf24"), F("Matte HASL", "#181c24", "#cbd5e1"), F("Emerald Mask", "#155437", "#f59e0b"), F("Cobalt Silk", "#163366", "#f8fafc")] },
-        { id: "braided-rope-cord", name: "Braided Rope Cord", cat: "Lines", orient: "path-tangent", anatomy: A("superellipse", "frayed-halo", "Helical Ply Shading", "soft-fabric"), desc: "3-strand helical lay twisted around a central axis with stray hemp fuzz.", finishes: [F("Manila Hemp", "#8c693d", "#ebd1ab"), F("Nautical Navy", "#1d3866", "#8cb0ed"), F("Crimson Cord", "#8a2231", "#f598a6"), F("Paracord", "#2c3340", "#9aa6ba")] },
-        { id: "fountain-ink-nib", name: "Fountain Ink Nib", cat: "Lines", orient: "path-tangent", anatomy: A("deckle", "capillary-feather", "Matte Iron-Gall Absorption", "none"), desc: "Nib-slit width modulation (thin cross-strokes, broad downstrokes) + capillary feathering.", finishes: [F("Iron Gall", "#1b2436", "#475569"), F("Sepia Quill", "#4a2a14", "#9c663b"), F("Vermilion Seal", "#8f1d1d", "#e05a47"), F("Chalk White", "#e2e8f0", "#94a3b8")] },
-        { id: "porous-chalk-line", name: "Porous Chalk / Graphite", cat: "Lines", orient: "path-tangent", anatomy: A("deckle", "dry-tooth", "Granular Tooth Peak Deposit", "none"), desc: "Dry pigment deposited strictly onto paper-tooth peaks, leaving valleys bare.", finishes: [F("Dusty Chalk", "#e2e8f0", "#94a3b8"), F("6B Graphite", "#334155", "#64748b"), F("Pastel Ochre", "#f59e0b", "#fde68a"), F("Rose Sanguine", "#c25447", "#f2a399")] },
-
-        // --- OUTLINES & EDGES (2 — Closed Perimeter Frames & Silhouette Erosion) ---
-        { id: "welded-bead-seam", name: "Welded Bead Seam", cat: "Outlines & Edges", orient: "path-tangent", anatomy: A("chamfer", "haz-temper", "TIG Ripple Metallic Glint", "metallic-umbra"), desc: "Closed perimeter TIG dime-stack puddles with thin-film heat-affected oxide temper hues.", finishes: [F("Titanium Arc", "#4b596e", "#38bdf8"), F("Stainless TIG", "#6e7a8f", "#ffffff"), F("Aluminum Pulse", "#8794a8", "#e2e8f0"), F("Bronze Braze", "#8f5f2b", "#fde68a")] },
-        { id: "weathered-edges", name: "Weathered Edges (Erosion Mod)", cat: "Outlines & Edges", orient: "path-tangent", anatomy: A("eroded", "exposed-substrate", "Chipped Rim Catchlight", "eroded-umbra"), desc: "True silhouette edge-erosion mod (clip-path chips + exposed substrate rim + eroded shadow).", finishes: [F("Chipped Enamel", "#232a36", "#cbd5e1"), F("Charred Parchment", "#d9cbb8", "#3b1f0e"), F("Salt Corrosion", "#273545", "#d8e6f2"), F("Worn Anodized", "#1a202b", "#7c8ea6")] },
-
-        // --- SHADOWS (4 — Exterior Depth Cast Behind Element) ---
-        { id: "soft-elevation", name: "Soft Elevation / Tinted Umbra", cat: "Shadows", orient: "world-light", anatomy: A("rounded", "none", "Ambient Sky-Tinted Umbra", "soft-umbra"), desc: "Two-stage ambient-tinted contact shadow + widening penumbra (never neutral gray).", finishes: [F("Cobalt Umbra", "#1e293b", "#09152b"), F("Warm Sepia", "#ebe2d3", "#4a2c18"), F("Emerald Tint", "#142e27", "#061c16"), F("Rose Shadow", "#f2e4e6", "#5c1f2b")] },
-        { id: "ink-press-offset", name: "Layered Ink-Press Offset", cat: "Shadows", orient: "world-light", anatomy: A("rounded", "none", "Offset Registration Plate", "offset-ink"), desc: "Crisp offset screen/letterpress shadow plate with subtle paper-tooth edge knockouts.", finishes: [F("Cyan Press", "#1e293b", "#0284c7"), F("Vermilion Print", "#f0e8dc", "#c23b2b"), F("Indigo Block", "#e6ebf2", "#1e3a8a"), F("Amber Plate", "#1c2129", "#d97706")] },
-        { id: "risograph-halftone-shadow", name: "Risograph Halftone Shadow", cat: "Shadows", orient: "world-light", anatomy: A("rounded", "none", "Stochastic Soy-Ink Falloff", "halftone"), desc: "Organic stochastic/halftone soy-ink dot gradient fading outward from silhouette.", finishes: [F("Soy Charcoal", "#ebe5d8", "#1e242d"), F("Riso Blue", "#e3ecf5", "#1d4ed8"), F("Coral Ink", "#f5eae6", "#dc2626"), F("Electric Mint", "#16202b", "#34d399")] },
-        { id: "cross-hatched-shadow", name: "Cross-Hatched Etching Shadow", cat: "Shadows", orient: "world-light", anatomy: A("rounded", "none", "Evenodd Clipped Burin Hatch", "cross-hatch"), desc: "Strict exterior L-band 45°/135° copperplate pen hatching with zero corner overlap.", finishes: [F("Etching Ink", "#ece6da", "#1c1917"), F("Blueprint Pen", "#17253b", "#60a5fa"), F("Sanguine Pen", "#f0e3dc", "#7c2d12"), F("Silverpoint", "#1e242e", "#94a3b8")] },
-
-        // --- OVERLAYS (3 — Foreign Physical Deposits ABOVE Text) ---
-        { id: "coffee-stains", name: "Coffee Stains", cat: "Overlays", orient: "world-vertical", anatomy: A("rounded", "none", "Deegan Capillary Ring (z=4)", "paper-lift"), desc: "Pinned contact-line outward radial capillary ring composited ABOVE text via multiply.", finishes: [F("Espresso Ring", "#e6dccb", "#6e3814"), F("Latte Spill", "#ede4d8", "#9c6334"), F("Cold Brew", "#1e242e", "#592b0e"), F("Dried Sepia", "#dfd4c3", "#7a5233")] },
-        { id: "rain-condensation", name: "Rain Condensation", cat: "Overlays", orient: "world-vertical", anatomy: A("rounded", "none", "Convex Lens + Caustic Crescent (z=4)", "tight-umbra"), desc: "Refractive droplets with top specular pinpoint, bottom inverted caustic crescent & runoff trails.", finishes: [F("Storm Glass", "#1c2636", "#e2e8f0"), F("Neon Mist", "#111c2d", "#7dd3fc"), F("Morning Dew", "#17332d", "#d1fae5"), F("Amber Rain", "#2b1b0c", "#fde68a")] },
-        { id: "film-dust-scratches", name: "Film Dust & Scratches", cat: "Overlays", orient: "free", anatomy: A("rounded", "none", "Gelatin Scratches + Lint (z=4)", "tight-umbra"), desc: "Sparse curved emulsion hairline scratches & organic lint motes composited ABOVE content.", finishes: [F("35mm Silver", "#1a1f28", "#cbd5e1"), F("Warm Acetate", "#29221d", "#f5deb3"), F("Archival Sepia", "#dfd6c7", "#5c4938"), F("Cyanotype", "#172d4a", "#e0f2fe")] },
-
-        // --- FX & OPTICS (7 — Intrinsic Refractive, Reflective & Emissive Mediums) ---
-        { id: "frosted-glass", name: "Frosted Glass", cat: "FX", orient: "free", anatomy: A("rounded", "frosted-rim", "Acid-Etched Diffuse Scattering", "tinted-glass"), desc: "Micro-pitted surface breaking Snell's law into smooth diffuse forward haze + glowing rim.", finishes: [F("Ice Mist", "#94a3b8", "#f8fafc"), F("Arctic Cyan", "#38bdf8", "#e0f2fe"), F("Warm Quartz", "#d6c8b8", "#fffbeb"), F("Smoked Frost", "#334155", "#cbd5e1")] },
-        { id: "frosted-mirror", name: "Frosted Mirror", cat: "FX", orient: "free", anatomy: A("chamfer", "bevel-glint", "Double-Scattered Satin Reflection", "metallic-umbra"), desc: "Acid-etched front pane over silvered backing converting glare into soft satin reflection bands.", finishes: [F("Mercury Silver", "#64748b", "#ffffff"), F("Champagne", "#8a785c", "#fef3c7"), F("Cobalt Mirror", "#2d4c7a", "#bae6fd"), F("Obsidian Tint", "#1e293b", "#94a3b8")] },
-        { id: "tinted-glass", name: "Tinted Glass", cat: "FX", orient: "free", anatomy: A("chamfer", "fresnel-bevel", "Beer-Lambert Optical Absorption", "tinted-glass"), desc: "Translucent wavelength-selective optical glass with crisp Fresnel edge catchlight.", finishes: [F("Cobalt Optic", "#1d4ed8", "#93c5fd"), F("Bottle Emerald", "#047857", "#6ee7b7"), F("Amber Dichroic", "#b45309", "#fde68a"), F("Glacier Cyan", "#0369a1", "#bae6fd")] },
-        { id: "fluted-reeded-glass", name: "Fluted Reeded Glass", cat: "FX", orient: "world-vertical", patterns: ["Fine Reed", "Wide Mid-Century", "Cross-Reeded"], anatomy: A("rounded", "reed-edge", "Cylindrical Rib Lens + TIR Seams", "tinted-glass"), desc: "Parallel cylindrical ribs compressing/shifting light horizontally with dark TIR seams.", finishes: [F("Clear Reed", "#64748b", "#ffffff"), F("Smoked Rib", "#1e293b", "#cbd5e1"), F("Amber Mid-Cen", "#9a4b14", "#fef3c7"), F("Frosted Privacy", "#94a3b8", "#f8fafc")] },
-        { id: "chromatic-prism", name: "Chromatic Prism Fringe", cat: "FX", orient: "path-tangent", anatomy: A("chamfer", "spectral-fringe", "Spectral Dispersion (nB > nR)", "tinted-glass"), desc: "Wavelength-dependent edge dispersion separating RGB fringes along crystal bevels.", finishes: [F("Crystal Prism", "#334155", "#38bdf8"), F("Opaline", "#cbd5e1", "#f472b6"), F("Solar Flare", "#292524", "#fbbf24"), F("Cyan Spectrum", "#0f172a", "#22d3ee")] },
-        { id: "phosphor-grain", name: "Phosphor Aperture Grain", cat: "FX", orient: "free", anatomy: A("superellipse", "crt-bezel", "RGB Triad + Halation Bloom", "tight-umbra"), desc: "Sub-pixel phosphor aperture grille & soft emissive halation bloom.", finishes: [F("P31 Green", "#0f2419", "#4ade80"), F("Amber CRT", "#26190a", "#fbbf24"), F("Trinitron Blue", "#121d2e", "#38bdf8"), F("White P4", "#1b2028", "#e2e8f0")] },
-        { id: "neon-ambient-glow", name: "Neon Ambient Glow", cat: "FX", orient: "free", anatomy: A("rounded", "tube-catchlight", "Pure Emissive Radiance Halo", "none"), desc: "Self-emissive gas/LED radiance halo illuminating neighbors (zero dark umbra).", finishes: [F("Sky Pulse", "#131c29", "#38bdf8"), F("Magma Core", "#241412", "#f97316"), F("Violet Neon", "#1c142e", "#a855f7"), F("Emerald Glow", "#0f241c", "#10b981")] }
-      ];
-
-      // =========================================================================
-      // 3. STATE & PALETTE HANDOFF
-      // =========================================================================
       const state = {
-        cat: "Surfaces",
+        cat: "Materials",
         matId: "carbon-fibre",
         finishIdx: 0,
         patternIdx: 0,
@@ -811,1150 +337,27 @@
         rotMode: "auto",
         rotDeg: 0,
         seed: 4021,
-        stage: "dark",
-        showProof: false,
-        anatomyOn: true,
-        search: "",
-        typoText: "CHROMAFORGE",
-        paletteColors: [],
-        themeLock: false
+        stage: "dark"
       };
 
       const elCatGrid = document.getElementById("cat-grid");
       const elMatList = document.getElementById("mat-list");
-      const elSearch = document.getElementById("search-input");
       const elFinishRow = document.getElementById("finish-row");
       const elFinishLabel = document.getElementById("finish-label");
-      const elPickBase = document.getElementById("pick-base");
-      const elPickAccent = document.getElementById("pick-accent");
       const elBench = document.getElementById("bench");
 
       const activeMaterial = () => MATERIALS.find(m => m.id === state.matId) || MATERIALS[0];
 
-      function parsePaletteHash() {
-        const m = (window.location.hash || "").match(/palette=([^&]+)/i);
-        if (!m) return [];
-        return decodeURIComponent(m[1]).split(",").map(s => s.trim()).filter(s => /^#[0-9a-fA-F]{3,6}$/.test(s));
-      }
-
-      function applyPaletteColors() {
-        if (!state.paletteColors.length) return;
-        state.c1 = state.paletteColors[4] || state.paletteColors[0];
-        state.c2 = state.paletteColors[6] || state.paletteColors[1] || state.paletteColors[0];
-        elPickBase.value = state.c1;
-        elPickAccent.value = state.c2;
-      }
-
-      function renderPaletteHandoff() {
-        state.paletteColors = parsePaletteHash();
-        const box = document.getElementById("palette-handoff");
-        const sw = document.getElementById("palette-swatches");
-        if (!state.paletteColors.length) { box.classList.remove("active"); return; }
-        box.classList.add("active");
-        sw.innerHTML = state.paletteColors.map((hex, i) => `<div class="palette-swatch" title="Slot ${i + 1}: ${hex}" style="background:${hex}"></div>`).join("");
-      }
-
-      // =========================================================================
-      // 4. TRUE 1:1 NATIVE PIXEL EVALUATOR (ZERO scaleDiv=2 BLUR, ZERO ±82 HALO)
-      // =========================================================================
-      const pixelBuf = document.createElement("canvas");
-      const pixelCtx = pixelBuf.getContext("2d");
-
-      function paintNativePixels(ctx, w, h, evalRGBA) {
-        const sw = Math.max(16, Math.round(w * state.resScale));
-        const sh = Math.max(16, Math.round(h * state.resScale));
-        if (pixelBuf.width !== sw || pixelBuf.height !== sh) {
-          pixelBuf.width = sw; pixelBuf.height = sh;
-        }
-        const img = pixelCtx.createImageData(sw, sh);
-        const data = img.data;
-        const inv = 1 / state.resScale;
-        for (let py = 0; py < sh; py++) {
-          const cy = py * inv;
-          for (let px = 0; px < sw; px++) {
-            const cx = px * inv;
-            const [r, g, b, a] = evalRGBA(cx, cy);
-            const idx = (py * sw + px) * 4;
-            data[idx] = clamp(r, 0, 255);
-            data[idx + 1] = clamp(g, 0, 255);
-            data[idx + 2] = clamp(b, 0, 255);
-            data[idx + 3] = a === undefined ? 255 : clamp(a, 0, 255);
-          }
-        }
-        pixelCtx.putImageData(img, 0, 0);
-        ctx.save();
-        ctx.imageSmoothingEnabled = state.resScale < 1;
-        ctx.drawImage(pixelBuf, 0, 0, w, h);
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 5. SILHOUETTE CROP + EDGE RIM + COUPLED SHADOW (7-CHANNEL ANATOMY)
-      // =========================================================================
-      function buildCropPolygon(cropType, w, h, seed, cornersMask = [true, true, true, true]) {
-        const pts = [];
-        const addArcOrCorner = (active, fn) => { if (active) fn(); };
-        if (cropType === "chamfer") {
-          const c = Math.min(11, Math.min(w, h) * 0.16);
-          pts.push(cornersMask[0] ? [c, 0] : [0, 0]);
-          if (cornersMask[1]) pts.push([w - c, 0], [w, c]); else pts.push([w, 0]);
-          if (cornersMask[2]) pts.push([w, h - c], [w - c, h]); else pts.push([w, h]);
-          if (cornersMask[3]) pts.push([c, h], [0, h - c]); else pts.push([0, h]);
-          if (cornersMask[0]) pts.push([0, c]);
-          return pts;
-        }
-        if (cropType === "eroded") {
-          const rng = mulberry32(seed);
-          const step = 12, depth = 3 + state.contrast * 5 * (0.4 + state.variance);
-          const pushEdge = (x0, y0, x1, y1, nx, ny, active) => {
-            const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(4, Math.round(len / step));
-            for (let i = 0; i < n; i++) {
-              const t = i / n;
-              const chip = active && rng() < 0.34 * state.density ? rng() * depth : 0;
-              pts.push([clamp(lerp(x0, x1, t) + nx * chip, 0, w), clamp(lerp(y0, y1, t) + ny * chip, 0, h)]);
-            }
-          };
-          pushEdge(0, 0, w, 0, 0, 1, cornersMask[0] || cornersMask[1]);
-          pushEdge(w, 0, w, h, -1, 0, cornersMask[1] || cornersMask[2]);
-          pushEdge(w, h, 0, h, 0, -1, cornersMask[2] || cornersMask[3]);
-          pushEdge(0, h, 0, 0, 1, 0, cornersMask[3] || cornersMask[0]);
-          return pts;
-        }
-        if (cropType === "deckle" || cropType === "facet-poly" || cropType === "harmonic") {
-          const rng = mulberry32(seed);
-          const amp = cropType === "deckle" ? 2.4 : cropType === "facet-poly" ? 3.5 : 2.8;
-          const step = cropType === "facet-poly" ? 28 : 10;
-          const pushOrg = (x0, y0, x1, y1, nx, ny, active) => {
-            const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(3, Math.round(len / step));
-            for (let i = 0; i < n; i++) {
-              const t = i / n;
-              const d = active ? rng() * amp : 0;
-              pts.push([clamp(lerp(x0, x1, t) + nx * d, 0, w), clamp(lerp(y0, y1, t) + ny * d, 0, h)]);
-            }
-          };
-          pushOrg(0, 0, w, 0, 0, 1, true);
-          pushOrg(w, 0, w, h, -1, 0, true);
-          pushOrg(w, h, 0, h, 0, -1, true);
-          pushOrg(0, h, 0, 0, 1, 0, true);
-          return pts;
-        }
-        // Superellipse / Poured / Rounded fallback via border-radius
-        return null;
-      }
-
-      function applyAnatomyCrop(host, mat, w, h, seed, cornersMask) {
-        if (!state.anatomyOn) {
-          host.style.clipPath = "none";
-          host.style.borderRadius = "6px";
-          return null;
-        }
-        const crop = mat.anatomy?.crop || "rounded";
-        const poly = buildCropPolygon(crop, w, h, seed, cornersMask);
-        if (poly) {
-          host.style.borderRadius = "0px";
-          host.style.clipPath = `polygon(${poly.map(([px, py]) => `${((px / w) * 100).toFixed(2)}% ${((py / h) * 100).toFixed(2)}%`).join(",")})`;
-          return poly;
-        }
-        host.style.clipPath = "none";
-        const r = crop === "poured" ? 18 : crop === "superellipse" ? 13 : 8;
-        const tl = cornersMask[0] ? `${r}px` : "0px", tr = cornersMask[1] ? `${r}px` : "0px";
-        const br = cornersMask[2] ? `${r}px` : "0px", bl = cornersMask[3] ? `${r}px` : "0px";
-        host.style.borderRadius = `${tl} ${tr} ${br} ${bl}`;
-        return null;
-      }
-
-      function drawEdgeRim(ctx, w, h, mat, poly) {
-        if (!state.anatomyOn) return;
-        const rim = mat.anatomy?.rim || "none";
-        if (rim === "none") return;
-        ctx.save();
-        const tracePoly = () => {
-          ctx.beginPath();
-          poly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-          ctx.closePath();
-        };
-        if (rim === "exposed-substrate" && poly) {
-          tracePoly(); ctx.lineWidth = 3; ctx.strokeStyle = state.c2; ctx.stroke();
-        } else if (rim === "bevel-glint" || rim === "bullnose-glint" || rim === "fresnel-bevel" || rim === "frosted-rim") {
-          const lRad = (state.lightAng * Math.PI) / 180;
-          const topGlow = Math.sin(lRad) < 0.2 ? 0.36 : 0.16;
-          ctx.strokeStyle = rim === "frosted-rim" ? "rgba(255,255,255,0.42)" : `rgba(255,255,255,${topGlow})`;
-          ctx.lineWidth = rim === "frosted-rim" ? 2 : 1.3;
-          if (poly) { tracePoly(); ctx.stroke(); }
-          else { ctx.strokeRect(0.5, 0.5, w - 1, h - 1); }
-        } else if (rim === "hem-stitch") {
-          ctx.setLineDash([4, 3]);
-          ctx.strokeStyle = `rgba(255,255,255,0.28)`;
-          ctx.lineWidth = 1;
-          ctx.strokeRect(4, 4, w - 8, h - 8);
-          ctx.setLineDash([]);
-        } else if (rim === "meniscus-lip") {
-          const g = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
-          g.addColorStop(0, "rgba(0,0,0,0)");
-          g.addColorStop(1, "rgba(0,0,0,0.28)");
-          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-        } else if (rim === "spectral-fringe") {
-          ctx.strokeStyle = "rgba(244,63,94,0.45)"; ctx.lineWidth = 1.8; ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
-          ctx.strokeStyle = "rgba(56,189,248,0.45)"; ctx.strokeRect(3.5, 3.5, w - 7, h - 7);
-        }
-        ctx.restore();
-      }
-
-      function drawCoupledShadow(shadowCanvas, w, h, mat, poly) {
-        if (!shadowCanvas) return;
-        const dpr = window.devicePixelRatio || 1;
-        const sw = Math.round((w + 68) * dpr), sh = Math.round((h + 68) * dpr);
-        if (shadowCanvas.width !== sw || shadowCanvas.height !== sh) { shadowCanvas.width = sw; shadowCanvas.height = sh; }
-        const sctx = shadowCanvas.getContext("2d");
-        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        sctx.clearRect(0, 0, w + 68, h + 68);
-        if (!state.anatomyOn && mat.cat !== "Shadows" && mat.id !== "neon-ambient-glow") return;
-
-        const style = mat.anatomy?.shadow || "tight-umbra";
-        if (style === "none") return;
-
-        const pad = 34;
-        const c1 = hexToRgb(state.c1);
-        sctx.save();
-        if (style === "tinted-glass") {
-          sctx.shadowColor = `rgba(${c1[0]},${c1[1]},${c1[2]},0.45)`;
-          sctx.shadowBlur = 22; sctx.shadowOffsetY = 10;
-          sctx.fillStyle = `rgba(${c1[0]},${c1[1]},${c1[2]},0.35)`;
-        } else if (style === "paper-lift") {
-          sctx.shadowColor = "rgba(15,12,8,0.34)";
-          sctx.shadowBlur = 10; sctx.shadowOffsetY = 4;
-          sctx.fillStyle = "rgba(15,12,8,0.28)";
-        } else {
-          sctx.shadowColor = "rgba(0,0,0,0.52)";
-          sctx.shadowBlur = style === "soft-fabric" ? 18 : 14;
-          sctx.shadowOffsetX = 2; sctx.shadowOffsetY = 8;
-          sctx.fillStyle = "rgba(0,0,0,0.45)";
-        }
-        sctx.beginPath();
-        if (poly) {
-          poly.forEach(([x, y], i) => i === 0 ? sctx.moveTo(pad + x, pad + y) : sctx.lineTo(pad + x, pad + y));
-          sctx.closePath();
-        } else {
-          sctx.roundRect(pad, pad, w, h, 8);
-        }
-        sctx.fill();
-        sctx.restore();
-      }
-
-      // =========================================================================
-      // 6. PHYSICALLY GROUNDED MATERIAL RENDERERS (50 MATERIALS)
-      // =========================================================================
-      function drawSurface(ctx, w, h, mat, specCtx) {
-        const { seed, rad, role } = specCtx;
-        const c1 = hexToRgb(state.c1), c2 = hexToRgb(state.c2);
-        const rng = mulberry32(seed);
-        const sc = 1 / state.scale;
-        const den = state.density;
-        const con = state.contrast * (role === "button" ? 0.84 : 1.0);
-        const vari = state.variance;
-        const pat = state.patternIdx;
-        const lRad = (state.lightAng * Math.PI) / 180;
-        const lx = Math.cos(lRad), ly = Math.sin(lRad);
-        const lint = state.lightInt;
-        const ox = rng() * 350, oy = rng() * 350;
-
-        switch (mat.id) {
-          case "carbon-fibre": {
-            // Forged Composite (pat === 2): Overlapping chopped carbon-fiber ribbon chips + parallel micro-filaments
-            if (pat === 2) {
-              const darkBase = mixRgb(c1, [0, 0, 0], 0.35);
-              ctx.fillStyle = rgbToHex(darkBase[0], darkBase[1], darkBase[2]);
-              ctx.fillRect(0, 0, w, h);
-
-              const chipCount = Math.min(1400, Math.max(90, Math.round(((w * h) / 48) * den)));
-              for (let i = 0; i < chipCount; i++) {
-                const cx = rng() * (w + 24) - 12;
-                const cy = rng() * (h + 24) - 12;
-                const ang = rng() * Math.PI * 2;
-                const len = (14 + rng() * 24) * state.scale;
-                const wid = (2.6 + rng() * 4.4) * state.scale;
-                // Anisotropic specular: chips whose fiber axis reflects the light flash bright
-                const align = Math.pow(Math.abs(Math.sin(ang - lRad)), 3.2) * lint;
-                const jitter = (rng() - 0.5) * 0.16 * (0.4 + vari);
-                const layerFade = 0.35 + 0.65 * (i / chipCount);
-                const tone = clamp((0.06 + align * 0.88 + jitter) * con * layerFade, 0.02, 0.96);
-                const col = mixRgb(c1, c2, tone);
-
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(ang);
-                ctx.fillStyle = `rgba(${Math.round(col[0])},${Math.round(col[1])},${Math.round(col[2])},${0.88})`;
-                ctx.fillRect(-len * 0.5, -wid * 0.5, len, wid);
-
-                // Parallel micro-filament streaks inside each chopped ribbon
-                const hiCol = mixRgb(col, c2, 0.55);
-                ctx.strokeStyle = `rgba(${Math.round(hiCol[0])},${Math.round(hiCol[1])},${Math.round(hiCol[2])},${0.45 * tone + 0.1})`;
-                ctx.lineWidth = 0.65;
-                const lines = 2 + (i % 2);
-                for (let k = 0; k < lines; k++) {
-                  const lyOff = -wid * 0.32 + (k / Math.max(1, lines - 1)) * wid * 0.64;
-                  ctx.beginPath();
-                  ctx.moveTo(-len * 0.48, lyOff);
-                  ctx.lineTo(len * 0.48, lyOff);
-                  ctx.stroke();
-                }
-                ctx.restore();
-              }
-              break;
-            }
-
-            // Real 2x2 Twill / 1x1 Plain with 90-degree phase-shifted anisotropic specular
-            const warpSpecular = Math.pow(Math.abs(Math.cos(rad - lRad)), 2.2) * lint;
-            const weftSpecular = Math.pow(Math.abs(Math.sin(rad - lRad)), 2.2) * lint;
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const [rx, ry] = rotCoord(px * sc, py * sc, rad);
-              const towW = 7 / den;
-              const u = rx / towW, v = ry / towW;
-              const iu = Math.floor(u), iv = Math.floor(v);
-              const fu = u - iu, fv = v - iv;
-              const isWarp = pat === 1 ? ((iu + iv) & 1) === 0 : (((iu - iv) % 4 + 4) % 4 < 2);
-              const crimp = Math.sin((isWarp ? fu : fv) * Math.PI); // cylindrical tow crown
-              const filaments = 0.85 + 0.15 * Math.sin((isWarp ? rx : ry) * 2.8 * den);
-              const spec = (isWarp ? warpSpecular : weftSpecular) * crimp * filaments;
-              const base = (isWarp ? 0.22 : 0.08) * crimp;
-              return mixRgb(c1, c2, clamp((base + spec * 0.78) * con, 0, 0.92));
-            });
-            break;
-          }
-
-          case "houndstooth": {
-            // Real Color-and-Weave: 2/2 Balanced Twill + 4D/4L (or 2D/2L Puppytooth / Glen Check)
-            const threadPx = Math.max(1.5, (3.2 / den) * state.scale);
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const [rx, ry] = rotCoord(px, py, rad);
-              const j = (fbm2D(rx * 0.015, ry * 0.015, 2, seed) - 0.5) * 1.4 * vari;
-              const tx = Math.floor((rx + j) / threadPx);
-              const ty = Math.floor((ry + j) / threadPx);
-              const fx = ((rx + j) / threadPx) - tx;
-              const fy = ((ry + j) / threadPx) - ty;
-
-              // 2/2 Twill structural draft: warp over 2, under 2, shifted 1 per row
-              const warpOnTop = (((tx - ty) % 4 + 4) % 4) < 2;
-
-              // Color order
-              const blk = pat === 1 ? 4 : 8; // 8 = 4D/4L Classic, 4 = 2D/2L Puppytooth
-              const half = blk >> 1;
-              const wx = ((tx % blk) + blk) % blk;
-              const wy = ((ty % blk) + blk) % blk;
-              let warpDark = wx < half;
-              let weftDark = wy < half;
-              if (pat === 2) {
-                // Glen Check overcheck stripe every 32 threads
-                const gx = ((tx % 32) + 32) % 32, gy = ((ty % 32) + 32) % 32;
-                if (gx === 0 || gy === 0) { warpDark = true; weftDark = true; }
-              }
-              const isDark = warpOnTop ? warpDark : weftDark;
-              // Matte yarn crown + intersection crevice occlusion
-              const crown = Math.sin((warpOnTop ? fx : fy) * Math.PI);
-              const fuzz = (valueNoise2D(rx * 0.9, ry * 0.9, seed + 5) - 0.5) * 0.08 * vari;
-              const tone = isDark ? (0.08 + crown * 0.1) : (0.62 + crown * 0.24);
-              return mixRgb(c1, c2, clamp(tone * con + fuzz, 0, 0.9));
-            });
-            break;
-          }
-
-          case "celtic-knot": {
-            // True George Bain 45-deg continuous plaitwork + break-walls with over/under crossing occlusion
-            const cell = (34 / den) * state.scale;
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const [rx, ry] = rotCoord(px + ox, py + oy, rad);
-              if (pat === 2) {
-                // Triquetra 3-axis interlaced ribbons
-                const s = cell * 0.45;
-                const d1 = Math.abs(Math.sin((rx * 0.866 + ry * 0.5) / s));
-                const d2 = Math.abs(Math.sin((rx * 0.866 - ry * 0.5) / s));
-                const d3 = Math.abs(Math.sin(ry / s));
-                const wBand = 0.34;
-                const b1 = d1 < wBand ? Math.sqrt(1 - (d1 / wBand) ** 2) : 0;
-                const b2 = d2 < wBand ? Math.sqrt(1 - (d2 / wBand) ** 2) : 0;
-                const b3 = d3 < wBand ? Math.sqrt(1 - (d3 / wBand) ** 2) : 0;
-                const hMax = Math.max(b1, b2 * 0.9, b3 * 0.82);
-                return mixRgb(c1, c2, clamp(hMax * 0.85 * con, 0, 0.9));
-              }
-              // Diagonal Bain Plaitwork (u = (x+y)/cell, v = (x-y)/cell)
-              const u = (rx + ry) / cell;
-              const v = (rx - ry) / cell;
-              const iu = Math.floor(u), iv = Math.floor(v);
-              const fu = u - iu - 0.5, fv = v - iv - 0.5;
-              const strapHalf = 0.21;
-
-              // Key-Fret break-walls every 4th cell on pat===1
-              let distU = Math.abs(fu), distV = Math.abs(fv);
-              if (pat === 1 && ((iu % 3 === 0 && iv % 2 === 0))) {
-                // Rounded U-turn around break-wall
-                const rTurn = Math.hypot(fu, fv);
-                const turnBand = Math.abs(rTurn - 0.26);
-                const inTurn = turnBand < strapHalf ? Math.sqrt(1 - (turnBand / strapHalf) ** 2) : 0;
-                return mixRgb(c1, c2, clamp(inTurn * 0.84 * con, 0, 0.88));
-              }
-
-              const inU = distU < strapHalf ? Math.sqrt(1 - (distU / strapHalf) ** 2) : 0;
-              const inV = distV < strapHalf ? Math.sqrt(1 - (distV / strapHalf) ** 2) : 0;
-              const uOver = ((iu + iv) & 1) === 0;
-              if (inU > 0 && inV > 0) {
-                // Crossing: upper strap casts dark ambient occlusion onto lower strap edges
-                const top = uOver ? inU : inV;
-                const rimShadow = (uOver ? inU : inV) > 0.25 ? 1 : 0.45;
-                return mixRgb(c1, c2, clamp(top * 0.88 * rimShadow * con, 0, 0.92));
-              }
-              if (inU > 0) {
-                const occ = !uOver ? clamp(1 - Math.exp(-Math.pow(distV - strapHalf, 2) * 32) * 0.65, 0.25, 1) : 1;
-                return mixRgb(c1, c2, clamp(inU * 0.82 * occ * con, 0, 0.9));
-              }
-              if (inV > 0) {
-                const occ = uOver ? clamp(1 - Math.exp(-Math.pow(distU - strapHalf, 2) * 32) * 0.65, 0.25, 1) : 1;
-                return mixRgb(c1, c2, clamp(inV * 0.82 * occ * con, 0, 0.9));
-              }
-              return c1;
-            });
-            break;
-          }
-
-          case "knitted-weave": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const [rx, ry] = rotCoord(px * sc, py * sc, rad);
-              const colW = 9 / den, rowH = 7 / den;
-              const u = rx / colW, v = ry / rowH;
-              const iu = Math.floor(u), fu = u - iu - 0.5;
-              // Interlocking V-loop wale
-              const vWave = v + Math.abs(fu) * 1.1;
-              const fv = vWave - Math.floor(vWave) - 0.5;
-              const legDist = Math.abs(Math.abs(fu) - 0.23);
-              const leg = legDist < 0.16 ? Math.sqrt(1 - (legDist / 0.16) ** 2) : 0;
-              const loopShade = Math.cos(fv * Math.PI) * 0.5 + 0.5;
-              const fuzz = (valueNoise2D(rx * 1.1, ry * 1.1, seed) - 0.5) * 0.1 * vari;
-              return mixRgb(c1, c2, clamp((leg * (0.4 + 0.55 * loopShade)) * 0.85 * con + fuzz, 0, 0.88));
-            });
-            break;
-          }
-
-          case "woven-fabric": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const [rx, ry] = rotCoord(px * sc, py * sc, rad);
-              const tPx = 3.5 / den;
-              const iu = Math.floor(rx / tPx), iv = Math.floor(ry / tPx);
-              const fu = (rx / tPx) - iu, fv = (ry / tPx) - iv;
-              let warpOn = ((iu + iv) & 1) === 0;
-              if (pat === 1) {
-                const zig = (iu % 12 < 6) ? (iu - iv) : (-iu - iv);
-                warpOn = (((zig % 4) + 4) % 4) < 2;
-              } else if (pat === 2) {
-                warpOn = (((iu >> 1) + (iv >> 1)) & 1) === 0;
-              }
-              const slub = (valueNoise2D((warpOn ? iu : iv) * 0.2, 1.5, seed) - 0.5) * 0.2 * vari;
-              const crown = Math.sin((warpOn ? fu : fv) * Math.PI);
-              return mixRgb(c1, c2, clamp(((warpOn ? 0.55 : 0.35) * crown + slub) * con, 0, 0.84));
-            });
-            break;
-          }
-
-          case "sashiko-quilt": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const slub = fbm2D(px * 0.05 * sc, py * 0.05 * sc, 3, seed);
-              return mixRgb(c1, c2, clamp((slub - 0.35) * 0.2 * con, 0, 0.24));
-            });
-            const sp = (role === "button" ? 18 : 26) / den;
-            ctx.strokeStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${clamp(0.65 * con, 0.2, 0.9)})`;
-            ctx.lineWidth = 1.3;
-            // 3:2 stitch-to-gap ratio
-            ctx.setLineDash([6, 4]);
-            if (pat === 2) {
-              for (let r = 0; r < h / sp + 2; r++) {
-                for (let c = 0; c < w / sp + 2; c++) {
-                  ctx.beginPath(); ctx.arc(c * sp + (r % 2 ? sp * 0.5 : 0), r * sp * 0.55, sp * 0.46, Math.PI, Math.PI * 2); ctx.stroke();
-                }
-              }
-            } else if (pat === 1) {
-              for (let y = 0; y < h + sp; y += sp) {
-                for (let x = 0; x < w + sp; x += sp) {
-                  ctx.beginPath(); ctx.moveTo(x - sp * 0.38, y); ctx.lineTo(x + sp * 0.38, y);
-                  ctx.moveTo(x, y - sp * 0.38); ctx.lineTo(x, y + sp * 0.38);
-                  ctx.moveTo(x - sp * 0.28, y - sp * 0.28); ctx.lineTo(x + sp * 0.28, y + sp * 0.28); ctx.stroke();
-                }
-              }
-            } else {
-              for (let r = 0; r < h / sp + 2; r++) {
-                ctx.beginPath();
-                for (let x = 0; x <= w; x += 10) {
-                  const y = r * sp + Math.sin(x * 0.06 * den + r * 0.8) * 4 * vari;
-                  if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-              }
-            }
-            ctx.setLineDash([]);
-            break;
-          }
-
-          case "crumpled-paper": {
-            // Matching UI Mockup crumpled-sheet: multi-octave ridged turbulence heightfield + diffuse normal lighting
-            const freq = (pat === 1 ? 0.038 : pat === 2 ? 0.022 : 0.026) * sc * den;
-            const octs = pat === 1 ? 4 : pat === 0 ? 2 : 3;
-            const surfScale = (2.8 + 4.8 * lint) * con;
-            const lz = 0.62, lx3 = lx * 0.78, ly3 = ly * 0.78;
-            const step = 1.6;
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const x = (px + ox) * freq, y = (py + oy) * freq;
-              const hL = turbulence2D(x - step * freq, y, octs, seed);
-              const hR = turbulence2D(x + step * freq, y, octs, seed);
-              const hU = turbulence2D(x, y - step * freq, octs, seed);
-              const hD = turbulence2D(x, y + step * freq, octs, seed);
-              const nx = -(hR - hL) * surfScale * 6;
-              const ny = -(hD - hU) * surfScale * 6;
-              const invLen = 1 / Math.hypot(nx, ny, 1);
-              const ndotl = clamp((nx * lx3 + ny * ly3 + lz) * invLen, 0.08, 1.0);
-              const tooth = (valueNoise2D(px * 0.75, py * 0.75, seed + 12) - 0.5) * 0.06;
-              // Fold shadow pulls gently toward c2, lit slope stays bright toward c1
-              const shadowAmt = clamp((1 - ndotl) * 0.95 * con + tooth, 0, 0.78);
-              return mixRgb(c1, c2, shadowAmt);
-            });
-            break;
-          }
-
-          case "cracked-clay": {
-            // Recovered v1 Voronoi desiccation cracks (dark mud fissures + dusty matte plates)
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const w1 = worley2D((px + ox) * 0.025 * sc * den, (py + oy) * 0.025 * sc * den, seed, 0.65 + 0.3 * vari);
-              const w2 = worley2D((px + ox) * 0.065 * sc * den, (py + oy) * 0.065 * sc * den, seed + 77, 0.75);
-              const crack = Math.exp(-w1.edge * 14) * 0.85 + Math.exp(-w2.edge * 16) * 0.35;
-              const dust = (valueNoise2D(px * 0.6, py * 0.6, seed + 3) - 0.5) * 0.12;
-              return mixRgb(c1, c2, clamp(crack * con + dust, 0, 0.95));
-            });
-            break;
-          }
-
-          case "chladni-relief": {
-            // Recovered v1 harmonic plate nodal contours
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const [rx, ry] = rotCoord((px + ox) * sc * 0.045 * den, (py + oy) * sc * 0.045 * den, rad);
-              const f = Math.cos(3 * rx) * Math.cos(2 * ry) - Math.cos(2 * rx) * Math.cos(3 * ry);
-              const ridge = Math.exp(-Math.abs(f) * 4.5);
-              return mixRgb(c1, c2, clamp(ridge * 0.82 * con, 0, 0.88));
-            });
-            break;
-          }
-
-          case "washi-paper":
-          case "mineral-paper": {
-            const isWashi = mat.id === "washi-paper";
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const pulp = fbm2D((px + ox) * 0.025 * sc, (py + oy) * 0.025 * sc, 4, seed);
-              const tooth = valueNoise2D(px * 0.85 * sc, py * 0.85 * sc, seed + 41);
-              return mixRgb(c1, c2, clamp(((pulp * 0.5 + tooth * 0.5) - 0.32) * 0.36 * con, 0, 0.44));
-            });
-            const count = Math.min(320, Math.round(((w * h) / (isWashi ? 200 : 310)) * den));
-            for (let i = 0; i < count; i++) {
-              const x = rng() * w, y = rng() * h;
-              if (isWashi) {
-                const a = rad + (rng() - 0.5) * 1.4, len = (8 + rng() * 16) * state.scale;
-                ctx.strokeStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${clamp((0.14 + rng() * 0.16) * con, 0.04, 0.42)})`;
-                ctx.lineWidth = 0.75; ctx.beginPath(); ctx.moveTo(x, y);
-                ctx.quadraticCurveTo(x + Math.cos(a + 0.5) * len * 0.5, y + Math.sin(a + 0.5) * len * 0.5, x + Math.cos(a) * len, y + Math.sin(a) * len); ctx.stroke();
-              } else {
-                ctx.fillStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${clamp(0.22 * con, 0.05, 0.42)})`;
-                ctx.fillRect(x, y, 1.2, 1.2);
-              }
-            }
-            break;
-          }
-
-          case "mdf-board": {
-            // Ultra-fine homogeneous compressed wood flour + resin mottle
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const mottle = fbm2D((px + ox) * 0.022 * sc, (py + oy) * 0.022 * sc, 3, seed);
-              const flour = valueNoise2D(px * 1.45 * den, py * 1.45 * den, seed + 19);
-              const bark = hash2(Math.floor(px * 0.9), Math.floor(py * 0.9), seed + 71) > 0.985 ? 0.35 : 0;
-              return mixRgb(c1, c2, clamp(((mottle * 0.3 + flour * 0.4 - 0.2) + bark) * 0.44 * con, 0, 0.56));
-            });
-            break;
-          }
-
-          case "wood-grain": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const [rx, ry] = rotCoord((px + ox) * sc, (py + oy) * sc, rad);
-              const warp = fbm2D(rx * 0.008, ry * 0.04, 3, seed) * (pat === 2 ? 28 : pat === 1 ? 18 : 9) * (0.4 + vari);
-              const dist = pat === 1 ? Math.hypot(rx * 0.24, ry - oy - h * 0.5) : ry;
-              const rings = Math.sin((dist * 0.16 * den + warp) * 1.4) * 0.5 + 0.5;
-              const pore = valueNoise2D(rx * 0.12, ry * 1.1 * den, seed + 33) > 0.8 ? 0.16 : 0;
-              // Medullary ray flecks perpendicular to rift-sawn grain
-              const ray = pat === 0 ? (valueNoise2D(rx * 0.06, ry * 0.25, seed + 88) > 0.84 ? -0.12 * lint : 0) : 0;
-              return mixRgb(c1, c2, clamp((rings * 0.55 + pore + ray) * con, 0, 0.78));
-            });
-            break;
-          }
-
-          case "wool-felt": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const m = fbm2D((px + ox) * 0.04 * sc, (py + oy) * 0.04 * sc, 3, seed);
-              const g = valueNoise2D(px * 0.95 * den, py * 0.95 * den, seed + 19);
-              return mixRgb(c1, c2, clamp((m * 0.4 + g * 0.55 - 0.3) * 0.42 * con, 0, 0.52));
-            });
-            const n = Math.min(420, Math.round(((w * h) / 130) * den));
-            for (let i = 0; i < n; i++) {
-              const x = rng() * w, y = rng() * h, a = rng() * Math.PI * 2, l = 4 + rng() * 6;
-              ctx.strokeStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${(0.16 + rng() * 0.18) * con})`;
-              ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
-            }
-            break;
-          }
-
-          case "vulcanized-rubber": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const pebble = worley2D((px + ox) * 0.28 * sc * den, (py + oy) * 0.28 * sc * den, seed);
-              const bump = clamp(1 - pebble.d1 * 1.25, 0, 1);
-              return mixRgb(c1, c2, clamp(bump * 0.48 * (0.5 + 0.5 * lint) * con, 0, 0.62));
-            });
-            break;
-          }
-
-          case "brushed-metal": {
-            // Pure anisotropic specular band perpendicular to brush grain + circular spun hourglass bowtie
-            paintNativePixels(ctx, w, h, (px, py) => {
-              if (pat === 2) {
-                const ang = Math.atan2(py - h * 0.5, px - w * 0.5);
-                const rDist = Math.hypot(px - w * 0.5, py - h * 0.5);
-                const streak = valueNoise2D(rDist * 1.2 * den, ang * 24, seed);
-                const bowtie = Math.pow(Math.abs(Math.cos(ang - lRad)), 2.5) * lint;
-                return mixRgb(c1, c2, clamp((streak * 0.35 + bowtie * 0.72) * con, 0, 0.9));
-              }
-              const [rx, ry] = rotCoord(px * sc, py * sc, rad);
-              const s1 = valueNoise2D(rx * 0.025, ry * 1.35 * den, seed);
-              const s2 = pat === 1 ? valueNoise2D(rx * 1.35 * den, ry * 0.025, seed + 9) : s1;
-              const streak = s1 * 0.5 + s2 * 0.5;
-              const sheen = (Math.sin((rx * lx + ry * ly) * 0.018 + 0.5) * 0.5 + 0.5) * lint;
-              return mixRgb(c1, c2, clamp((streak * 0.44 + sheen * 0.52) * con, 0, 0.86));
-            });
-            break;
-          }
-
-          case "hammered-metal": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const w1 = worley2D((px + ox) * 0.045 * sc * den, (py + oy) * 0.045 * sc * den, seed, 0.45 + 0.45 * vari);
-              const cx = (w1.cx + 0.5) / (0.045 * sc * den) - ox;
-              const cy = (w1.cy + 0.5) / (0.045 * sc * den) - oy;
-              const dx = px - cx, dy = py - cy, dLen = Math.hypot(dx, dy) || 1;
-              // Concave mirror reflection crescent facing the light
-              const wallDot = ((dx / dLen) * lx + (dy / dLen) * ly) * smooth(clamp(w1.d1 * 1.2, 0, 1)) * lint;
-              return mixRgb(c1, c2, clamp((0.35 + wallDot * 0.55) * con, 0, 0.86));
-            });
-            break;
-          }
-
-          case "rusted-iron": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const crust = fbm2D((px + ox) * 0.025 * sc, (py + oy) * 0.025 * sc, 4, seed);
-              const pits = worley2D(px * 0.14 * den, py * 0.14 * den, seed + 44);
-              const hVal = crust * 0.78 + (pits.d1 < 0.2 ? 0.22 : 0);
-              return mixRgb(c1, c2, clamp(hVal * 0.72 * con, 0, 0.82));
-            });
-            break;
-          }
-
-          case "sealing-wax": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const flow = fbm2D((px + ox) * 0.015 * sc, (py + oy) * 0.015 * sc, 3, seed);
-              const ripple = Math.sin(flow * 9) * 0.5 + 0.5;
-              const edgeD = Math.min(px, py, w - px, h - py);
-              const sssGlow = Math.exp(-edgeD * 0.09) * 0.35 * lint;
-              return mixRgb(c1, c2, clamp((ripple * 0.32 + sssGlow) * con, 0, 0.72));
-            });
-            break;
-          }
-
-          case "carrara-marble": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const [rx, ry] = rotCoord((px + ox) * sc, (py + oy) * sc, rad);
-              const cA = fbm2D(rx * 0.008, ry * 0.008, 4, seed + 19);
-              const cB = fbm2D(rx * 0.018 + cA * 2.2, ry * 0.018 - cA * 1.8, 3, seed + 55);
-              const greyClouds = smooth(clamp((cA * 0.55 + cB * 0.45 - 0.22) * 1.45, 0, 1)) * (pat === 1 ? 0.18 : 0.48);
-              const q = fbm2D(rx * 0.012, ry * 0.012, 4, seed) * 14 * (0.4 + vari * 0.8);
-              const veinP = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(rx * 0.018 * den + ry * 0.009 + q)) * (pat === 1 ? 3.2 : 4.5)), 2.4);
-              const veinF = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(rx * 0.032 * den - ry * 0.021 + q * 1.4)) * 7.8), 2.0) * 0.42;
-              return mixRgb(c1, c2, clamp((greyClouds + veinP * 0.7 + veinF) * con, 0, 0.86));
-            });
-            break;
-          }
-
-          case "speckled-granite": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const crystal = worley2D(px * 0.22 * sc * den, py * 0.22 * sc * den, seed);
-              const id = hash2(crystal.cx, crystal.cy, seed + 13);
-              const micaGlint = id > 0.86 ? 0.65 * lint : id < 0.28 ? 0.82 : 0.35;
-              return mixRgb(c1, c2, clamp(micaGlint * con, 0, 0.88));
-            });
-            break;
-          }
-
-          case "cleaved-slate":
-          case "anisotropic-strata": {
-            const isStrata = mat.id === "anisotropic-strata";
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const [rx, ry] = rotCoord((px + ox) * sc, (py + oy) * sc, rad);
-              const warp = fbm2D(rx * 0.014, ry * 0.028, 3, seed) * 10 * (0.4 + vari);
-              const bands = Math.sin(ry * (isStrata ? 0.14 : 0.09) * den + warp) * 0.5 + 0.5;
-              const hVal = isStrata ? bands : Math.floor(bands * 4) / 4;
-              return mixRgb(c1, c2, clamp(hVal * 0.62 * con, 0, 0.78));
-            });
-            break;
-          }
-
-          case "stochastic-ink": {
-            ctx.fillStyle = state.c1; ctx.fillRect(0, 0, w, h);
-            const dotCount = Math.min(1100, Math.round(((w * h) / 50) * den));
-            for (let i = 0; i < dotCount; i++) {
-              const dx = rng() * w, dy = rng() * h;
-              const d = fbm2D((dx + ox) * 0.02 * sc, (dy + oy) * 0.02 * sc, 2, seed);
-              if (rng() < d * 0.85) {
-                ctx.fillStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${clamp((0.22 + rng() * 0.25) * con, 0.05, 0.75)})`;
-                ctx.beginPath(); ctx.arc(dx, dy, 0.65 + rng() * 1.0, 0, Math.PI * 2); ctx.fill();
-              }
-            }
-            break;
-          }
-
-          case "wet-stain-wash": {
-            paintNativePixels(ctx, w, h, (px, py) => {
-              const bloom = fbm2D((px + ox) * 0.014 * sc, (py + oy) * 0.014 * sc, 4, seed);
-              const edgeBand = Math.exp(-Math.pow((bloom - 0.56) * 10, 2));
-              return mixRgb(c1, c2, clamp((bloom * 0.4 + edgeBand * 0.5) * con, 0, 0.68));
-            });
-            break;
-          }
-        }
-      }
-
-      // Typography (4)
-      function drawTypography(ctx, w, h, mat, specCtx) {
-        const { seed } = specCtx;
-        const text = (state.typoText || "CHROMAFORGE").toUpperCase();
-        const lRad = (state.lightAng * Math.PI) / 180;
-        const ldx = Math.cos(lRad) * 2.2, ldy = Math.sin(lRad) * 2.2;
-        const c1 = hexToRgb(state.c1), c2 = hexToRgb(state.c2);
-
-        paintNativePixels(ctx, w, h, (px, py) => {
-          const g = fbm2D(px * 0.04 / state.scale, py * 0.04 / state.scale, 2, seed);
-          return mixRgb(c1, c2, clamp((g - 0.4) * 0.16 * state.contrast, 0, 0.22));
-        });
-
-        const fontSize = clamp(Math.floor(w / Math.max(5, text.length * 0.76)), 22, 58);
-        ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        const cx = w / 2, cy = h / 2 + 2;
-
-        if (mat.id === "chiseled-stone-text") {
-          ctx.fillStyle = `rgba(0,0,0,${0.55 * state.lightInt})`; ctx.fillText(text, cx + ldx, cy + ldy);
-          ctx.fillStyle = `rgba(255,255,255,${0.5 * state.lightInt})`; ctx.fillText(text, cx - ldx, cy - ldy);
-          ctx.fillStyle = state.c2; ctx.fillText(text, cx, cy);
-        } else if (mat.id === "embossed-foil-text") {
-          ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillText(text, cx + 1.5, cy + 2);
-          const grad = ctx.createLinearGradient(0, cy - fontSize * 0.5, w, cy + fontSize * 0.5);
-          grad.addColorStop(0, state.c2); grad.addColorStop(0.45, "#ffffff"); grad.addColorStop(0.75, state.c2);
-          grad.addColorStop(1, rgbToHex(c2[0] * 0.65, c2[1] * 0.65, c2[2] * 0.65));
-          ctx.fillStyle = grad; ctx.fillText(text, cx, cy);
-        } else if (mat.id === "neon-glass-text") {
-          ctx.save(); ctx.shadowColor = state.c2; ctx.shadowBlur = 20 * state.contrast;
-          ctx.strokeStyle = state.c2; ctx.lineWidth = 3.2; ctx.strokeText(text, cx, cy);
-          ctx.shadowBlur = 6; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4; ctx.strokeText(text, cx, cy); ctx.restore();
-        } else if (mat.id === "engraved-brass-text") {
-          ctx.fillStyle = "rgba(255,255,255,0.34)"; ctx.fillText(text, cx - ldx * 0.6, cy - ldy * 0.6);
-          ctx.fillStyle = state.c2; ctx.fillText(text, cx, cy);
-        }
-      }
-
-      // Lines & Outlines/Edges (7)
-      function samplePaths(w, h) {
-        const pad = 18, paths = [];
-        paths.push({ pts: Array.from({ length: 48 }, (_, i) => [lerp(pad, w * 0.52, i / 47), 32]) });
-        paths.push({ pts: Array.from({ length: 36 }, (_, i) => [w * 0.58, lerp(24, h - 24, i / 35)]) });
-        const cPts = [];
-        for (let i = 0; i <= 50; i++) { const t = i / 50; cPts.push([lerp(pad, w * 0.52, t), h * 0.64 + Math.sin(t * Math.PI * 2) * 28]); }
-        paths.push({ pts: cPts });
-        const bx = w * 0.66, by = 24, bw = w - bx - pad, bh = h - 48, r = 14, boxPts = [];
-        const addSeg = (x0, y0, x1, y1, n) => { for (let i = 0; i < n; i++) boxPts.push([lerp(x0, x1, i / n), lerp(y0, y1, i / n)]); };
-        addSeg(bx + r, by, bx + bw - r, by, 18); addSeg(bx + bw, by + r, bx + bw, by + bh - r, 16);
-        addSeg(bx + bw - r, by + bh, bx + r, by + bh, 18); addSeg(bx, by + bh - r, bx, by + r, 16);
-        boxPts.push(boxPts[0]); paths.push({ pts: boxPts });
-        return paths;
-      }
-
-      function drawLinesAndEdges(ctx, w, h, mat, specCtx, poly) {
-        const { seed, role } = specCtx;
-        const rng = mulberry32(seed);
-        const c1 = hexToRgb(state.c1), c2 = hexToRgb(state.c2);
-
-        if (mat.id === "weathered-edges") {
-          ctx.fillStyle = state.c1; ctx.fillRect(0, 0, w, h);
-          if (poly) {
-            ctx.beginPath(); poly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)); ctx.closePath();
-            ctx.lineWidth = 3.2; ctx.strokeStyle = state.c2; ctx.stroke();
-          }
-          return;
-        }
-
-        if (role !== "lines") {
-          ctx.fillStyle = state.c1; ctx.fillRect(0, 0, w, h);
-        }
-        const paths = role === "lines" ? samplePaths(w, h) : [{ pts: [[8, 8], [w - 8, 8], [w - 8, h - 8], [8, h - 8], [8, 8]] }];
-        for (const path of paths) {
-          const pts = path.pts, samples = [];
-          let accum = 0;
-          for (let i = 0; i < pts.length - 1; i++) {
-            const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
-            const segLen = Math.hypot(x1 - x0, y1 - y0) || 1;
-            const tx = (x1 - x0) / segLen, ty = (y1 - y0) / segLen;
-            const step = clamp(6 / state.density, 3, 12);
-            for (let d = 0; d < segLen; d += step) samples.push({ x: x0 + tx * d, y: y0 + ty * d, tx, ty, nx: -ty, ny: tx, dist: accum + d });
-            accum += segLen;
-          }
-          if (mat.id === "stitched-leather-seam") {
-            ctx.strokeStyle = `rgba(${c1[0]},${c1[1]},${c1[2]},0.55)`; ctx.lineWidth = 6; ctx.lineCap = "round";
-            ctx.beginPath(); pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)); ctx.stroke();
-            for (let i = 0; i < samples.length; i += 2) {
-              const s = samples[i];
-              ctx.fillStyle = "#090b0f"; ctx.beginPath(); ctx.arc(s.x, s.y, 1.3, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = state.c2; ctx.lineWidth = 1.6;
-              ctx.beginPath(); ctx.moveTo(s.x - s.tx * 2.4 - s.nx * 1.4, s.y - s.ty * 2.4 - s.ny * 1.4); ctx.lineTo(s.x + s.tx * 2.4 + s.nx * 1.4, s.y + s.ty * 2.4 + s.ny * 1.4); ctx.stroke();
-            }
-          } else if (mat.id === "soldered-pcb-trace") {
-            ctx.strokeStyle = state.c2; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
-            ctx.beginPath(); pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)); ctx.stroke();
-            for (const pi of [0, Math.floor(pts.length / 2), pts.length - 1]) {
-              const [px, py] = pts[pi];
-              ctx.fillStyle = state.c2; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = "#0B090A"; ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
-            }
-          } else if (mat.id === "braided-rope-cord") {
-            for (let i = 0; i < samples.length; i++) {
-              const s = samples[i], ply = Math.sin(s.dist * 0.35) * 2.4;
-              ctx.fillStyle = i % 2 === 0 ? state.c1 : state.c2;
-              ctx.beginPath(); ctx.ellipse(s.x + s.nx * ply * 0.5, s.y + s.ny * ply * 0.5, 3.2, 1.7, Math.atan2(s.ty, s.tx) + 0.55, 0, Math.PI * 2); ctx.fill();
-            }
-          } else if (mat.id === "welded-bead-seam") {
-            const rainbow = ["#60a5fa", "#c084fc", "#fbbf24", state.c2];
-            for (let i = 0; i < samples.length; i++) {
-              const s = samples[i];
-              ctx.fillStyle = state.c1; ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = rainbow[i % rainbow.length]; ctx.lineWidth = 1.4;
-              ctx.beginPath(); ctx.arc(s.x, s.y, 3.4, Math.atan2(s.ty, s.tx) - 1.1, Math.atan2(s.ty, s.tx) + 1.1); ctx.stroke();
-            }
-          } else if (mat.id === "fountain-ink-nib") {
-            for (let i = 0; i < samples.length - 1; i++) {
-              const s = samples[i], n = samples[i + 1];
-              const press = 1.4 + Math.abs(s.ty) * 2.8 + (valueNoise2D(s.x * 0.08, s.y * 0.08, seed) - 0.5) * 1.4 * state.variance;
-              ctx.strokeStyle = state.c2; ctx.lineWidth = clamp(press * state.contrast * 1.2, 0.8, 5); ctx.lineCap = "round";
-              ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(n.x, n.y); ctx.stroke();
-            }
-          } else if (mat.id === "porous-chalk-line") {
-            for (const s of samples) {
-              const grains = Math.round((5 + rng() * 5) * state.density);
-              for (let g = 0; g < grains; g++) {
-                const off = (rng() - 0.5) * 5;
-                ctx.fillStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${clamp((0.25 + rng() * 0.5) * state.contrast, 0.1, 0.9)})`;
-                ctx.fillRect(s.x + s.nx * off + (rng() - 0.5) * 3, s.y + s.ny * off + (rng() - 0.5) * 3, 1.5, 1.5);
-              }
-            }
-          }
-        }
-      }
-
-      // Shadows (4)
-      function drawShadow(shadowCanvas, w, h, mat, specCtx) {
-        if (!shadowCanvas) return;
-        const dpr = window.devicePixelRatio || 1;
-        const sw = Math.round((w + 68) * dpr), sh = Math.round((h + 68) * dpr);
-        if (shadowCanvas.width !== sw || shadowCanvas.height !== sh) { shadowCanvas.width = sw; shadowCanvas.height = sh; }
-        const ctx = shadowCanvas.getContext("2d");
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w + 68, h + 68);
-
-        const rng = mulberry32(specCtx.seed);
-        const sc = hexToRgb(state.c2);
-        const pad = 34, bx = pad, by = pad, bw = w, bh = h;
-        const alpha = clamp(0.75 * state.contrast, 0.2, 0.95);
-
-        if (mat.id === "soft-elevation") {
-          ctx.save(); ctx.shadowColor = `rgba(${sc[0]},${sc[1]},${sc[2]},${alpha})`;
-          ctx.shadowBlur = 24; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 12;
-          ctx.fillStyle = `rgba(${sc[0]},${sc[1]},${sc[2]},0.9)`;
-          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill(); ctx.restore();
-        } else if (mat.id === "ink-press-offset") {
-          ctx.fillStyle = `rgba(${sc[0]},${sc[1]},${sc[2]},${alpha})`;
-          ctx.beginPath(); ctx.roundRect(bx + 8, by + 8, bw, bh, 8); ctx.fill();
-        } else if (mat.id === "risograph-halftone-shadow") {
-          const step = clamp(Math.round(5 / state.density), 3, 8);
-          for (let y = by + 8; y < by + bh + 16; y += step) {
-            for (let x = bx + 8; x < bx + bw + 16; x += step) {
-              const inside = x > bx && x < bx + bw && y > by && y < by + bh;
-              if (!inside && rng() < 0.85) {
-                ctx.fillStyle = `rgba(${sc[0]},${sc[1]},${sc[2]},${alpha * 0.82})`;
-                ctx.beginPath(); ctx.arc(x + (rng() - 0.5) * 1.2 * state.variance, y + (rng() - 0.5) * 1.2 * state.variance, 1.35, 0, Math.PI * 2); ctx.fill();
-              }
-            }
-          }
-        } else if (mat.id === "cross-hatched-shadow") {
-          const off = 14;
-          ctx.save();
-          ctx.beginPath(); ctx.roundRect(bx + off, by + off, bw, bh, 8); ctx.roundRect(bx, by, bw, bh, 8); ctx.clip("evenodd");
-          ctx.strokeStyle = `rgba(${sc[0]},${sc[1]},${sc[2]},${alpha})`; ctx.lineWidth = 1.15;
-          const sp = clamp(5 / state.density, 3, 9);
-          for (let d = -bh; d < bw + bh + off * 2; d += sp) {
-            ctx.beginPath(); ctx.moveTo(bx + d, by); ctx.lineTo(bx + d - (bh + off), by + bh + off); ctx.stroke();
-          }
-          ctx.beginPath(); ctx.roundRect(bx + 7, by + 7, bw, bh, 8); ctx.roundRect(bx, by, bw, bh, 8); ctx.clip("evenodd");
-          for (let d = -bh; d < bw + bh + off * 2; d += sp * 1.3) {
-            ctx.beginPath(); ctx.moveTo(bx + d, by); ctx.lineTo(bx + d + (bh + off), by + bh + off); ctx.stroke();
-          }
-          ctx.restore();
-        }
-      }
-
-      // Overlays (3 — Drawn ABOVE .mat-content)
-      function drawOverlay(ctx, w, h, mat, specCtx) {
-        const { seed, role, siblingIndex, siblingCount } = specCtx;
-        const rng = mulberry32(seed);
-        const c2 = hexToRgb(state.c2);
-        const con = state.contrast;
-        const isSmall = Math.min(w, h) < 90 || role === "button";
-
-        if (mat.id === "coffee-stains") {
-          if (isSmall) {
-            const chosenIdx = (state.seed % Math.max(1, siblingCount));
-            if (role !== "button" || siblingIndex === chosenIdx) {
-              const g = ctx.createRadialGradient(w * 0.86, h * 0.14, 2, w * 0.86, h * 0.14, 28);
-              g.addColorStop(0, `rgba(${c2[0]},${c2[1]},${c2[2]},${0.18 * con})`);
-              g.addColorStop(1, "rgba(0,0,0,0)");
-              ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            }
-            return;
-          }
-          const cx = w * (0.68 + (rng() - 0.5) * 0.14), cy = h * (0.48 + (rng() - 0.5) * 0.18);
-          const r = clamp(Math.min(w, h) * 0.3, 36, 74) * state.scale;
-          const g = ctx.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
-          g.addColorStop(0, `rgba(${c2[0]},${c2[1]},${c2[2]},${0.08 * con})`);
-          g.addColorStop(0.84, `rgba(${c2[0]},${c2[1]},${c2[2]},${0.24 * con})`);
-          g.addColorStop(0.95, `rgba(${c2[0]},${c2[1]},${c2[2]},${0.54 * con})`);
-          g.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r + 4, 0, Math.PI * 2); ctx.fill();
-        } else if (mat.id === "rain-condensation") {
-          // Real convex droplet micro-lens: top specular + soft shadow + bottom inverted caustic crescent
-          const dropCount = isSmall ? Math.round(7 * state.density) : Math.min(68, Math.round(((w * h) / 1300) * state.density));
-          for (let i = 0; i < dropCount; i++) {
-            const x = rng() * w, y = rng() * h, dr = ((isSmall ? 1.8 : 2.5) + rng() * (isSmall ? 2.6 : 4.6)) * state.scale;
-            if (!isSmall && rng() < 0.28) {
-              ctx.strokeStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${0.24 * con})`;
-              ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x, y - 16 - rng() * 22); ctx.lineTo(x, y); ctx.stroke();
-            }
-            // Drop shadow below droplet
-            ctx.fillStyle = `rgba(0,0,0,${0.35 * con})`;
-            ctx.beginPath(); ctx.arc(x + 0.7, y + 1.4, dr, 0, Math.PI * 2); ctx.fill();
-            // Bottom inverted caustic crescent
-            ctx.strokeStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${0.75 * con})`;
-            ctx.lineWidth = Math.max(1, dr * 0.28);
-            ctx.beginPath(); ctx.arc(x, y, dr * 0.75, 0.25, Math.PI - 0.25); ctx.stroke();
-            // Top specular pinpoint
-            ctx.fillStyle = `rgba(255,255,255,${0.85 * con})`;
-            ctx.beginPath(); ctx.arc(x - dr * 0.28, y - dr * 0.3, Math.max(0.7, dr * 0.22), 0, Math.PI * 2); ctx.fill();
-          }
-        } else if (mat.id === "film-dust-scratches") {
-          const scratches = Math.round((isSmall ? 3 : 11) * state.density);
-          ctx.strokeStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${0.34 * con})`; ctx.lineWidth = 0.85;
-          for (let i = 0; i < scratches; i++) {
-            const x = rng() * w, y = rng() * h, len = 10 + rng() * 28, a = rng() * Math.PI * 2;
-            ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + Math.cos(a + 0.3) * len * 0.5, y + Math.sin(a + 0.3) * len * 0.5, x + Math.cos(a) * len, y + Math.sin(a) * len); ctx.stroke();
-          }
-        }
-      }
-
-      // FX & Optics (7)
-      function drawFX(ctx, w, h, mat, specCtx, hostEl, shadowCanvas) {
-        const { seed } = specCtx;
-        const c1 = hexToRgb(state.c1), c2 = hexToRgb(state.c2);
-        const con = state.contrast;
-
-        hostEl.style.backdropFilter = (mat.id === "frosted-glass" || mat.id === "frosted-mirror" || mat.id === "fluted-reeded-glass" || mat.id === "tinted-glass")
-          ? `blur(${Math.round(7 + con * 7)}px) saturate(1.18)`
-          : "none";
-
-        if (mat.id === "frosted-glass" || mat.id === "frosted-mirror") {
-          const isMirror = mat.id === "frosted-mirror";
-          paintNativePixels(ctx, w, h, (px, py) => {
-            const etch = valueNoise2D(px * 0.9 * state.density, py * 0.9 * state.density, seed) * 0.5 +
-                         fbm2D(px * 0.03, py * 0.03, 2, seed + 19) * 0.5;
-            const sheen = isMirror ? Math.pow(Math.max(0, Math.sin((px * 0.7 + py * 0.5) * 0.036)), 4) * 0.45 * state.lightInt : 0;
-            const rgb = mixRgb(c1, c2, clamp(etch * 0.5 + sheen, 0, 1));
-            const alpha = clamp((isMirror ? 0.55 : 0.32) + etch * 0.14 + sheen * 0.25, 0.2, 0.8) * 255;
-            return [rgb[0], rgb[1], rgb[2], alpha];
-          });
-          if (isMirror) {
-            const sweep = ctx.createLinearGradient(0, 0, w, h);
-            sweep.addColorStop(0, "rgba(255,255,255,0.28)"); sweep.addColorStop(0.5, "rgba(255,255,255,0.34)"); sweep.addColorStop(1, "rgba(255,255,255,0.22)");
-            ctx.fillStyle = sweep; ctx.fillRect(0, 0, w, h);
-          }
-        } else if (mat.id === "tinted-glass") {
-          const g = ctx.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0, `rgba(${c1[0]},${c1[1]},${c1[2]},0.52)`); g.addColorStop(1, `rgba(${c2[0]},${c2[1]},${c2[2]},0.24)`);
-          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-        } else if (mat.id === "fluted-reeded-glass") {
-          const pat = state.patternIdx, ribW = (pat === 1 ? 24 : 13) * state.scale;
-          for (let x = 0; x < w; x += ribW) {
-            const g = ctx.createLinearGradient(x, 0, x + ribW, 0);
-            g.addColorStop(0, `rgba(${c2[0]},${c2[1]},${c2[2]},${0.3 * con})`);
-            g.addColorStop(0.45, `rgba(${c1[0]},${c1[1]},${c1[2]},0.16)`);
-            g.addColorStop(0.9, `rgba(${c2[0]},${c2[1]},${c2[2]},${0.2 * con})`);
-            g.addColorStop(1, "rgba(0,0,0,0.26)");
-            ctx.fillStyle = g; ctx.fillRect(x, 0, ribW, h);
-          }
-          if (pat === 2) { for (let y = 0; y < h; y += ribW) { ctx.fillStyle = "rgba(255,255,255,0.09)"; ctx.fillRect(0, y, w, 2); } }
-        } else if (mat.id === "chromatic-prism") {
-          ctx.fillStyle = `rgba(${c1[0]},${c1[1]},${c1[2]},0.36)`; ctx.fillRect(0, 0, w, h);
-        } else if (mat.id === "phosphor-grain") {
-          ctx.fillStyle = `rgba(${c1[0]},${c1[1]},${c1[2]},0.76)`; ctx.fillRect(0, 0, w, h);
-          const sp = Math.max(2, Math.round(3 * state.scale));
-          for (let y = 0; y < h; y += sp) { ctx.fillStyle = `rgba(${c2[0]},${c2[1]},${c2[2]},${0.11 * con})`; ctx.fillRect(0, y, w, 1); }
-        } else if (mat.id === "neon-ambient-glow") {
-          ctx.fillStyle = state.c1; ctx.fillRect(0, 0, w, h);
-          if (shadowCanvas) {
-            const dpr = window.devicePixelRatio || 1;
-            const sw = Math.round((w + 68) * dpr), sh = Math.round((h + 68) * dpr);
-            if (shadowCanvas.width !== sw || shadowCanvas.height !== sh) { shadowCanvas.width = sw; shadowCanvas.height = sh; }
-            const sctx = shadowCanvas.getContext("2d");
-            sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.clearRect(0, 0, w + 68, h + 68);
-            sctx.save(); sctx.shadowColor = state.c2; sctx.shadowBlur = 28 * con; sctx.fillStyle = state.c2;
-            sctx.beginPath(); sctx.roundRect(34, 34, w, h, 8); sctx.fill(); sctx.restore();
-          }
-        }
-      }
-
       // =========================================================================
       // 7. CONTEXT LAYOUT & SPECIMEN ORCHESTRATION
       // =========================================================================
-      const CATEGORY_SECTIONS = {
-        "Surfaces": ["sec-hero", "sec-aspect", "sec-matrix", "sec-compose"],
-        "Typography": ["sec-typo"],
-        "Lines": ["sec-lines", "sec-compose"],
-        "Outlines & Edges": ["sec-lines", "sec-hero", "sec-matrix", "sec-compose"],
-        "Shadows": ["sec-floating", "sec-matrix", "sec-compose"],
-        "Overlays": ["sec-floating", "sec-hero", "sec-matrix", "sec-compose"],
-        "FX": ["sec-floating", "sec-matrix", "sec-compose"]
-      };
-
-      const specimens = [
-        { id: "spec-hero", shadowId: "shadow-hero", key: "hero", role: "card", proofId: "proof-hero", wcagId: "hero-wcag", cornersMask: [true, true, true, true] },
-        { id: "spec-wide", shadowId: "shadow-wide", key: "wide", role: "bar", proofId: "proof-wide", cornersMask: [true, true, true, true] },
-        { id: "spec-tall", shadowId: "shadow-tall", key: "tall", role: "rail", proofId: "proof-tall", cornersMask: [true, true, true, true] },
-        ...[0, 1, 2, 3].map(idx => ({
-          el: document.querySelector(`[data-btn-idx="${idx}"]`),
-          shadowId: `shadow-btn-${idx}`,
-          key: `btn-${idx}`, role: "button", siblingIndex: idx, siblingCount: 4,
-          proofId: `proof-btn-${idx}`, wcagAttr: idx, cornersMask: [true, true, true, true]
-        })),
-        { id: "spec-dock-left", key: "dock-l", role: "card", proofId: "proof-dock-left", cornersMask: [true, false, false, true] },
-        { id: "spec-dock-right", key: "dock-r", role: "card", proofId: "proof-dock-right", cornersMask: [false, true, true, false] },
-        { id: "spec-overlap-top", shadowId: "shadow-overlap", key: "overlap", role: "floating", proofId: "proof-overlap", cornersMask: [true, true, true, true] },
-        { id: "spec-lines", key: "lines", role: "lines", proofId: "proof-lines", cornersMask: [true, true, true, true] },
-        { id: "spec-typo-wrap", key: "typo", role: "typo", proofId: "proof-typo", cornersMask: [true, true, true, true] },
-        { id: "spec-floating", shadowId: "shadow-floating", key: "floating", role: "floating", proofId: "proof-floating", wcagId: "floating-wcag", cornersMask: [true, true, true, true] }
-      ];
-
       function updateSectionVisibility() {
-        const visible = new Set(CATEGORY_SECTIONS[state.cat] || []);
-        ["sec-hero", "sec-aspect", "sec-matrix", "sec-compose", "sec-lines", "sec-typo", "sec-floating"].forEach(id => {
-          document.getElementById(id).classList.toggle("is-hidden", !visible.has(id));
-        });
+        const isEmpty = state.cat === "Animations";
+        document.querySelector(".rail-controls").style.display = isEmpty ? "none" : "flex";
+        document.querySelector(".banner-actions").style.display = isEmpty ? "none" : "flex";
       }
 
-      function renderSpecimen(spec) {
-        const host = spec.el || document.getElementById(spec.id);
-        if (!host) return;
-        const rect = host.getBoundingClientRect();
-        if (rect.width < 10 || rect.height < 10) return;
-
-        const w = Math.max(32, Math.round(rect.width)), h = Math.max(24, Math.round(rect.height));
-        const dpr = window.devicePixelRatio || 1;
-        const mat = activeMaterial();
-
-        const canvas = host.querySelector(".mat-canvas");
-        const targetW = Math.round(w * dpr), targetH = Math.round(h * dpr);
-        if (canvas.width !== targetW || canvas.height !== targetH) { canvas.width = targetW; canvas.height = targetH; }
-        const ctx = canvas.getContext("2d");
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
-
-        host.style.backdropFilter = "none";
-        host.style.backgroundColor = "transparent";
-        canvas.style.zIndex = "1";
-        canvas.style.mixBlendMode = "normal";
-
-        const elSeed = hashSeed(state.seed, spec.key);
-        const rotOverride = state.rotMode === "auto" ? "auto" : String(state.rotDeg);
-        const orientInfo = resolveOrientation(mat.orient, w, h, rotOverride);
-        const specCtx = { seed: elSeed, rad: orientInfo.rad, role: spec.role, siblingIndex: spec.siblingIndex ?? 0, siblingCount: spec.siblingCount ?? 1 };
-
-        const poly = (spec.role !== "lines" && spec.role !== "typo")
-          ? applyAnatomyCrop(host, mat, w, h, elSeed, spec.cornersMask)
-          : null;
-
-        const shadowCanvas = spec.shadowId ? document.getElementById(spec.shadowId) : null;
-        const ink = pickSafeInk(state.c1);
-
-        if (mat.cat === "Surfaces") {
-          drawSurface(ctx, w, h, mat, specCtx);
-          drawEdgeRim(ctx, w, h, mat, poly);
-          drawCoupledShadow(shadowCanvas, w, h, mat, poly);
-          host.style.color = ink.hex;
-        } else if (mat.cat === "Typography") {
-          if (spec.key === "typo") drawTypography(ctx, w, h, mat, specCtx);
-        } else if (mat.cat === "Lines" || mat.cat === "Outlines & Edges") {
-          drawLinesAndEdges(ctx, w, h, mat, specCtx, poly);
-          drawCoupledShadow(shadowCanvas, w, h, mat, poly);
-          host.style.color = ink.hex;
-        } else if (mat.cat === "Shadows") {
-          ctx.fillStyle = state.c1; ctx.fillRect(0, 0, w, h);
-          host.style.color = ink.hex;
-          drawShadow(shadowCanvas, w, h, mat, specCtx);
-        } else if (mat.cat === "Overlays") {
-          host.style.backgroundColor = state.c1;
-          host.style.color = ink.hex;
-          canvas.style.zIndex = "4";
-          canvas.style.mixBlendMode = (mat.id === "coffee-stains" && !ink.isDarkBg) ? "multiply" : "normal";
-          drawOverlay(ctx, w, h, mat, specCtx);
-          drawCoupledShadow(shadowCanvas, w, h, mat, poly);
-        } else if (mat.cat === "FX") {
-          drawFX(ctx, w, h, mat, specCtx, host, shadowCanvas);
-          drawEdgeRim(ctx, w, h, mat, poly);
-          if (mat.id !== "neon-ambient-glow") drawCoupledShadow(shadowCanvas, w, h, mat, poly);
-          host.style.color = state.stage === "dark" ? "#F3EDE4" : "#1C1612";
-        }
-
-        if (spec.key === "hero") document.getElementById("hero-dims").textContent = `${w} × ${h} px`;
-        if (spec.wcagId) document.getElementById(spec.wcagId).textContent = `WCAG ${ink.ratio.toFixed(1)}:1`;
-        if (spec.wcagAttr !== undefined) {
-          const pill = host.querySelector(`[data-btn-wcag="${spec.wcagAttr}"]`);
-          if (pill) pill.textContent = `${ink.ratio.toFixed(1)}:1`;
-        }
-        const proofEl = document.getElementById(spec.proofId);
-        if (proofEl) proofEl.textContent = `${w}×${h}px · Sample ${state.resScale.toFixed(2)}× · ${orientInfo.label}`;
-      }
-
-      function renderAll() { for (const s of specimens) renderSpecimen(s); }
-
-      if (typeof ResizeObserver === "function") {
-        const ro = new ResizeObserver((entries) => {
-          for (const entry of entries) {
-            const spec = specimens.find(s => (s.el || document.getElementById(s.id)) === entry.target);
-            if (spec) renderSpecimen(spec);
-          }
-        });
-        for (const s of specimens) {
-          const host = s.el || document.getElementById(s.id);
-          if (host) ro.observe(host);
-        }
-      }
+      function renderAll() {}
 
       // =========================================================================
       // 8. UI BINDINGS & EXPORT
@@ -1973,87 +376,216 @@
           btn.addEventListener("click", () => {
             state.cat = btn.dataset.cat;
             const first = MATERIALS.find(m => m.cat === state.cat);
-            if (first) selectMaterial(first.id);
+            if (first) {
+              selectMaterial(first.id);
+            } else {
+              document.getElementById("active-title").textContent = state.cat;
+              try { localStorage.setItem("cf_mat_studio_active", JSON.stringify({ cat: state.cat, matId: state.matId })); } catch {}
+              renderCategories(); renderMaterialList(); updateSectionVisibility();
+            }
           });
         });
       }
 
       function renderMaterialList() {
-        const q = state.search.trim().toLowerCase();
-        const items = MATERIALS.filter(m => q ? (m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q)) : m.cat === state.cat);
-        elMatList.innerHTML = items.map(m => `
-          <button type="button" class="mat-item ${m.id === state.matId ? "active" : ""}" data-id="${m.id}">
-            <div>
+        const items = MATERIALS.filter(m => m.cat === state.cat);
+        if (!items.length) {
+          elMatList.innerHTML = `<div style="padding:14px 10px;font-size:11px;color:var(--cinder);text-align:center;">No ${state.cat.toLowerCase()} yet.</div>`;
+          return;
+        }
+        elMatList.innerHTML = items.map(m => {
+          const isCur = m.id === state.matId;
+          const vars = (m.patterns && m.patterns.length)
+            ? `<div class="mat-variants">${m.patterns.map((p, i) => `<span role="button" tabindex="0" class="mat-var-btn ${isCur && i === state.patternIdx ? "active" : ""}" data-id="${m.id}" data-pidx="${i}">${p}</span>`).join("")}</div>`
+            : "";
+          return `
+            <button type="button" class="mat-item ${isCur ? "active" : ""}" data-id="${m.id}">
               <div class="mat-item-name">${m.name}</div>
-              <div class="mat-item-meta">${m.anatomy.crop} · ${m.anatomy.light}</div>
-            </div>
-          </button>
-        `).join("");
+              ${vars}
+            </button>
+          `;
+        }).join("");
+        elMatList.querySelectorAll(".mat-var-btn").forEach(vBtn => {
+          vBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = vBtn.dataset.id, pidx = Number(vBtn.dataset.pidx);
+            selectMaterial(id, pidx);
+          });
+        });
         elMatList.querySelectorAll(".mat-item").forEach(btn => btn.addEventListener("click", () => selectMaterial(btn.dataset.id)));
       }
 
-      function renderPatterns() {
-        const mat = activeMaterial(), wrap = document.getElementById("pattern-wrap");
-        if (!mat.patterns || !mat.patterns.length) { wrap.style.display = "none"; return; }
-        wrap.style.display = "block";
-        document.getElementById("pattern-label").textContent = mat.patterns[state.patternIdx] || mat.patterns[0];
-        document.getElementById("pattern-row").innerHTML = mat.patterns.map((p, i) => `
-          <button type="button" class="forge-btn mini-btn ${i === state.patternIdx ? "forge-btn-active" : ""}" data-pidx="${i}">${p}</button>
-        `).join("");
-        document.querySelectorAll("#pattern-row button").forEach(btn => btn.addEventListener("click", () => { state.patternIdx = Number(btn.dataset.pidx); renderPatterns(); renderAll(); }));
+      const cutKey = (id = state.matId, pidx = state.patternIdx) => `${id}::${pidx}`;
+      let customFinishes = {};
+      try { customFinishes = JSON.parse(localStorage.getItem("cf_mat_studio_custom_finishes") || "{}"); } catch {}
+      let matFinishes = {};
+      try { matFinishes = JSON.parse(localStorage.getItem("cf_mat_studio_finishes") || "{}"); } catch {}
+
+      function saveCustomFinishes() {
+        try { localStorage.setItem("cf_mat_studio_custom_finishes", JSON.stringify(customFinishes)); } catch {}
+      }
+      function saveMaterialFinish(key, fidx) {
+        matFinishes[key] = fidx;
+        try { localStorage.setItem("cf_mat_studio_finishes", JSON.stringify(matFinishes)); } catch {}
+      }
+
+      function getCustomFinish(mat, key = cutKey(mat.id, state.patternIdx)) {
+        if (!customFinishes[key]) {
+          customFinishes[key] = { c1: mat.finishes[0].c1, c2: mat.finishes[0].c2 };
+        }
+        return customFinishes[key];
       }
 
       function renderFinishes() {
-        const mat = activeMaterial(), fin = mat.finishes[state.finishIdx] || mat.finishes[0];
-        elFinishLabel.textContent = state.themeLock ? "Theme Locked" : fin.name;
-        elFinishRow.innerHTML = mat.finishes.map((f, i) => `
-          <button type="button" class="forge-btn finish-btn ${!state.themeLock && i === state.finishIdx ? "forge-btn-active" : ""}" data-fidx="${i}">
-            <span class="finish-dot" style="background:linear-gradient(135deg,${f.c1},${f.c2})"></span>
-            <span class="finish-name">${f.name}</span>
-          </button>
-        `).join("");
-        elFinishRow.querySelectorAll(".finish-btn").forEach(btn => {
+        const mat = activeMaterial(), fin = state.finishIdx === -1 ? { name: "Custom" } : (mat.finishes[state.finishIdx] || mat.finishes[0]);
+        const cf = getCustomFinish(mat);
+        elFinishLabel.textContent = fin.name;
+        const presetHtml = mat.finishes.map((f, i) => {
+          const fg = pickSafeInk(f.c1).hex;
+          const bg = `linear-gradient(90deg, ${f.c1} 0%, ${f.c1} 75%, ${f.c2} 75%, ${f.c2} 100%)`;
+          return `
+            <button type="button" class="finish-btn ${i === state.finishIdx ? "finish-active" : ""}" data-fidx="${i}" style="background:${bg};color:${fg};">
+              <span class="finish-name">${f.name}</span>
+            </button>
+          `;
+        }).join("");
+        const customBg = `linear-gradient(90deg, ${cf.c1} 0%, ${cf.c1} 75%, ${cf.c2} 75%, ${cf.c2} 100%)`;
+        const customFg = pickSafeInk(cf.c1).hex;
+        const customHtml = `
+          <div class="finish-btn custom-finish ${state.finishIdx === -1 ? "finish-active" : ""}" style="background:${customBg};color:${customFg};">
+            <label class="custom-half base" title="Pick Base Colour"><input type="color" id="pick-custom-c1" value="${cf.c1}" /><span class="finish-name">Custom</span></label>
+            <label class="custom-half accent" title="Pick Accent Colour"><input type="color" id="pick-custom-c2" value="${cf.c2}" /></label>
+          </div>
+        `;
+        elFinishRow.innerHTML = presetHtml + customHtml;
+        elFinishRow.querySelectorAll(".finish-btn[data-fidx]").forEach(btn => {
           btn.addEventListener("click", () => {
-            state.themeLock = false;
-            document.getElementById("btn-theme-lock").textContent = "Theme Lock: OFF";
-            document.getElementById("btn-theme-lock").classList.remove("forge-btn-active");
-            state.finishIdx = Number(btn.dataset.fidx);
-            const chosen = mat.finishes[state.finishIdx];
+            const idx = Number(btn.dataset.fidx);
+            state.finishIdx = idx;
+            saveMaterialFinish(cutKey(), idx);
+            const chosen = mat.finishes[idx];
             state.c1 = chosen.c1; state.c2 = chosen.c2;
-            elPickBase.value = state.c1; elPickAccent.value = state.c2;
             renderFinishes(); renderAll();
           });
         });
+        const p1 = document.getElementById("pick-custom-c1");
+        const p2 = document.getElementById("pick-custom-c2");
+        const activateCustom = () => {
+          state.finishIdx = -1;
+          saveMaterialFinish(cutKey(), -1);
+          state.c1 = cf.c1; state.c2 = cf.c2;
+          elFinishLabel.textContent = "Custom";
+          elFinishRow.querySelectorAll(".finish-btn").forEach(b => b.classList.remove("finish-active"));
+          elFinishRow.querySelector(".custom-finish")?.classList.add("finish-active");
+        };
+        p1.addEventListener("click", () => { activateCustom(); renderAll(); });
+        p2.addEventListener("click", () => { activateCustom(); renderAll(); });
+        p1.addEventListener("input", () => {
+          cf.c1 = p1.value; saveCustomFinishes(); activateCustom();
+          const cEl = elFinishRow.querySelector(".custom-finish");
+          if (cEl) {
+            cEl.style.background = `linear-gradient(90deg, ${cf.c1} 0%, ${cf.c1} 75%, ${cf.c2} 75%, ${cf.c2} 100%)`;
+            cEl.style.color = pickSafeInk(cf.c1).hex;
+          }
+          scheduleRender();
+        });
+        p2.addEventListener("input", () => {
+          cf.c2 = p2.value; saveCustomFinishes(); activateCustom();
+          const cEl = elFinishRow.querySelector(".custom-finish");
+          if (cEl) {
+            cEl.style.background = `linear-gradient(90deg, ${cf.c1} 0%, ${cf.c1} 75%, ${cf.c2} 75%, ${cf.c2} 100%)`;
+          }
+          scheduleRender();
+        });
       }
 
-      function selectMaterial(id) {
+      const DEFAULT_TUNING = { scale: 1.0, resScale: 1.0, density: 1.0, contrast: 0.85, variance: 0.50, lightAng: 315, lightInt: 0.70, rotMode: "auto", rotDeg: 0 };
+      let matTuning = {};
+      try { matTuning = JSON.parse(localStorage.getItem("cf_mat_studio_tuning") || "{}"); } catch {}
+
+      function saveMaterialTuning(key = cutKey()) {
+        matTuning[key] = { scale: state.scale, resScale: state.resScale, density: state.density, contrast: state.contrast, variance: state.variance, lightAng: state.lightAng, lightInt: state.lightInt, rotMode: state.rotMode, rotDeg: state.rotDeg };
+        try { localStorage.setItem("cf_mat_studio_tuning", JSON.stringify(matTuning)); } catch {}
+      }
+
+      function loadMaterialTuning(key = cutKey()) {
+        const t = matTuning[key] || DEFAULT_TUNING;
+        Object.assign(state, t);
+        document.getElementById("rng-scale").value = state.scale;
+        document.getElementById("val-scale").textContent = `${state.scale.toFixed(2)}×`;
+        document.getElementById("rng-res").value = state.resScale;
+        document.getElementById("val-res").textContent = `${state.resScale.toFixed(2)}×`;
+        document.getElementById("rng-density").value = state.density;
+        document.getElementById("val-density").textContent = state.density.toFixed(2);
+        document.getElementById("rng-contrast").value = state.contrast;
+        document.getElementById("val-contrast").textContent = state.contrast.toFixed(2);
+        document.getElementById("rng-variance").value = state.variance;
+        document.getElementById("val-variance").textContent = state.variance.toFixed(2);
+        document.getElementById("rng-light-int").value = state.lightInt;
+        document.getElementById("val-light-int").textContent = state.lightInt.toFixed(2);
+        document.getElementById("rng-light-ang").value = state.lightAng;
+        document.getElementById("val-light-ang").textContent = `${state.lightAng}°`;
+        document.getElementById("rng-rot").value = state.rotDeg;
+        document.getElementById("val-rot").textContent = state.rotMode === "auto" ? "Auto" : `${state.rotDeg}°`;
+      }
+
+      const LIT_MATS = new Set(["carbon-fibre", "crumpled-paper", "wood-grain", "vulcanized-rubber", "brushed-metal", "hammered-metal", "sealing-wax", "speckled-granite", "frosted-mirror"]);
+      const VAR_MATS = new Set(["carbon-fibre", "houndstooth", "sashiko-quilt", "cracked-clay", "wood-grain", "hammered-metal", "carrara-marble", "cleaved-slate", "anisotropic-strata", "risograph-halftone-shadow"]);
+
+      function updateSliderVisibility(mat) {
+        const active = new Set(["contrast"]);
+        if (mat.kind === "surface" || mat.kind === "fx" || mat.id === "coffee-stains" || mat.id === "rain-condensation") active.add("scale");
+        if ((mat.kind === "surface" && mat.id !== "stochastic-ink") || mat.id === "frosted-glass" || mat.id === "frosted-mirror") active.add("resScale");
+        if (mat.kind === "surface" || mat.id === "frosted-glass" || mat.id === "frosted-mirror" || mat.id === "rain-condensation" || mat.id === "film-dust-scratches" || mat.id === "risograph-halftone-shadow" || mat.id === "cross-hatched-shadow") active.add("density");
+        if (VAR_MATS.has(mat.id)) active.add("variance");
+        if (LIT_MATS.has(mat.id)) { active.add("lightInt"); active.add("lightAng"); }
+        if (mat.orient === "major-axis") active.add("rot");
+        document.querySelectorAll("#slider-grid [data-ctrl]").forEach(el => {
+          el.style.display = active.has(el.dataset.ctrl) ? "" : "none";
+        });
+      }
+
+      let matPatterns = {};
+      try { matPatterns = JSON.parse(localStorage.getItem("cf_mat_studio_patterns") || "{}"); } catch {}
+      function saveMaterialPattern(id, pidx) {
+        matPatterns[id] = pidx;
+        try { localStorage.setItem("cf_mat_studio_patterns", JSON.stringify(matPatterns)); } catch {}
+      }
+
+      let activeLoaded = false;
+      function selectMaterial(id, patternIdx) {
+        if (activeLoaded && state.matId) saveMaterialTuning(cutKey());
         const mat = MATERIALS.find(m => m.id === id) || MATERIALS[0];
-        state.matId = mat.id; state.cat = mat.cat; state.finishIdx = 0; state.patternIdx = 0;
-        if (!state.themeLock) {
-          state.c1 = mat.finishes[0].c1; state.c2 = mat.finishes[0].c2;
-          elPickBase.value = state.c1; elPickAccent.value = state.c2;
-        }
+        state.matId = mat.id; state.cat = mat.cat;
+        const resolvedPat = patternIdx !== undefined ? patternIdx : (matPatterns[mat.id] || 0);
+        state.patternIdx = (mat.patterns && resolvedPat < mat.patterns.length) ? resolvedPat : 0;
+        const ck = cutKey(mat.id, state.patternIdx);
+        const savedFidx = matFinishes[ck];
+        state.finishIdx = (savedFidx === -1 || (typeof savedFidx === "number" && savedFidx >= 0 && savedFidx < mat.finishes.length)) ? savedFidx : 0;
+        saveMaterialPattern(mat.id, state.patternIdx);
+        loadMaterialTuning(ck);
+        activeLoaded = true;
+        const chosen = state.finishIdx === -1 ? getCustomFinish(mat, ck) : mat.finishes[state.finishIdx];
+        state.c1 = chosen.c1; state.c2 = chosen.c2;
         document.getElementById("active-title").textContent = mat.name;
-        document.getElementById("active-desc").textContent = mat.desc;
-        document.getElementById("anatomy-strip").innerHTML = `
-          <span class="anat-tag">Crop: <b>${mat.anatomy.crop}</b></span>
-          <span class="anat-tag">Rim: <b>${mat.anatomy.rim}</b></span>
-          <span class="anat-tag">Optics: <b>${mat.anatomy.light}</b></span>
-          <span class="anat-tag">Shadow: <b>${mat.anatomy.shadow}</b></span>
-        `;
-        renderCategories(); renderMaterialList(); renderPatterns(); renderFinishes(); updateSectionVisibility();
+        try { localStorage.setItem("cf_mat_studio_active", JSON.stringify({ cat: state.cat, matId: state.matId, patternIdx: state.patternIdx })); } catch {}
+        updateSliderVisibility(mat);
+        renderCategories(); renderMaterialList(); renderFinishes(); updateSectionVisibility();
         requestAnimationFrame(renderAll);
       }
 
-      elSearch.addEventListener("input", () => { state.search = elSearch.value; renderMaterialList(); });
-      elPickBase.addEventListener("input", () => { state.c1 = elPickBase.value; renderAll(); });
-      elPickAccent.addEventListener("input", () => { state.c2 = elPickAccent.value; renderAll(); });
+      let sliderTimer = 0;
+      const scheduleRender = () => {
+        clearTimeout(sliderTimer);
+        sliderTimer = setTimeout(renderAll, 45);
+      };
 
       const bindSlider = (id, key, labelId, fmt) => {
         document.getElementById(id).addEventListener("input", (e) => {
           state[key] = Number(e.target.value);
+          saveMaterialTuning(cutKey());
           document.getElementById(labelId).textContent = fmt(state[key]);
-          renderAll();
+          scheduleRender();
         });
       };
       bindSlider("rng-scale", "scale", "val-scale", v => `${v.toFixed(2)}×`);
@@ -2066,27 +598,11 @@
 
       document.getElementById("rng-rot").addEventListener("input", (e) => {
         state.rotMode = "manual"; state.rotDeg = Number(e.target.value);
-        document.querySelectorAll("#orient-row button").forEach(b => b.classList.remove("forge-btn-active"));
+        saveMaterialTuning(cutKey());
         document.getElementById("val-rot").textContent = `${state.rotDeg}°`;
-        renderAll();
-      });
-      document.querySelectorAll("#orient-row button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const r = btn.dataset.rot;
-          document.querySelectorAll("#orient-row button").forEach(b => b.classList.remove("forge-btn-active"));
-          btn.classList.add("forge-btn-active");
-          if (r === "auto") { state.rotMode = "auto"; document.getElementById("val-rot").textContent = "Auto"; }
-          else { state.rotMode = "manual"; state.rotDeg = Number(r); document.getElementById("rng-rot").value = state.rotDeg; document.getElementById("val-rot").textContent = `${state.rotDeg}°`; }
-          renderAll();
-        });
+        scheduleRender();
       });
 
-      document.getElementById("btn-anatomy").addEventListener("click", (e) => {
-        state.anatomyOn = !state.anatomyOn;
-        e.target.textContent = `Anatomy: ${state.anatomyOn ? "ON" : "OFF"}`;
-        e.target.classList.toggle("forge-btn-active", state.anatomyOn);
-        renderAll();
-      });
       document.getElementById("btn-mutate").addEventListener("click", () => { state.seed = Math.floor(Math.random() * 89999) + 10000; renderAll(); showToast(`Seed: ${state.seed}`); });
       document.getElementById("btn-stage").addEventListener("click", (e) => {
         state.stage = state.stage === "dark" ? "paper" : "dark";
@@ -2094,19 +610,6 @@
         elBench.classList.toggle("stage-paper", state.stage === "paper");
         e.target.textContent = `Stage: ${state.stage === "dark" ? "Dark" : "Paper"}`;
         renderAll();
-      });
-      document.getElementById("btn-proof").addEventListener("click", (e) => {
-        state.showProof = !state.showProof; document.body.classList.toggle("show-proof", state.showProof);
-        e.target.classList.toggle("forge-btn-active", state.showProof); renderAll();
-      });
-      document.getElementById("typo-input").addEventListener("input", (e) => { state.typoText = e.target.value || "CHROMAFORGE"; renderAll(); });
-      document.getElementById("btn-apply-palette").addEventListener("click", () => { applyPaletteColors(); renderAll(); showToast("Applied Palette Studio colors"); });
-      document.getElementById("btn-theme-lock").addEventListener("click", (e) => {
-        state.themeLock = !state.themeLock;
-        e.target.textContent = `Theme Lock: ${state.themeLock ? "ON" : "OFF"}`;
-        e.target.classList.toggle("forge-btn-active", state.themeLock);
-        if (state.themeLock) applyPaletteColors();
-        renderFinishes(); renderAll();
       });
 
       document.getElementById("btn-copy-colors").addEventListener("click", () => {
@@ -2119,8 +622,7 @@
         const mat = activeMaterial(), ink = pickSafeInk(state.c1);
         return `/* ChromaForge Material Studio — ${mat.name} (${mat.cat}) */\n` +
           `const MATERIAL_SPEC = ${JSON.stringify({
-            id: mat.id, name: mat.name, category: mat.cat,
-            anatomy: mat.anatomy,
+            id: mat.id, name: mat.name, category: mat.cat, kind: mat.kind,
             variant: mat.patterns ? mat.patterns[state.patternIdx] : undefined,
             colors: { base: state.c1, accent: state.c2, safeInk: ink.hex, wcag: Number(ink.ratio.toFixed(2)) },
             tuning: { scale: state.scale, resolution: state.resScale, density: state.density, contrast: state.contrast, variance: state.variance, lightAngle: state.lightAng, lightIntensity: state.lightInt, rotation: state.rotMode === "auto" ? "auto" : state.rotDeg, seed: state.seed }
@@ -2135,12 +637,7 @@
         const orientInfo = resolveOrientation(mat.orient, width, height, rotOverride);
         const specCtx = { seed: hashSeed(state.seed, "export"), rad: orientInfo.rad, role: "card", siblingIndex: 0, siblingCount: 1 };
         const dummyHost = document.createElement("div");
-        const poly = buildCropPolygon(mat.anatomy.crop, width, height, specCtx.seed);
-        if (mat.cat === "Surfaces") { drawSurface(ctx, width, height, mat, specCtx); drawEdgeRim(ctx, width, height, mat, poly); }
-        else if (mat.cat === "Typography") drawTypography(ctx, width, height, mat, specCtx);
-        else if (mat.cat === "Lines" || mat.cat === "Outlines & Edges") drawLinesAndEdges(ctx, width, height, mat, specCtx, poly);
-        else if (mat.cat === "Overlays") drawOverlay(ctx, width, height, mat, specCtx);
-        else if (mat.cat === "FX") drawFX(ctx, width, height, mat, specCtx, dummyHost, null);
+        mat.render(ctx, width, height, state, specCtx, dummyHost, null);
         const a = document.createElement("a"); a.href = exp.toDataURL("image/png"); a.download = `chromaforge_${mat.id}_${width}x${height}.png`; a.click();
         showToast(`Exported ${width}×${height} PNG`);
       }
@@ -2154,15 +651,17 @@
       document.getElementById("btn-copy-code").addEventListener("click", () => { navigator.clipboard?.writeText(document.getElementById("export-code-box").value).catch(() => {}); showToast("Copied material spec"); });
       document.getElementById("btn-dl-512").addEventListener("click", () => exportMaterialPNG(512, 512));
       document.getElementById("btn-dl-1024").addEventListener("click", () => exportMaterialPNG(1024, 1024));
-      document.getElementById("btn-dl-hero").addEventListener("click", () => {
-        const r = document.getElementById("spec-hero").getBoundingClientRect();
-        exportMaterialPNG(Math.max(128, Math.round(r.width)), Math.max(128, Math.round(r.height)));
-      });
 
-      window.addEventListener("hashchange", renderPaletteHandoff);
-      renderPaletteHandoff();
-      selectMaterial("carbon-fibre");
-    })();
+      let savedActive = null;
+      try { savedActive = JSON.parse(localStorage.getItem("cf_mat_studio_active") || "null"); } catch {}
+      if (savedActive && savedActive.cat === "Animations") {
+        state.cat = "Animations";
+        document.getElementById("active-title").textContent = "Animations";
+        renderCategories(); renderMaterialList(); updateSectionVisibility();
+      } else {
+        const initId = savedActive && MATERIALS.some(m => m.id === savedActive.matId) ? savedActive.matId : "carbon-fibre";
+        selectMaterial(initId, savedActive?.patternIdx);
+      }
   </script>
 </body>
 </html>
