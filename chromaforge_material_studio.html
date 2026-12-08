@@ -94,6 +94,10 @@
     .custom-half input[type="color"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: none; padding: 0; cursor: pointer; }
     .btn-row { display: flex; gap: 4px; flex-wrap: wrap; }
     .mini-btn { flex: 1; padding: 4px 6px; font-size: 11px; white-space: nowrap; text-align: center; }
+    .tray-swatches { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tray-swatch { width: 18px; height: 18px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.28); cursor: pointer; padding: 0; }
+    .tray-swatch:hover { transform: scale(1.12); border-color: #FEF08A; }
+    .slot-select { background: #0D0A09; color: var(--ash); border: 1px solid var(--chisel); border-radius: var(--cf-radius); padding: 4px 7px; font-size: 11px; font-family: inherit; }
 
     /* Main Bench */
     main.bench { flex: 1; height: 100vh; overflow-y: auto; padding: 16px 22px 22px; display: flex; flex-direction: column; transition: background-color 0.2s ease, color 0.2s ease; }
@@ -265,7 +269,10 @@
   <aside class="rail">
     <div class="rail-head basalt-slab">
       <div class="rail-head-top">
-        <a class="back-link forge-btn" href="chromaforge_palette_studio.html">← Palette Studio</a>
+        <div style="display:flex;gap:5px;">
+          <a class="back-link forge-btn" href="chromaforge_skeleton_studio.html">← Skeleton</a>
+          <a class="back-link forge-btn" href="chromaforge_palette_studio.html">Palette</a>
+        </div>
         <span id="mat-count-pill" class="count-pill mono">39 Items</span>
       </div>
       <h1 class="rail-title">ChromaForge Material Studio</h1>
@@ -278,6 +285,10 @@
     <div id="mat-list" class="mat-list"></div>
 
     <div class="rail-controls">
+      <div id="tray-colors-wrap">
+        <div class="ctrl-label"><span>Shared Tray Colors</span><span class="ctrl-val" style="font-size:10px;opacity:0.75;">Click: Base · Shift: Accent</span></div>
+        <div id="tray-swatches" class="tray-swatches"></div>
+      </div>
       <div>
         <div class="ctrl-label"><span>Finishes</span><span id="finish-label" class="ctrl-val"></span></div>
         <div id="finish-row" class="finish-row"></div>
@@ -331,8 +342,19 @@
         <h2 id="active-title" class="banner-title">Carbon Fibre</h2>
       </div>
       <div class="banner-actions">
+        <select id="sel-skeleton-slot" class="slot-select" title="Target Skeleton UI Slot">
+          <option value="surface">Slot: Surface</option>
+          <option value="canvas">Slot: Canvas</option>
+          <option value="elevated">Slot: Elevated</option>
+          <option value="rail">Slot: Rail</option>
+          <option value="dock">Slot: Dock</option>
+          <option value="overlay">Slot: Overlay</option>
+          <option value="shadow">Slot: Shadow</option>
+        </select>
+        <button id="btn-toss-mat-tray" class="forge-btn" style="padding:5px 10px;font-size:11px;" title="Add tuned material to Shared ChromaForge Tray">+ Tray</button>
+        <button id="btn-apply-skeleton" class="whitehot-btn" style="padding:5px 11px;font-size:11px;" title="Apply directly to Skeleton Studio slot">Apply to Skeleton ↗</button>
         <button id="btn-copy-colors" class="forge-btn" style="padding:5px 10px;font-size:11px;">Copy Colors</button>
-        <button id="btn-open-export" class="whitehot-btn" style="padding:5px 12px;font-size:11px;">Export Code / PNG</button>
+        <button id="btn-open-export" class="forge-btn" style="padding:5px 10px;font-size:11px;">Export Code / PNG</button>
       </div>
     </div>
 
@@ -427,6 +449,7 @@
   <script type="module">
     import { CATEGORIES, MATERIALS } from "./materials/index.js";
     import { hashSeed, pickSafeInk, resolveOrientation } from "./materials/lib.js";
+    import { loadKit, updateKit, tossMaterialToTray, subscribeKit } from "./shared/kit-store.js";
 
       const state = {
         cat: "Materials",
@@ -1176,6 +1199,101 @@
       } else {
         selectMaterial(state.matId, savedActive?.patternIdx);
       }
+
+      // =========================================================================
+      // 9. SHARED THEME KIT & TRAY INTEGRATION
+      // =========================================================================
+      function buildCurrentRecipe() {
+        const mat = activeMaterial();
+        return {
+          id: mat.id,
+          name: mat.name,
+          cat: mat.cat,
+          patternIdx: state.patternIdx,
+          c1: state.c1,
+          c2: state.c2,
+          opacity: 0.42,
+          tuning: {
+            scale: state.scale,
+            resScale: state.resScale,
+            density: state.density,
+            contrast: state.contrast,
+            variance: state.variance,
+            lightAng: state.lightAng,
+            lightInt: state.lightInt,
+            rotMode: state.rotMode,
+            rotDeg: state.rotDeg,
+            seed: state.seed,
+          },
+        };
+      }
+
+      function renderSharedTrayColors(kit) {
+        const el = document.getElementById("tray-swatches");
+        if (!el) return;
+        const pool = [
+          ...(kit?.active?.palette?.swatches || []),
+          ...(kit?.tray?.colors || []),
+        ].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 14);
+        el.innerHTML = pool.map((hex) => `
+          <button type="button" class="tray-swatch" style="background:${hex};" data-hex="${hex}" title="${hex} (Click: Base · Shift: Accent)"></button>
+        `).join("");
+        el.querySelectorAll(".tray-swatch").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const hex = btn.dataset.hex;
+            const mat = activeMaterial();
+            const cf = getCustomFinish(mat);
+            if (e.shiftKey) {
+              cf.c2 = hex;
+              state.c2 = hex;
+            } else {
+              cf.c1 = hex;
+              state.c1 = hex;
+            }
+            state.finishIdx = -1;
+            saveCustomFinishes();
+            saveMaterialFinish(cutKey(), -1);
+            renderFinishes();
+            renderAll();
+            showToast(`${e.shiftKey ? "Accent" : "Base"} → ${hex}`);
+          });
+        });
+      }
+
+      document.getElementById("btn-toss-mat-tray")?.addEventListener("click", async () => {
+        const recipe = buildCurrentRecipe();
+        if (recipe.cat === "Shadows") {
+          await updateKit((kit) => {
+            kit.active.shadow = { id: recipe.id };
+            return kit;
+          });
+          showToast(`Shadow "${recipe.name}" set on Skeleton Kit`);
+          return;
+        }
+        await tossMaterialToTray(recipe);
+        showToast(`Tossed "${recipe.name}" to Shared Tray`);
+      });
+
+      document.getElementById("btn-apply-skeleton")?.addEventListener("click", async () => {
+        const slot = document.getElementById("sel-skeleton-slot")?.value || "surface";
+        const recipe = buildCurrentRecipe();
+        if (slot === "shadow" || recipe.cat === "Shadows") {
+          await updateKit((kit) => {
+            kit.active.shadow = { id: recipe.id };
+            return kit;
+          });
+        } else {
+          await tossMaterialToTray(recipe);
+          await updateKit((kit) => {
+            kit.active.surfaces[slot] = recipe;
+            return kit;
+          });
+        }
+        window.location.href = "chromaforge_skeleton_studio.html";
+      });
+
+      subscribeKit((kit) => renderSharedTrayColors(kit));
+      loadKit().then((kit) => renderSharedTrayColors(kit));
   </script>
 </body>
 </html>

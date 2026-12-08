@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChromaForge — Skeleton Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23120E0D'/%3E%3Cpolygon points='16,4 27,13 22,27 10,27 5,13' fill='%23EA580C'/%3E%3Cpolygon points='16,7 23,14 19,24 13,24 9,14' fill='%23FEF08A'/%3E%3C/svg%3E" />
+
+  <!-- =====================================================================
+       SECTION 1: THEME TOKENS (Exported as #theme-tokens)
+       ===================================================================== -->
+  <style id="theme-tokens">
+    :root {
+      /* Palette: Plain Neutral Reference */
+      --bg-canvas: #f3f4f6;
+      --bg-surface: #ffffff;
+      --bg-elevated: #e5e7eb;
+      --bg-subtle: #f9fafb;
+      --bg-hover: #e5e7eb;
+      --bg-active: #d1d5db;
+      --border-color: #d1d5db;
+      --border-strong: #9ca3af;
+      --ink-primary: #1f2937;
+      --ink-muted: #6b7280;
+      --accent-color: #374151;
+      --accent-ink: #ffffff;
+
+      /* Status Palette: Muted Neutral Reference */
+      --status-info: #4b5563;
+      --status-ok: #3f6250;
+      --status-warn: #7c6236;
+      --status-error: #7f4343;
+
+      /* Texture Slots: Populated by ChromaForge Material Studio / Forge */
+      --tex-canvas: none;
+      --tex-surface: none;
+      --tex-elevated: none;
+      --tex-rail: none;
+      --tex-dock: none;
+      --tex-overlay: none;
+      --tex-size: 256px 256px;
+
+      /* Edge Style Slots: Populated by ChromaForge Edge Styles */
+      --shape-tile: none;
+      --shape-btn: none;
+      --shape-overlay: none;
+      --shape-dock: none;
+      --edge-shadow: none;
+
+      /* Lighting Slots */
+      --light-angle: 135deg;
+      --specular-edge: rgba(255, 255, 255, 0.6);
+      --bevel-light: transparent;
+      --bevel-dark: transparent;
+
+      /* Shadow Slots */
+      --shadow-sm: none;
+      --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 6px 18px rgba(0, 0, 0, 0.12);
+      --shadow-inset: none;
+
+      /* Geometry */
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-pill: 999px;
+      --border-w: 1px;
+      --dock-gap: 14px;
+      --space-scale: 1;
+      --space-1: calc(4px * var(--space-scale));
+      --space-2: calc(8px * var(--space-scale));
+      --space-3: calc(12px * var(--space-scale));
+      --space-4: calc(16px * var(--space-scale));
+
+      /* Typography */
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --text-xs: 11px;
+      --text-sm: 12px;
+      --text-md: 13px;
+      --text-lg: 15px;
+      --text-xl: 20px;
+
+      /* Structural Dimensions */
+      --header-h: 46px;
+      --subheader-h: 36px;
+      --footer-h: 30px;
+      --sidebar-w: 210px;
+      --inspector-w: 220px;
+      --push-drawer-w: 240px;
+    }
+
+    [data-base="dark"] {
+      --bg-canvas: #111315;
+      --bg-surface: #1b1e21;
+      --bg-elevated: #262a2e;
+      --bg-subtle: #16181b;
+      --bg-hover: #2d3238;
+      --bg-active: #393f46;
+      --border-color: #32373d;
+      --border-strong: #4e555e;
+      --ink-primary: #f3f4f6;
+      --ink-muted: #9ca3af;
+      --accent-color: #d1d5db;
+      --accent-ink: #111315;
+      --specular-edge: rgba(255, 255, 255, 0.08);
+      --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+
+  <!-- =====================================================================
+       SECTION 2: THEME SURFACES (Exported as #theme-surfaces)
+       ===================================================================== -->
+  <style id="theme-surfaces">
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-sans);
+      font-size: var(--text-md);
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      background-image: var(--tex-canvas);
+      background-size: var(--tex-size);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Shell Surfaces */
+    .ui-banner {
+      background-color: var(--accent-color);
+      color: var(--accent-ink);
+      border-bottom: var(--border-w) solid var(--border-strong);
+      font-size: var(--text-sm);
+    }
+
+    .ui-header {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-surface);
+      background-size: var(--tex-size);
+      border-bottom: var(--border-w) solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ui-subheader {
+      background-color: var(--bg-subtle);
+      border-bottom: var(--border-w) solid var(--border-color);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .ui-footer {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-surface);
+      background-size: var(--tex-size);
+      border-top: var(--border-w) solid var(--border-color);
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    .ui-rail {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-rail);
+      background-size: var(--tex-size);
+      border-color: var(--border-color);
+    }
+
+    .ui-dock {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-dock);
+      background-size: var(--tex-size);
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: var(--shadow-md), var(--edge-shadow);
+      clip-path: var(--shape-dock);
+    }
+
+    .ui-fade-menu {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-dock);
+      background-size: var(--tex-size);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm), var(--edge-shadow);
+      opacity: 0.22;
+      transition: opacity 0.16s ease;
+    }
+    .ui-fade-menu:hover,
+    .ui-fade-menu:focus-within {
+      opacity: 1;
+    }
+
+    .ui-trigger-bar {
+      background-color: var(--bg-subtle);
+      border-bottom: var(--border-w) solid var(--border-color);
+    }
+
+    .ui-tile {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-surface);
+      background-size: var(--tex-size);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm), var(--edge-shadow);
+      clip-path: var(--shape-tile);
+    }
+
+    .ui-tile-head {
+      background-color: var(--bg-subtle);
+      border-bottom: var(--border-w) solid var(--border-color);
+      border-top-left-radius: calc(var(--radius-md) - 1px);
+      border-top-right-radius: calc(var(--radius-md) - 1px);
+    }
+
+    .ui-tile-title {
+      font-size: var(--text-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .ui-overlay-surface {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-overlay);
+      background-size: var(--tex-size);
+      border: var(--border-w) solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg), var(--edge-shadow);
+      clip-path: var(--shape-overlay);
+    }
+
+    /* Buttons */
+    .ui-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 11px;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-primary);
+      background-color: var(--bg-surface);
+      background-image: var(--tex-elevated);
+      background-size: var(--tex-size);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--edge-shadow);
+      clip-path: var(--shape-btn);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ui-btn:hover { background-color: var(--bg-hover); border-color: var(--border-strong); }
+    .ui-btn:active, .ui-btn[data-state="active"] { background-color: var(--bg-active); border-color: var(--border-strong); }
+    .ui-btn:focus-visible, .ui-btn[data-state="focus"] { outline: 2px solid var(--accent-color); outline-offset: 1px; }
+    .ui-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+    .ui-btn[data-state="hover"] { background-color: var(--bg-hover); border-color: var(--border-strong); }
+    .ui-btn[data-state="selected"] { background-color: var(--accent-color); color: var(--accent-ink); border-color: var(--accent-color); }
+    .ui-btn[data-state="error"] { border-color: var(--status-error); color: var(--status-error); }
+
+    .ui-btn-solid {
+      background-color: var(--accent-color);
+      color: var(--accent-ink);
+      border-color: var(--accent-color);
+    }
+    .ui-btn-solid:hover { opacity: 0.9; background-color: var(--accent-color); }
+
+    .ui-btn-ghost {
+      background-color: transparent;
+      border-color: transparent;
+    }
+    .ui-btn-ghost:hover { background-color: var(--bg-hover); border-color: transparent; }
+
+    .ui-btn-sm { padding: 4px 8px; font-size: var(--text-xs); }
+    .ui-btn-icon { width: 28px; height: 28px; padding: 0; }
+
+    .ui-split-btn { display: inline-flex; position: relative; }
+    .ui-split-btn > .ui-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .ui-split-btn > .ui-btn:nth-child(2) { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: none; padding: 6px 8px; }
+
+    .ui-segmented {
+      display: inline-flex;
+      background-color: var(--bg-elevated);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+    .ui-segmented button {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 4px 9px;
+      font-size: var(--text-xs);
+      border-radius: calc(var(--radius-sm) - 1px);
+      cursor: pointer;
+    }
+    .ui-segmented button.is-active {
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .ui-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      font-size: var(--text-xs);
+      border-radius: var(--radius-pill);
+      border: var(--border-w) solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .ui-chip.is-selected {
+      background-color: var(--accent-color);
+      color: var(--accent-ink);
+      border-color: var(--accent-color);
+    }
+
+    /* Inputs */
+    .ui-input, .ui-textarea, .ui-select-trigger {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--ink-primary);
+      background-color: var(--bg-surface);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      outline: none;
+    }
+    .ui-input:focus, .ui-textarea:focus, .ui-select-trigger:focus { border-color: var(--accent-color); }
+    .ui-input[data-state="error"] { border-color: var(--status-error); }
+    .ui-input[disabled] { background-color: var(--bg-subtle); opacity: 0.55; }
+
+    .ui-dropzone {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+      background-color: var(--bg-subtle);
+      cursor: pointer;
+    }
+    .ui-dropzone.is-over { background-color: var(--bg-elevated); color: var(--ink-primary); }
+
+    /* Toggles */
+    .ui-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ui-switch input { display: none; }
+    .ui-switch-track {
+      width: 34px;
+      height: 18px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-elevated);
+      border: var(--border-w) solid var(--border-strong);
+      position: relative;
+    }
+    .ui-switch-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.14s ease;
+    }
+    .ui-switch input:checked + .ui-switch-track {
+      background-color: var(--accent-color);
+      border-color: var(--accent-color);
+    }
+    .ui-switch input:checked + .ui-switch-track .ui-switch-thumb {
+      transform: translateX(16px);
+      background-color: var(--accent-ink);
+      border-color: transparent;
+    }
+
+    .ui-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-sm);
+      cursor: pointer;
+    }
+    .ui-check input { accent-color: var(--accent-color); width: 14px; height: 14px; }
+
+    /* Sliders */
+    .ui-range { width: 100%; accent-color: var(--accent-color); cursor: pointer; }
+    .ui-dual-wrap { position: relative; height: 24px; display: flex; align-items: center; }
+    .ui-dual-track { position: absolute; left: 0; right: 0; height: 4px; background: var(--bg-elevated); border-radius: var(--radius-pill); }
+    .ui-dual-fill { position: absolute; height: 4px; background: var(--accent-color); border-radius: var(--radius-pill); }
+    .ui-dual-wrap input[type="range"] {
+      position: absolute; width: 100%; pointer-events: none; appearance: none; background: transparent; margin: 0;
+    }
+    .ui-dual-wrap input[type="range"]::-webkit-slider-thumb {
+      pointer-events: auto; appearance: none; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--bg-surface); border: 2px solid var(--accent-color); cursor: pointer;
+    }
+
+    /* Dials & XY Pad */
+    .ui-dial { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: ns-resize; user-select: none; touch-action: none; }
+    .ui-xy-pad {
+      width: 108px;
+      height: 108px;
+      background-color: var(--bg-subtle);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-sm);
+      position: relative;
+      cursor: crosshair;
+      touch-action: none;
+      background-image:
+        linear-gradient(to right, var(--bg-elevated) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-elevated) 1px, transparent 1px);
+      background-size: 27px 27px;
+    }
+    .ui-xy-puck {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--accent-color);
+      border: 2px solid var(--bg-surface);
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .ui-stepper {
+      display: inline-flex;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .ui-stepper button {
+      width: 26px; height: 26px; border: none; background: var(--bg-subtle); color: var(--ink-primary); cursor: pointer;
+    }
+    .ui-stepper button:hover { background: var(--bg-hover); }
+    .ui-stepper span { min-width: 34px; text-align: center; font-family: var(--font-mono); font-size: var(--text-sm); padding: 4px 6px; }
+
+    /* Panels, Accordions, Tabs, Split Pane */
+    .ui-card {
+      background-color: var(--bg-subtle);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: var(--text-xs);
+    }
+    .ui-tabs { display: flex; border-bottom: var(--border-w) solid var(--border-color); gap: 2px; }
+    .ui-tab {
+      border: none; background: transparent; color: var(--ink-muted); padding: 5px 9px;
+      font-size: var(--text-xs); border-bottom: 2px solid transparent; cursor: pointer;
+    }
+    .ui-tab.is-active { color: var(--ink-primary); border-bottom-color: var(--accent-color); font-weight: 600; }
+    .ui-acc { border: var(--border-w) solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden; }
+    .ui-acc-btn {
+      width: 100%; display: flex; justify-content: space-between; padding: 6px 9px;
+      background: var(--bg-subtle); border: none; color: var(--ink-primary); font-size: var(--text-xs); font-weight: 600; cursor: pointer;
+    }
+    .ui-acc-body { padding: 7px 9px; font-size: var(--text-xs); color: var(--ink-muted); border-top: var(--border-w) solid var(--border-color); }
+
+    .ui-split-pane {
+      display: flex; height: 96px; border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-subtle);
+    }
+    .ui-split-left { width: 50%; padding: 8px; font-size: var(--text-xs); overflow: hidden; }
+    .ui-split-gutter {
+      width: 7px; background: var(--bg-elevated); border-left: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color); cursor: col-resize; flex-shrink: 0; touch-action: none;
+    }
+    .ui-split-right { flex: 1; padding: 8px; font-size: var(--text-xs); overflow: hidden; }
+
+    /* Scrollboxes */
+    .ui-scrollbox {
+      height: 82px; overflow-y: auto; padding: 8px; font-size: var(--text-xs); color: var(--ink-muted);
+      border: var(--border-w) solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-subtle);
+    }
+    .ui-scrollbox::-webkit-scrollbar { width: 8px; }
+    .ui-scrollbox::-webkit-scrollbar-track { background: var(--bg-subtle); }
+    .ui-scrollbox::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    .ui-scrollbox.is-autohide::-webkit-scrollbar-thumb { background: transparent; }
+    .ui-scrollbox.is-autohide:hover::-webkit-scrollbar-thumb { background: var(--border-strong); }
+
+    /* Feedback */
+    .ui-progress { height: 6px; background: var(--bg-elevated); border-radius: var(--radius-pill); overflow: hidden; width: 100%; }
+    .ui-progress-fill { height: 100%; background: var(--accent-color); transition: width 0.15s ease; }
+    .ui-spinner {
+      width: 18px; height: 18px; border: 2px solid var(--bg-elevated); border-top-color: var(--accent-color);
+      border-radius: 50%; animation: uiSpin 0.8s linear infinite;
+    }
+    @keyframes uiSpin { to { transform: rotate(360deg); } }
+    .ui-skel { height: 9px; border-radius: var(--radius-sm); background: var(--bg-elevated); }
+    .ui-callout {
+      padding: 6px 9px; font-size: var(--text-xs); border-radius: var(--radius-sm);
+      border: var(--border-w) solid var(--border-color); border-left-width: 3px; background: var(--bg-subtle);
+    }
+    .ui-callout[data-kind="info"] { border-left-color: var(--status-info); }
+    .ui-callout[data-kind="warn"] { border-left-color: var(--status-warn); }
+    .ui-callout[data-kind="error"] { border-left-color: var(--status-error); }
+    .ui-callout[data-kind="ok"] { border-left-color: var(--status-ok); }
+    .ui-badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: var(--radius-pill);
+      font-size: 10px; font-family: var(--font-mono); border: 1px solid var(--border-color); background: var(--bg-elevated);
+    }
+
+    /* Tooltips */
+    .ui-tip-wrap { position: relative; display: inline-flex; }
+    .ui-tip-bubble {
+      position: absolute; background: var(--ink-primary); color: var(--bg-surface);
+      font-size: 11px; padding: 4px 8px; border-radius: var(--radius-sm); white-space: nowrap;
+      pointer-events: none; opacity: 0; transition: opacity 0.12s ease; z-index: 80;
+    }
+    .ui-tip-wrap:hover .ui-tip-bubble,
+    .ui-tip-wrap:focus-within .ui-tip-bubble { opacity: 1; }
+    .ui-tip-top { bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
+    .ui-tip-bottom { top: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
+    .ui-tip-left { right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+    .ui-tip-right { left: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+
+    /* Menus, Context, Radial, Toasts, Snackbar */
+    .ui-menu {
+      min-width: 165px; padding: 4px; background: var(--bg-surface);
+      border: var(--border-w) solid var(--border-strong); border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md); z-index: 90;
+    }
+    .ui-menu-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px; border: none; background: transparent; color: var(--ink-primary);
+      font-size: var(--text-xs); border-radius: var(--radius-sm); cursor: pointer; text-align: left; position: relative;
+    }
+    .ui-menu-item:hover { background: var(--bg-hover); }
+    .ui-submenu-wrap { position: relative; }
+    .ui-submenu { display: none; position: absolute; left: 100%; top: 0; margin-left: 2px; }
+    .ui-submenu-wrap:hover > .ui-submenu { display: block; }
+
+    .ui-toast {
+      min-width: 220px; padding: 8px 11px; background: var(--bg-surface);
+      border: var(--border-w) solid var(--border-strong); border-left-width: 3px;
+      border-radius: var(--radius-sm); box-shadow: var(--shadow-md); font-size: var(--text-xs);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: auto;
+    }
+    .ui-toast[data-kind="info"] { border-left-color: var(--status-info); }
+    .ui-toast[data-kind="ok"] { border-left-color: var(--status-ok); }
+    .ui-toast[data-kind="warn"] { border-left-color: var(--status-warn); }
+    .ui-toast[data-kind="error"] { border-left-color: var(--status-error); }
+
+    .ui-snackbar {
+      background: var(--ink-primary); color: var(--bg-surface); padding: 8px 14px;
+      border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); font-size: var(--text-xs);
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    /* Typography Tile */
+    .ui-typo-display { font-size: var(--text-xl); font-weight: 700; margin: 0; }
+    .ui-typo-heading { font-size: var(--text-lg); font-weight: 600; margin: 0; }
+    .ui-typo-body { font-size: var(--text-md); margin: 0; line-height: 1.45; }
+    .ui-typo-mono { font-family: var(--font-mono); font-size: var(--text-xs); margin: 0; }
+    .ui-typo-muted { font-size: var(--text-xs); color: var(--ink-muted); margin: 0; }
+  </style>
+
+  <!-- =====================================================================
+       SECTION 3: LAYOUT CORE (Exported as #layout-core)
+       ===================================================================== -->
+  <style id="layout-core">
+    .is-hidden { display: none !important; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+    .col { display: flex; flex-direction: column; gap: var(--space-2); }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+    .mono-xs { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-muted); }
+
+    .stage-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ui-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px var(--space-4); flex-shrink: 0; z-index: 25;
+    }
+
+    .ui-header {
+      min-height: var(--header-h); display: flex; align-items: center; justify-content: space-between;
+      padding: 4px var(--space-4); gap: var(--space-3); flex-shrink: 0; z-index: 22; flex-wrap: wrap;
+    }
+    .ui-header.is-sticky { position: sticky; top: 0; }
+
+    .ui-subheader {
+      min-height: var(--subheader-h); display: flex; align-items: center; justify-content: space-between;
+      padding: 4px var(--space-4); gap: var(--space-2); flex-shrink: 0; z-index: 20;
+    }
+
+    .ui-trigger-bar {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      padding: 6px var(--space-4); flex-shrink: 0; z-index: 19;
+    }
+    .header-triggers { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+    .stage-middle {
+      display: flex; flex: 1; min-height: 0; position: relative; overflow: hidden;
+    }
+
+    /* Sidebar & Inspector */
+    .region-sidebar {
+      width: var(--sidebar-w); flex-shrink: 0; display: flex; flex-direction: column;
+      border-right: var(--border-w) solid var(--border-color); z-index: 14; transition: width 0.14s ease;
+    }
+    .region-sidebar[data-edge="right"] { order: 4; border-right: none; border-left: var(--border-w) solid var(--border-color); }
+    .region-sidebar.is-collapsed { width: 48px; }
+    .region-sidebar.is-collapsed .rail-label { display: none; }
+
+    .region-inspector {
+      width: var(--inspector-w); flex-shrink: 0; display: flex; flex-direction: column;
+      border-left: var(--border-w) solid var(--border-color); z-index: 14; padding: var(--space-3); gap: var(--space-3);
+      overflow-y: auto; transition: width 0.14s ease;
+    }
+    .region-inspector[data-edge="left"] { order: 1; border-left: none; border-right: var(--border-w) solid var(--border-color); }
+    .region-inspector.is-collapsed { width: 42px; padding: var(--space-2); }
+    .region-inspector.is-collapsed .inspector-body { display: none; }
+
+    /* Push Drawer */
+    .region-push-drawer {
+      width: 0; overflow: hidden; flex-shrink: 0; transition: width 0.18s ease;
+      display: flex; flex-direction: column; z-index: 15;
+    }
+    .region-push-drawer.is-open { width: var(--push-drawer-w); border-right: var(--border-w) solid var(--border-color); }
+    .region-push-drawer[data-edge="right"] { order: 3; }
+    .region-push-drawer[data-edge="right"].is-open { border-right: none; border-left: var(--border-w) solid var(--border-color); }
+    .push-drawer-inner { width: var(--push-drawer-w); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
+
+    /* Workspace Canvas */
+    .stage-workspace {
+      flex: 1; min-width: 0; min-height: 0; overflow: auto; position: relative;
+      padding: var(--space-4); order: 2;
+    }
+
+    /* Scroll Rail */
+    .region-scroll-rail {
+      position: absolute; top: 0; right: 0; bottom: 0; width: 4px; background: var(--bg-elevated); z-index: 16; pointer-events: none;
+    }
+    .scroll-rail-bar { width: 100%; height: 0%; background: var(--accent-color); }
+
+    /* Grid vs Freeform */
+    .stage-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4); align-items: start; padding-bottom: 80px;
+    }
+    @media (max-width: 1080px) { .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .stage-grid { grid-template-columns: 1fr; } }
+    .stage-grid .ui-tile[data-span="1"] { grid-column: span 1; }
+    .stage-grid .ui-tile[data-span="2"] { grid-column: span 2; }
+    .stage-grid .ui-tile[data-span="3"] { grid-column: span 3; }
+    @media (max-width: 680px) {
+      .stage-grid .ui-tile[data-span="2"], .stage-grid .ui-tile[data-span="3"] { grid-column: span 1; }
+    }
+
+    .stage-freeform { position: relative; min-width: 1120px; min-height: 920px; }
+    .stage-freeform .ui-tile { position: absolute; margin: 0; }
+
+    .ui-tile { display: flex; flex-direction: column; min-width: 0; position: relative; overflow: visible; }
+    .ui-tile-head { display: flex; align-items: center; justify-content: space-between; padding: 7px var(--space-3); gap: var(--space-2); }
+    .ui-tile-body { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); flex: 1; }
+
+    /* Footer */
+    .ui-footer {
+      height: var(--footer-h); display: flex; align-items: center; justify-content: space-between;
+      padding: 0 var(--space-4); flex-shrink: 0; z-index: 22;
+    }
+
+    /* Flush Dock */
+    .region-flush-dock { position: fixed; z-index: 30; display: flex; gap: 6px; padding: 6px; }
+    .region-flush-dock[data-edge="left"] { left: 0; top: 50%; transform: translateY(-50%); flex-direction: column; border-left: none; border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+    .region-flush-dock[data-edge="right"] { right: 0; top: 50%; transform: translateY(-50%); flex-direction: column; border-right: none; border-radius: var(--radius-md) 0 0 var(--radius-md); }
+    .region-flush-dock[data-edge="top"] { top: 0; left: 50%; transform: translateX(-50%); flex-direction: row; border-top: none; border-radius: 0 0 var(--radius-md) var(--radius-md); }
+    .region-flush-dock[data-edge="bottom"] { bottom: 0; left: 50%; transform: translateX(-50%); flex-direction: row; border-bottom: none; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+
+    /* Soft Dock */
+    .region-soft-dock { position: fixed; z-index: 30; display: flex; gap: 6px; padding: 6px 10px; border-radius: var(--radius-pill); }
+    .region-soft-dock[data-edge="bottom"] { bottom: var(--dock-gap); left: 50%; transform: translateX(-50%); flex-direction: row; }
+    .region-soft-dock[data-edge="top"] { top: var(--dock-gap); left: 50%; transform: translateX(-50%); flex-direction: row; }
+    .region-soft-dock[data-edge="left"] { left: var(--dock-gap); top: 50%; transform: translateY(-50%); flex-direction: column; }
+    .region-soft-dock[data-edge="right"] { right: var(--dock-gap); top: 50%; transform: translateY(-50%); flex-direction: column; }
+
+    /* Fade Menu */
+    .region-fade-menu { position: fixed; z-index: 32; display: flex; gap: 4px; padding: 4px; }
+    .region-fade-menu[data-corner="top-left"] { top: 56px; left: 14px; }
+    .region-fade-menu[data-corner="top-right"] { top: 56px; right: 14px; }
+    .region-fade-menu[data-corner="bottom-left"] { bottom: 42px; left: 14px; }
+    .region-fade-menu[data-corner="bottom-right"] { bottom: 42px; right: 14px; }
+
+    /* Slide Drawer */
+    .drawer-dim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.28); z-index: 50; }
+    .region-slide-drawer { position: fixed; z-index: 52; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+    .region-slide-drawer[data-edge="right"] { top: 0; right: 0; bottom: 0; width: 280px; border-right: none; border-radius: 0; }
+    .region-slide-drawer[data-edge="left"] { top: 0; left: 0; bottom: 0; width: 280px; border-left: none; border-radius: 0; }
+    .region-slide-drawer[data-edge="top"] { top: 0; left: 0; right: 0; height: 220px; border-top: none; border-radius: 0; }
+    .region-slide-drawer[data-edge="bottom"] { bottom: 0; left: 0; right: 0; height: 220px; border-bottom: none; border-radius: 0; }
+
+    /* Edge Pull Tab for Slide Drawer */
+    .drawer-pull-tab {
+      position: fixed; z-index: 28; padding: 6px 8px; font-size: 10px; font-family: var(--font-mono);
+      background: var(--bg-surface); border: var(--border-w) solid var(--border-color); color: var(--ink-primary); cursor: pointer;
+    }
+    .drawer-pull-tab[data-edge="right"] { right: 0; top: 38%; border-right: none; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+    .drawer-pull-tab[data-edge="left"] { left: 0; top: 38%; border-left: none; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .drawer-pull-tab[data-edge="top"] { top: 0; left: 35%; border-top: none; border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+    .drawer-pull-tab[data-edge="bottom"] { bottom: 0; left: 35%; border-bottom: none; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+
+    /* Bottom Sheet */
+    .region-bottom-sheet {
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(560px, 94vw);
+      z-index: 54; padding: var(--space-3) var(--space-4); border-bottom: none;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0; transition: height 0.16s ease;
+    }
+    .region-bottom-sheet[data-snap="peek"] { height: 130px; }
+    .region-bottom-sheet[data-snap="half"] { height: 280px; }
+    .region-bottom-sheet[data-snap="full"] { height: 78vh; }
+
+    /* Modal, Alert, Command Palette */
+    .overlay-dim {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.32); z-index: 70;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .dialog-card { width: min(400px, 92vw); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+
+    /* Radial Menu */
+    .radial-menu { position: fixed; z-index: 88; width: 0; height: 0; }
+    .radial-slice {
+      position: absolute; width: 54px; height: 26px; margin-left: -27px; margin-top: -13px;
+      border-radius: var(--radius-pill); font-size: 11px;
+    }
+
+    /* Toasts & Snackbar */
+    .toast-stack { position: fixed; z-index: 92; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast-stack[data-corner="top-right"] { top: 14px; right: 14px; }
+    .toast-stack[data-corner="top-left"] { top: 14px; left: 14px; }
+    .toast-stack[data-corner="bottom-right"] { bottom: 14px; right: 14px; }
+    .toast-stack[data-corner="bottom-left"] { bottom: 14px; left: 14px; }
+
+    .snackbar-wrap { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 94; }
+
+    /* Floating Panel */
+    .floating-panel {
+      position: fixed; top: 96px; left: 260px; width: 260px; height: 170px; z-index: 45;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .floating-panel-head {
+      padding: 6px 10px; background: var(--bg-subtle); border-bottom: var(--border-w) solid var(--border-color);
+      cursor: grab; user-select: none; touch-action: none;
+    }
+    .floating-panel-resize {
+      position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px; cursor: nwse-resize;
+      border-right: 2px solid var(--border-strong); border-bottom: 2px solid var(--border-strong); touch-action: none;
+    }
+
+    /* Popover */
+    .popover-panel { position: fixed; z-index: 84; width: 220px; padding: var(--space-3); }
+
+    /* States Grid */
+    .states-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 900px) { .states-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  </style>
+
+  <!-- =====================================================================
+       SECTION 4: BUILDER WORKBENCH STYLES (Stripped on Export)
+       ===================================================================== -->
+  <style id="workbench-styles">
+    .wb-corner {
+      position: fixed; bottom: 10px; right: 12px; z-index: 120;
+      display: flex; align-items: center; gap: 6px;
+      opacity: 0.26; transition: opacity 0.16s ease;
+    }
+    .wb-corner:hover, .wb-corner:focus-within { opacity: 1; }
+    .wb-pill {
+      padding: 5px 10px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      background: #1f2937; color: #f9fafb; border: 1px solid #4b5563; border-radius: 6px; cursor: pointer;
+    }
+
+    .wb-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 316px; max-width: 92vw; z-index: 130;
+      background: #181a1d; color: #f3f4f6; border-left: 1px solid #32373d;
+      display: flex; flex-direction: column; font-size: 12px;
+      box-shadow: -4px 0 18px rgba(0, 0, 0, 0.25); transition: transform 0.16s ease;
+    }
+    .wb-drawer.is-collapsed { transform: translateX(105%); pointer-events: none; }
+
+    .wb-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #2b3036; gap: 8px; }
+    .wb-title { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .wb-mode { display: inline-flex; background: #262a2e; padding: 2px; border-radius: 4px; border: 1px solid #393f46; }
+    .wb-mode button { border: none; background: transparent; color: #9ca3af; padding: 3px 8px; font-size: 11px; border-radius: 3px; cursor: pointer; }
+    .wb-mode button.is-active { background: #f3f4f6; color: #111315; font-weight: 600; }
+
+    .wb-tabs { display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 1px solid #2b3036; }
+    .wb-tab { border: none; background: transparent; color: #9ca3af; padding: 8px 2px; font-size: 10.5px; font-weight: 600; border-bottom: 2px solid transparent; cursor: pointer; }
+    .wb-tab.is-active { color: #ffffff; border-bottom-color: #f3f4f6; }
+
+    /* Theme Tab Controls */
+    .wb-sec { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 8px; border-bottom: 1px solid #23272c; }
+    .wb-sec-label { font-size: 11px; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .wb-bounce-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .wb-bounce-link {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 6px 8px; border-radius: 4px; border: 1px solid #4A3325;
+      background: linear-gradient(180deg, #271a14 0%, #17100c 100%);
+      color: #fef08a; font-size: 11px; font-weight: 600; text-decoration: none;
+    }
+    .wb-bounce-link:hover { border-color: #ea580c; filter: brightness(1.12); }
+    .wb-forge-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 4px; border: 1px solid #fdba74;
+      background: linear-gradient(180deg, #fef08a 0%, #ea580c 100%);
+      color: #120e0d; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; cursor: pointer;
+    }
+    .wb-forge-btn:hover { filter: brightness(1.06); }
+    .wb-kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; background: rgba(0,0,0,0.22); border-radius: 3px; }
+    .wb-lock-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .wb-lock-pill {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 3px 4px; border-radius: 3px; border: 1px solid #32373d;
+      background: #202428; color: #9ca3af; font-size: 10px; cursor: pointer; user-select: none;
+    }
+    .wb-lock-pill.is-locked { border-color: #ea580c; color: #fef08a; background: #2c1810; }
+    .wb-lock-pill input { margin: 0; accent-color: #ea580c; }
+    .wb-mini-check { display: flex; align-items: center; gap: 3px; font-size: 10px; color: #cbd5e1; cursor: pointer; }
+    .wb-mini-btn {
+      border: 1px solid #3f464e; background: #262a2e; color: #e5e7eb;
+      border-radius: 3px; padding: 2px 6px; font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .wb-mini-btn:hover { background: #32373d; }
+    .wb-swatch-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+    .wb-swatch { width: 20px; height: 20px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.28); cursor: pointer; padding: 0; }
+    .wb-swatch:hover { transform: scale(1.1); border-color: #ffffff; }
+    .wb-contrast-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .wb-badge { font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: #22262b; border: 1px solid #343a40; color: #d1d5db; }
+    .wb-row-tight { display: flex; align-items: center; gap: 6px; }
+    .wb-edge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+    .wb-edge-btn {
+      padding: 5px 6px; font-size: 10.5px; font-weight: 600; text-align: left;
+      border-radius: 3px; border: 1px solid #32373d; background: #22262a; color: #cbd5e1; cursor: pointer;
+    }
+    .wb-edge-btn:hover { border-color: #6b7280; }
+    .wb-edge-btn.is-active { border-color: #ea580c; background: #2b1810; color: #fef08a; }
+    .wb-tray-sub { font-size: 10px; color: #9ca3af; margin-top: 2px; }
+    .wb-tray-list { display: flex; flex-direction: column; gap: 4px; }
+    .wb-tray-chip {
+      display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+      border-radius: 3px; border: 1px solid #32373d; background: #202428; cursor: pointer; font-size: 11px;
+    }
+    .wb-tray-chip:hover { border-color: #ea580c; background: #28221e; }
+    .wb-mini-dots { display: inline-flex; gap: 2px; }
+    .wb-mini-dots i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.2); }
+    .wb-tray-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wb-tray-del { border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 12px; padding: 0 3px; }
+    .wb-tray-del:hover { color: #f87171; }
+
+    .wb-body { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .wb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid #23272c; }
+    .wb-col { display: flex; flex-direction: column; gap: 5px; padding: 5px 0; border-bottom: 1px solid #23272c; }
+    .wb-select { background: #262a2e; color: #f3f4f6; border: 1px solid #3f464e; border-radius: 4px; padding: 3px 6px; font-size: 11px; }
+    .wb-btn { width: 100%; padding: 7px 10px; border-radius: 4px; border: 1px solid #454c54; background: #262a2e; color: #f3f4f6; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .wb-btn:hover { background: #32373d; }
+    .wb-btn-primary { background: #f3f4f6; color: #111315; border-color: #f3f4f6; }
+    .wb-btn-primary:hover { background: #ffffff; }
+
+    /* Arrange Mode Only Controls (Hidden in Play Mode & Stripped on Export) */
+    .tile-grip {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 5px; font-family: var(--font-mono); font-size: 11px;
+      color: var(--ink-muted); background: var(--bg-elevated);
+      border: 1px solid var(--border-color); border-radius: 3px; cursor: grab; user-select: none; touch-action: none;
+    }
+    .tile-grip:active { cursor: grabbing; }
+    .tile-span-btn {
+      font-family: var(--font-mono); font-size: 10px; padding: 2px 5px;
+      border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--ink-primary); border-radius: 3px; cursor: pointer;
+    }
+    .tile-resize-handle {
+      display: none; position: absolute; right: 2px; bottom: 2px; width: 13px; height: 13px;
+      cursor: nwse-resize; border-right: 2px solid var(--border-strong); border-bottom: 2px solid var(--border-strong); touch-action: none;
+    }
+    .stage-freeform .tile-resize-handle { display: block; }
+
+    body[data-studio-mode="play"] .arrange-only { display: none !important; }
+    .ui-tile.is-dragging { opacity: 0.55; border-color: var(--accent-color); }
+  </style>
+</head>
+<body data-base="light" data-studio-mode="arrange">
+
+  <!-- =====================================================================
+       LAYER 1: LIVE STAGE (Plain Neutral UI Skeleton)
+       ===================================================================== -->
+  <div id="stage-shell" class="stage-shell">
+
+    <!-- SHELL: BANNER -->
+    <div id="shell-banner" class="ui-banner is-hidden" data-region="banner">
+      <span>System banner strip ready for persistent status copy.</span>
+      <button class="ui-btn ui-btn-sm" data-action="dismiss-banner">Dismiss</button>
+    </div>
+
+    <!-- SHELL: HEADER -->
+    <header id="shell-header" class="ui-header is-sticky" data-region="header">
+      <div class="row">
+        <strong style="font-size:13px;">Workspace</strong>
+      </div>
+      <div id="header-triggers" class="header-triggers"></div>
+    </header>
+
+    <!-- AUTO-MANAGED TRIGGER BAR (Shown when Header is OFF and Overlays exist) -->
+    <div id="standalone-trigger-bar" class="ui-trigger-bar is-hidden"></div>
+
+    <!-- SHELL: SUBHEADER -->
+    <div id="shell-subheader" class="ui-subheader is-hidden" data-region="subheader">
+      <div class="row">
+        <span class="ui-chip is-selected" data-action="toggle-chip">All</span>
+        <span class="ui-chip" data-action="toggle-chip">Active</span>
+        <span class="ui-chip" data-action="toggle-chip">Archived</span>
+      </div>
+      <span class="mono-xs">Filter</span>
+    </div>
+
+    <!-- MIDDLE SHELL -->
+    <div id="stage-middle" class="stage-middle">
+
+      <!-- SHELL: SIDEBAR -->
+      <aside id="shell-sidebar" class="ui-rail region-sidebar" data-region="sidebar" data-edge="left">
+        <div class="between" style="padding:10px;border-bottom:var(--border-w) solid var(--border-color);">
+          <strong class="rail-label" style="font-size:12px;">Navigation</strong>
+          <button class="ui-btn ui-btn-icon ui-btn-sm ui-btn-ghost" data-action="toggle-sidebar" title="Collapse">&#9776;</button>
+        </div>
+        <nav class="col" style="padding:8px;gap:4px;">
+          <button class="ui-btn ui-btn-ghost" style="justify-content:flex-start;" data-telemetry="Sidebar Overview"><span>&#9635;</span><span class="rail-label">Overview</span></button>
+          <button class="ui-btn ui-btn-ghost" style="justify-content:flex-start;" data-telemetry="Sidebar Projects"><span>&#9638;</span><span class="rail-label">Projects</span></button>
+          <button class="ui-btn ui-btn-ghost" style="justify-content:flex-start;" data-telemetry="Sidebar Library"><span>&#9673;</span><span class="rail-label">Library</span></button>
+          <button class="ui-btn ui-btn-ghost" style="justify-content:flex-start;" data-telemetry="Sidebar Settings"><span>&#9881;</span><span class="rail-label">Settings</span></button>
+        </nav>
+      </aside>
+
+      <!-- OVERLAY: PUSH DRAWER -->
+      <aside id="ov-push-drawer" class="ui-rail region-push-drawer is-hidden" data-overlay="push-drawer" data-edge="left">
+        <div class="push-drawer-inner">
+          <div class="between">
+            <strong>Push Drawer</strong>
+            <button class="ui-btn ui-btn-sm" data-action="close-push-drawer">Close</button>
+          </div>
+          <p class="ui-typo-muted">Compresses workspace width smoothly when opened.</p>
+          <button class="ui-btn ui-btn-sm" data-telemetry="Push Drawer Action">Run Action</button>
+        </div>
+      </aside>
+
+      <!-- WORKSPACE CANVAS -->
+      <main id="stage-workspace" class="stage-workspace">
+        <div id="stage-container" class="stage-grid">
+
+          <!-- TILE: BUTTONS -->
+          <section class="ui-tile" data-tile="buttons" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only" title="Drag tile">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Buttons</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="buttons">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="row">
+                <button class="ui-btn ui-btn-solid" data-telemetry="Solid Button">Solid</button>
+                <button class="ui-btn" data-telemetry="Outline Button">Outline</button>
+                <button class="ui-btn ui-btn-ghost" data-telemetry="Ghost Button">Ghost</button>
+                <button class="ui-btn ui-btn-icon" data-telemetry="Icon Button" aria-label="Star">&#9733;</button>
+              </div>
+              <div class="row">
+                <div class="ui-split-btn">
+                  <button class="ui-btn ui-btn-solid" data-telemetry="Split Primary">Publish</button>
+                  <button class="ui-btn ui-btn-solid" data-action="toggle-split-menu">&#9662;</button>
+                  <div class="ui-menu is-hidden" style="position:absolute;top:calc(100% + 4px);left:0;" data-split-menu>
+                    <button class="ui-menu-item" data-telemetry="Split Draft">Save Draft</button>
+                    <button class="ui-menu-item" data-telemetry="Split Schedule">Schedule</button>
+                  </div>
+                </div>
+                <div class="ui-segmented" data-segmented>
+                  <button class="is-active" data-telemetry="Segment List">List</button>
+                  <button data-telemetry="Segment Grid">Grid</button>
+                  <button data-telemetry="Segment Board">Board</button>
+                </div>
+              </div>
+              <div class="row">
+                <span class="ui-chip is-selected" data-action="toggle-chip">Selected</span>
+                <span class="ui-chip" data-action="toggle-chip">Neutral</span>
+                <span class="ui-chip" data-action="dismiss-chip">Dismiss x</span>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: TOGGLES -->
+          <section class="ui-tile is-hidden" data-tile="toggles" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Toggles</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="toggles">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="row">
+                <label class="ui-switch"><input type="checkbox" checked data-telemetry="Switch Active"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span><span>Active</span></label>
+                <label class="ui-switch"><input type="checkbox" data-telemetry="Switch Quiet"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span><span>Quiet</span></label>
+              </div>
+              <div class="row">
+                <label class="ui-check"><input type="checkbox" checked data-telemetry="Checkbox Checked"> Checked</label>
+                <label class="ui-check"><input type="checkbox" data-indeterminate-demo data-telemetry="Checkbox Partial"> Partial</label>
+                <button class="ui-btn ui-btn-sm" data-action="cycle-indeterminate">Cycle</button>
+              </div>
+              <div class="row">
+                <label class="ui-check"><input type="radio" name="ui-rad" checked data-telemetry="Radio Alpha"> Alpha</label>
+                <label class="ui-check"><input type="radio" name="ui-rad" data-telemetry="Radio Beta"> Beta</label>
+                <label class="ui-check"><input type="radio" name="ui-rad" data-telemetry="Radio Gamma"> Gamma</label>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: SLIDERS -->
+          <section class="ui-tile" data-tile="sliders" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Sliders</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="sliders">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="col">
+                <div class="between"><span class="mono-xs">Continuous</span><span class="mono-xs" data-out="s-cont">62</span></div>
+                <input type="range" class="ui-range" min="0" max="100" value="62" data-bind="s-cont" data-telemetry="Slider Continuous">
+              </div>
+              <div class="col">
+                <div class="between"><span class="mono-xs">Stepped</span><span class="mono-xs" data-out="s-step">50</span></div>
+                <input type="range" class="ui-range" min="0" max="100" step="25" value="50" data-bind="s-step" data-telemetry="Slider Stepped">
+              </div>
+              <div class="col">
+                <div class="between"><span class="mono-xs">Range</span><span class="mono-xs" data-dual-out>25 .. 75</span></div>
+                <div class="ui-dual-wrap" data-dual-slider>
+                  <div class="ui-dual-track"></div>
+                  <div class="ui-dual-fill" style="left:25%;width:50%;"></div>
+                  <input type="range" min="0" max="100" value="25" data-dual="min">
+                  <input type="range" min="0" max="100" value="75" data-dual="max">
+                </div>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: DIALS -->
+          <section class="ui-tile" data-tile="dials" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Dials</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="dials">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="between" style="align-items:flex-start;">
+                <div class="col" style="align-items:center;">
+                  <div class="row">
+                    <div class="ui-dial" data-dial="Gain" data-val="40">
+                      <svg width="50" height="50" viewBox="0 0 50 50">
+                        <circle cx="25" cy="25" r="20" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2"></circle>
+                        <line class="dial-needle" x1="25" y1="25" x2="25" y2="8" stroke="var(--accent-color)" stroke-width="2.5" stroke-linecap="round"></line>
+                      </svg>
+                      <span class="mono-xs dial-val">40</span>
+                    </div>
+                    <div class="ui-dial" data-dial="Tone" data-val="72">
+                      <svg width="50" height="50" viewBox="0 0 50 50">
+                        <circle cx="25" cy="25" r="20" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2"></circle>
+                        <line class="dial-needle" x1="25" y1="25" x2="25" y2="8" stroke="var(--accent-color)" stroke-width="2.5" stroke-linecap="round"></line>
+                      </svg>
+                      <span class="mono-xs dial-val">72</span>
+                    </div>
+                  </div>
+                  <div class="ui-stepper" data-stepper>
+                    <button data-step="-1" aria-label="Minus">&#8722;</button>
+                    <span data-step-val>10</span>
+                    <button data-step="1" aria-label="Plus">&#43;</button>
+                  </div>
+                </div>
+                <div class="col" style="align-items:center;">
+                  <div class="ui-xy-pad" data-xy-pad>
+                    <div class="ui-xy-puck" style="left:50%;top:50%;"></div>
+                  </div>
+                  <span class="mono-xs" data-xy-out>X 50 Y 50</span>
+                </div>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: INPUTS -->
+          <section class="ui-tile is-hidden" data-tile="inputs" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Inputs</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="inputs">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div style="position:relative;display:flex;align-items:center;">
+                <input class="ui-input" type="text" value="Plain field" data-clear-target data-telemetry="Text Input">
+                <button class="ui-btn ui-btn-ghost ui-btn-sm" style="position:absolute;right:2px;" data-action="clear-input">x</button>
+              </div>
+              <input class="ui-input" type="search" placeholder="Search" data-telemetry="Search Input">
+              <div style="position:relative;" data-custom-select>
+                <button class="ui-select-trigger between" type="button" data-select-btn>
+                  <span data-select-label>Option One</span><span>&#9662;</span>
+                </button>
+                <div class="ui-menu is-hidden" style="position:absolute;top:calc(100% + 4px);left:0;right:0;" data-select-list>
+                  <button class="ui-menu-item" data-select-opt="Option One">Option One</button>
+                  <button class="ui-menu-item" data-select-opt="Option Two">Option Two</button>
+                  <button class="ui-menu-item" data-select-opt="Option Three">Option Three</button>
+                </div>
+              </div>
+              <textarea class="ui-textarea" rows="2" placeholder="Notes" data-telemetry="Textarea"></textarea>
+              <div class="ui-dropzone" data-dropzone>Click or drop file here</div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: TOOLTIPS -->
+          <section class="ui-tile is-hidden" data-tile="tooltips" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Tooltips</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="tooltips">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="row" style="justify-content:space-around;padding:10px 0;">
+                <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm">Top</button><span class="ui-tip-bubble ui-tip-top">Top tooltip</span></span>
+                <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm">Bottom</button><span class="ui-tip-bubble ui-tip-bottom">Bottom tooltip</span></span>
+                <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm">Left</button><span class="ui-tip-bubble ui-tip-left">Left tooltip</span></span>
+                <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm">Right</button><span class="ui-tip-bubble ui-tip-right">Right tooltip</span></span>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: PANELS -->
+          <section class="ui-tile is-hidden" data-tile="panels" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Panels</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="panels">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="ui-card">Nested plain card surface.</div>
+              <div data-tabs>
+                <div class="ui-tabs">
+                  <button class="ui-tab is-active" data-tab="0">First</button>
+                  <button class="ui-tab" data-tab="1">Second</button>
+                  <button class="ui-tab" data-tab="2">Third</button>
+                </div>
+                <div style="padding:8px 2px;font-size:12px;color:var(--ink-muted);" data-tab-out>First tab panel content.</div>
+              </div>
+              <div class="ui-acc">
+                <button class="ui-acc-btn" data-action="toggle-acc"><span>Accordion</span><span>&#9662;</span></button>
+                <div class="ui-acc-body">Collapsible section body.</div>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: SPLIT PANE -->
+          <section class="ui-tile is-hidden" data-tile="split-pane" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Split Pane</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="split-pane">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="ui-split-pane" data-split-pane>
+                <div class="ui-split-left" data-split-left>Left Region</div>
+                <div class="ui-split-gutter" data-split-gutter></div>
+                <div class="ui-split-right">Right Region</div>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: SCROLLBOX -->
+          <section class="ui-tile is-hidden" data-tile="scrollbox" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Scrollbox</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="scrollbox">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div style="position:relative;">
+                <div class="ui-scrollbox">
+                  <p style="margin-top:0;">Custom scrollbar track row 01.</p>
+                  <p>Custom scrollbar track row 02.</p>
+                  <p>Custom scrollbar track row 03.</p>
+                  <p>Custom scrollbar track row 04.</p>
+                  <p>Custom scrollbar track row 05.</p>
+                </div>
+                <div style="position:absolute;left:1px;right:10px;bottom:1px;height:18px;background:linear-gradient(transparent, var(--bg-subtle));pointer-events:none;"></div>
+              </div>
+              <div class="ui-scrollbox is-autohide">
+                <p style="margin-top:0;">Auto-hide scrollbar row 01.</p>
+                <p>Auto-hide scrollbar row 02.</p>
+                <p>Auto-hide scrollbar row 03.</p>
+                <p>Auto-hide scrollbar row 04.</p>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: FEEDBACK -->
+          <section class="ui-tile is-hidden" data-tile="feedback" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Feedback</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="feedback">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="row">
+                <div class="ui-progress" style="flex:1;"><div class="ui-progress-fill" data-progress-bar style="width:60%;"></div></div>
+                <button class="ui-btn ui-btn-sm" data-action="step-progress">Step</button>
+              </div>
+              <div class="row">
+                <svg width="30" height="30" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="var(--bg-elevated)" stroke-width="3"></circle>
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="var(--accent-color)" stroke-width="3" stroke-dasharray="88" stroke-dashoffset="30" transform="rotate(-90 18 18)"></circle>
+                </svg>
+                <div class="ui-spinner"></div>
+                <div class="col" style="flex:1;gap:4px;">
+                  <div class="ui-skel" style="width:85%;"></div>
+                  <div class="ui-skel" style="width:55%;"></div>
+                </div>
+                <span class="ui-badge">12</span>
+              </div>
+              <div class="col" style="gap:5px;">
+                <div class="ui-callout" data-kind="info">Info callout</div>
+                <div class="ui-callout" data-kind="warn">Warning callout</div>
+                <div class="ui-callout" data-kind="error">Error callout</div>
+                <div class="ui-callout" data-kind="ok">Success callout</div>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: NAVIGATION -->
+          <section class="ui-tile is-hidden" data-tile="navigation" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Navigation</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="navigation">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="row mono-xs">
+                <button class="ui-btn ui-btn-ghost ui-btn-sm" data-telemetry="Crumb Root">Root</button><span>/</span>
+                <button class="ui-btn ui-btn-ghost ui-btn-sm" data-telemetry="Crumb Assets">Assets</button><span>/</span>
+                <strong style="color:var(--ink-primary);">Item</strong>
+              </div>
+              <div class="row" data-pagination>
+                <button class="ui-btn ui-btn-sm ui-btn-solid" data-page="1">1</button>
+                <button class="ui-btn ui-btn-sm" data-page="2">2</button>
+                <button class="ui-btn ui-btn-sm" data-page="3">3</button>
+              </div>
+              <div class="row" data-steps>
+                <button class="ui-chip is-selected" data-step-item>1 Draft</button>
+                <button class="ui-chip" data-step-item>2 Review</button>
+                <button class="ui-chip" data-step-item>3 Live</button>
+              </div>
+              <div class="col" style="gap:2px;">
+                <button class="ui-btn ui-btn-ghost ui-btn-sm" style="justify-content:flex-start;" data-action="toggle-tree">&#9662; Folder</button>
+                <div class="col" style="padding-left:16px;gap:2px;">
+                  <span class="mono-xs">tokens.css</span>
+                  <span class="mono-xs">surfaces.css</span>
+                </div>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: STATES -->
+          <section class="ui-tile" data-tile="states" data-span="2">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">States</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="states">2c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="states-strip">
+                <div class="col"><span class="mono-xs">Rest</span><button class="ui-btn ui-btn-sm">Btn</button><input class="ui-input" value="Text" readonly></div>
+                <div class="col"><span class="mono-xs">Hover</span><button class="ui-btn ui-btn-sm" data-state="hover">Btn</button><input class="ui-input" value="Text" readonly></div>
+                <div class="col"><span class="mono-xs">Active</span><button class="ui-btn ui-btn-sm" data-state="active">Btn</button><input class="ui-input" value="Text" readonly></div>
+                <div class="col"><span class="mono-xs">Focus</span><button class="ui-btn ui-btn-sm" data-state="focus">Btn</button><input class="ui-input" value="Text" readonly></div>
+                <div class="col"><span class="mono-xs">Disabled</span><button class="ui-btn ui-btn-sm" disabled>Btn</button><input class="ui-input" value="Text" disabled></div>
+                <div class="col"><span class="mono-xs">Selected</span><button class="ui-btn ui-btn-sm" data-state="selected">Btn</button><input class="ui-input" value="Text" readonly></div>
+                <div class="col"><span class="mono-xs">Error</span><button class="ui-btn ui-btn-sm" data-state="error">Btn</button><input class="ui-input" data-state="error" value="Text" readonly></div>
+              </div>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: TYPOGRAPHY -->
+          <section class="ui-tile is-hidden" data-tile="typography" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Typography</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="typography">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <p class="ui-typo-display" contenteditable="true">Display Sample</p>
+              <p class="ui-typo-heading" contenteditable="true">Section Heading</p>
+              <p class="ui-typo-body" contenteditable="true">Editable body copy for testing legibility over textures.</p>
+              <p class="ui-typo-mono" contenteditable="true">MONOSPACE 0123456789</p>
+              <p class="ui-typo-muted" contenteditable="true">Muted secondary caption text.</p>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+          <!-- TILE: EDGE STRESS -->
+          <section class="ui-tile is-hidden" data-tile="edge-stress" data-span="1">
+            <div class="ui-tile-head">
+              <div class="row" style="gap:6px;">
+                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
+                <h2 class="ui-tile-title">Edge Stress</h2>
+              </div>
+              <button class="tile-span-btn arrange-only" data-span-btn="edge-stress">1c</button>
+            </div>
+            <div class="ui-tile-body">
+              <div class="row">
+                <div style="position:relative;">
+                  <button class="ui-btn ui-btn-sm" data-action="toggle-stress-menu">Spill Menu &#9662;</button>
+                  <div class="ui-menu is-hidden" style="position:absolute;top:calc(100% + 4px);left:-18px;" data-stress-menu>
+                    <button class="ui-menu-item" data-telemetry="Stress Menu Item">Overflows card boundary</button>
+                    <button class="ui-menu-item" data-telemetry="Stress Menu Item">Checks stacking context</button>
+                  </div>
+                </div>
+                <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm">Edge Tip</button><span class="ui-tip-bubble ui-tip-top">Crosses tile border cleanly</span></span>
+              </div>
+              <p class="ui-typo-muted" style="margin:0;word-break:break-word;">LongWrappingIdentifierWithoutSpaces_ToVerifyOverflowHandlingAndTextWrappingInsideConstrainedPanels.</p>
+            </div>
+            <div class="tile-resize-handle arrange-only"></div>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- SHELL: SCROLL RAIL -->
+      <div id="shell-scroll-rail" class="region-scroll-rail is-hidden" data-region="scroll-rail">
+        <div id="scroll-rail-bar" class="scroll-rail-bar"></div>
+      </div>
+
+      <!-- SHELL: INSPECTOR -->
+      <aside id="shell-inspector" class="ui-rail region-inspector is-hidden" data-region="inspector" data-edge="right">
+        <div class="between">
+          <strong class="inspector-body" style="font-size:12px;">Inspector</strong>
+          <button class="ui-btn ui-btn-icon ui-btn-sm ui-btn-ghost" data-action="toggle-inspector" title="Collapse">&#8644;</button>
+        </div>
+        <div class="inspector-body col">
+          <span class="mono-xs">Opacity</span>
+          <input type="range" class="ui-range" min="0" max="100" value="100" data-telemetry="Inspector Opacity">
+          <div class="ui-card">Secondary inspector column.</div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- SHELL: FOOTER -->
+    <footer id="shell-footer" class="ui-footer is-hidden" data-region="footer">
+      <span>Last: <strong id="telemetry-readout">Ready</strong></span>
+      <span>Neutral Skeleton</span>
+    </footer>
+
+    <!-- SHELL: FLUSH DOCK -->
+    <div id="shell-flush-dock" class="ui-dock region-flush-dock is-hidden" data-region="flush-dock" data-edge="left">
+      <button class="ui-btn ui-btn-icon ui-btn-sm" data-telemetry="Flush Dock Select">&#9654;</button>
+      <button class="ui-btn ui-btn-icon ui-btn-sm" data-telemetry="Flush Dock Frame">&#9633;</button>
+      <button class="ui-btn ui-btn-icon ui-btn-sm" data-telemetry="Flush Dock Layer">&#9776;</button>
+    </div>
+
+    <!-- SHELL: SOFT DOCK -->
+    <div id="shell-soft-dock" class="ui-dock region-soft-dock is-hidden" data-region="soft-dock" data-edge="bottom">
+      <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Soft Dock Select">Select</button>
+      <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Soft Dock Frame">Frame</button>
+      <button class="ui-btn ui-btn-sm ui-btn-solid" data-telemetry="Soft Dock Run">Run</button>
+    </div>
+
+    <!-- SHELL: FADE MENU -->
+    <div id="shell-fade-menu" class="ui-fade-menu region-fade-menu is-hidden" data-region="fade-menu" data-corner="top-right">
+      <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Fade Menu Zoom">Zoom</button>
+      <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Fade Menu Grid">Grid</button>
+      <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Fade Menu Reset">Reset</button>
+    </div>
+
+    <!-- OVERLAY: SLIDE DRAWER + EDGE PULL TAB -->
+    <button id="ov-slide-pull" class="drawer-pull-tab" data-overlay-aux="slide-drawer" data-edge="right" data-action="open-slide-drawer">Drawer</button>
+    <div id="ov-slide-dim" class="drawer-dim is-hidden" data-overlay-aux="slide-drawer" data-action="close-slide-drawer"></div>
+    <aside id="ov-slide-drawer" class="ui-overlay-surface region-slide-drawer is-hidden" data-overlay="slide-drawer" data-edge="right">
+      <div class="between">
+        <strong>Slide Drawer</strong>
+        <button class="ui-btn ui-btn-sm" data-action="close-slide-drawer">Close</button>
+      </div>
+      <p class="ui-typo-muted">Slides over the stage with a dim backdrop.</p>
+      <button class="ui-btn ui-btn-sm" data-telemetry="Slide Drawer Action">Trigger Action</button>
+    </aside>
+
+    <!-- OVERLAY: BOTTOM SHEET -->
+    <section id="ov-bottom-sheet" class="ui-overlay-surface region-bottom-sheet is-hidden" data-overlay="bottom-sheet" data-snap="peek">
+      <div class="between">
+        <strong>Bottom Sheet</strong>
+        <div class="row">
+          <button class="ui-btn ui-btn-sm" data-sheet-snap="peek">Peek</button>
+          <button class="ui-btn ui-btn-sm" data-sheet-snap="half">Half</button>
+          <button class="ui-btn ui-btn-sm" data-sheet-snap="full">Full</button>
+          <button class="ui-btn ui-btn-sm" data-action="close-bottom-sheet">Close</button>
+        </div>
+      </div>
+      <p class="ui-typo-muted" style="margin-top:10px;">Select Peek, Half, or Full to test snap heights.</p>
+    </section>
+
+    <!-- OVERLAY: MODAL -->
+    <div id="ov-modal" class="overlay-dim is-hidden" data-overlay="modal">
+      <div class="ui-overlay-surface dialog-card">
+        <div class="between">
+          <strong>Modal</strong>
+          <button class="ui-btn ui-btn-sm ui-btn-ghost" data-action="close-modal">x</button>
+        </div>
+        <input class="ui-input" type="text" placeholder="Project name">
+        <div class="row" style="justify-content:flex-end;">
+          <button class="ui-btn ui-btn-sm" data-action="close-modal">Cancel</button>
+          <button class="ui-btn ui-btn-sm ui-btn-solid" data-action="close-modal" data-telemetry="Modal Saved">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERLAY: ALERT DIALOG -->
+    <div id="ov-alert" class="overlay-dim is-hidden" data-overlay="alert">
+      <div class="ui-overlay-surface dialog-card">
+        <strong>Alert Dialog</strong>
+        <p class="ui-typo-muted" style="margin:0;">Backdrop clicks are blocked until you choose Cancel or Confirm.</p>
+        <div class="row" style="justify-content:flex-end;">
+          <button class="ui-btn ui-btn-sm" data-action="close-alert" data-telemetry="Alert Cancelled">Cancel</button>
+          <button class="ui-btn ui-btn-sm ui-btn-solid" data-action="close-alert" data-telemetry="Alert Confirmed">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERLAY: COMMAND PALETTE -->
+    <div id="ov-command" class="overlay-dim is-hidden" data-overlay="command">
+      <div class="ui-overlay-surface dialog-card" style="padding:10px;">
+        <input id="cmd-search" class="ui-input" type="text" placeholder="Filter commands">
+        <div class="col" style="gap:2px;" id="cmd-items">
+          <button class="ui-menu-item" data-cmd="Toggle Sidebar">Toggle Sidebar</button>
+          <button class="ui-menu-item" data-cmd="Reset Telemetry">Reset Telemetry</button>
+          <button class="ui-menu-item" data-cmd="Trigger Info Toast">Trigger Info Toast</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERLAY: CONTEXT MENU -->
+    <div id="ov-context" class="ui-menu is-hidden" style="position:fixed;" data-overlay="context">
+      <button class="ui-menu-item" data-telemetry="Context Inspect">Inspect</button>
+      <div class="ui-submenu-wrap">
+        <button class="ui-menu-item"><span>Transform</span><span>&#9656;</span></button>
+        <div class="ui-menu ui-submenu">
+          <button class="ui-menu-item" data-telemetry="Context Flip">Flip</button>
+          <button class="ui-menu-item" data-telemetry="Context Center">Center</button>
+        </div>
+      </div>
+      <button class="ui-menu-item" data-telemetry="Context Delete">Delete</button>
+    </div>
+
+    <!-- OVERLAY: RADIAL MENU -->
+    <div id="ov-radial" class="radial-menu is-hidden" data-overlay="radial">
+      <button class="ui-btn ui-btn-sm radial-slice" style="left:0;top:-54px;" data-telemetry="Radial North">North</button>
+      <button class="ui-btn ui-btn-sm radial-slice" style="left:48px;top:-26px;" data-telemetry="Radial NE">NE</button>
+      <button class="ui-btn ui-btn-sm radial-slice" style="left:48px;top:26px;" data-telemetry="Radial SE">SE</button>
+      <button class="ui-btn ui-btn-sm radial-slice" style="left:0;top:54px;" data-telemetry="Radial South">South</button>
+      <button class="ui-btn ui-btn-sm radial-slice" style="left:-48px;top:26px;" data-telemetry="Radial SW">SW</button>
+      <button class="ui-btn ui-btn-sm radial-slice" style="left:-48px;top:-26px;" data-telemetry="Radial NW">NW</button>
+    </div>
+
+    <!-- OVERLAY: POPOVER -->
+    <div id="ov-popover" class="ui-overlay-surface popover-panel is-hidden" data-overlay="popover">
+      <div class="between" style="margin-bottom:8px;">
+        <strong style="font-size:12px;">Popover</strong>
+        <button class="ui-btn ui-btn-sm ui-btn-ghost" data-action="close-popover">x</button>
+      </div>
+      <label class="ui-switch"><input type="checkbox" checked data-telemetry="Popover Toggle"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span><span>Option</span></label>
+    </div>
+
+    <!-- OVERLAY: TOASTS -->
+    <div id="ov-toasts" class="toast-stack" data-overlay="toasts" data-corner="top-right"></div>
+
+    <!-- OVERLAY: SNACKBAR -->
+    <div id="ov-snackbar" class="snackbar-wrap is-hidden" data-overlay="snackbar">
+      <div class="ui-snackbar">
+        <span>Item moved to archive</span>
+        <button class="ui-btn ui-btn-sm" data-action="undo-snackbar">Undo</button>
+      </div>
+    </div>
+
+    <!-- OVERLAY: FLOATING PANEL -->
+    <div id="ov-floating" class="ui-overlay-surface floating-panel is-hidden" data-overlay="floating">
+      <div class="floating-panel-head between" data-float-drag>
+        <strong style="font-size:12px;">Floating Panel</strong>
+        <button class="ui-btn ui-btn-sm ui-btn-ghost" data-action="close-floating">x</button>
+      </div>
+      <div style="padding:10px;font-size:12px;color:var(--ink-muted);flex:1;">Draggable, resizable mini-window inside viewport.</div>
+      <div class="floating-panel-resize" data-float-resize></div>
+    </div>
+
+  </div>
+
+  <!-- =====================================================================
+       LAYER 2: WORKBENCH STUDIO (Stripped on Export)
+       ===================================================================== -->
+  <div id="wb-corner" class="wb-corner">
+    <button class="wb-pill" id="corner-mode-btn" onclick="toggleStudioMode()">Arrange</button>
+    <button class="wb-pill" onclick="toggleWorkbench(true)">Studio</button>
+  </div>
+
+  <aside id="wb-drawer" class="wb-drawer">
+    <div class="wb-head">
+      <span class="wb-title">Studio</span>
+      <div class="wb-mode">
+        <button id="mode-arrange" class="is-active" onclick="setStudioMode('arrange')">Arrange</button>
+        <button id="mode-play" onclick="setStudioMode('play')">Play</button>
+      </div>
+      <button class="wb-select" onclick="toggleWorkbench(false)">Hide</button>
+    </div>
+
+    <div class="wb-tabs">
+      <button class="wb-tab is-active" onclick="switchWbTab('theme', this)">Theme</button>
+      <button class="wb-tab" onclick="switchWbTab('shell', this)">Shell</button>
+      <button class="wb-tab" onclick="switchWbTab('overlays', this)">Overlays</button>
+      <button class="wb-tab" onclick="switchWbTab('tiles', this)">Tiles</button>
+      <button class="wb-tab" onclick="switchWbTab('layout', this)">Layout</button>
+      <button class="wb-tab" onclick="switchWbTab('export', this)">Export</button>
+    </div>
+
+    <div class="wb-body">
+      <div id="wb-tab-theme"></div>
+      <div id="wb-tab-shell" class="is-hidden"></div>
+      <div id="wb-tab-overlays" class="is-hidden"></div>
+      <div id="wb-tab-tiles" class="is-hidden"></div>
+      <div id="wb-tab-layout" class="is-hidden"></div>
+      <div id="wb-tab-export" class="is-hidden">
+        <div class="col" style="gap:8px;">
+          <p class="mono-xs" style="margin:0;line-height:1.4;">Exports a self-contained <strong>Visual Mapping Template</strong> with explicit instructions telling AI agents this layout is a dummy proofing bench—only colors, textures, edges, and surface roles should be extracted.</p>
+          <button class="wb-btn wb-btn-primary" onclick="downloadPlayableHtml()">Download Mapping Template HTML</button>
+          <button class="wb-btn" onclick="copyPlayableHtml()">Copy Mapping Template HTML</button>
+          <div id="export-status" class="mono-xs" style="min-height:16px;"></div>
+          <hr style="border:none;border-top:1px solid #2b3036;width:100%;">
+          <button class="wb-btn" onclick="downloadJson()">Download Kit + Layout JSON</button>
+          <label class="wb-btn" style="text-align:center;display:block;">
+            Load JSON
+            <input type="file" accept=".json" style="display:none;" onchange="loadJson(event)">
+          </label>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       SECTION 5: PLAYABLE UI RUNTIME (Exported verbatim as #ui-runtime)
+       ===================================================================== -->
+  <script id="ui-runtime">
+    (function initPlayableUI() {
+      const readout = document.getElementById('telemetry-readout');
+      function logTelemetry(msg) {
+        if (readout) readout.textContent = msg;
+      }
+
+      // Global click delegation for playable components
+      document.addEventListener('click', function (e) {
+        const tel = e.target.closest('[data-telemetry]');
+        if (tel) logTelemetry(tel.getAttribute('data-telemetry'));
+
+        const actEl = e.target.closest('[data-action]');
+        if (actEl) {
+          const act = actEl.getAttribute('data-action');
+          if (act === 'toggle-sidebar') {
+            const sb = document.getElementById('shell-sidebar');
+            if (sb) sb.classList.toggle('is-collapsed');
+            logTelemetry('Sidebar Toggled');
+          } else if (act === 'toggle-inspector') {
+            const ins = document.getElementById('shell-inspector');
+            if (ins) ins.classList.toggle('is-collapsed');
+            logTelemetry('Inspector Toggled');
+          } else if (act === 'dismiss-banner') {
+            const b = document.getElementById('shell-banner');
+            if (b) b.classList.add('is-hidden');
+            const rb = document.querySelector('[data-action="restore-banner"]');
+            if (rb) rb.classList.remove('is-hidden');
+            logTelemetry('Banner Dismissed');
+          } else if (act === 'restore-banner') {
+            const b = document.getElementById('shell-banner');
+            if (b) b.classList.remove('is-hidden');
+            actEl.classList.add('is-hidden');
+            logTelemetry('Banner Restored');
+          } else if (act === 'open-slide-drawer') {
+            document.getElementById('ov-slide-drawer')?.classList.remove('is-hidden');
+            document.getElementById('ov-slide-dim')?.classList.remove('is-hidden');
+            logTelemetry('Slide Drawer Opened');
+          } else if (act === 'close-slide-drawer') {
+            document.getElementById('ov-slide-drawer')?.classList.add('is-hidden');
+            document.getElementById('ov-slide-dim')?.classList.add('is-hidden');
+          } else if (act === 'toggle-push-drawer') {
+            document.getElementById('ov-push-drawer')?.classList.toggle('is-open');
+            logTelemetry('Push Drawer Toggled');
+          } else if (act === 'close-push-drawer') {
+            document.getElementById('ov-push-drawer')?.classList.remove('is-open');
+          } else if (act === 'open-bottom-sheet') {
+            document.getElementById('ov-bottom-sheet')?.classList.remove('is-hidden');
+            logTelemetry('Bottom Sheet Opened');
+          } else if (act === 'close-bottom-sheet') {
+            document.getElementById('ov-bottom-sheet')?.classList.add('is-hidden');
+          } else if (act === 'open-modal') {
+            document.getElementById('ov-modal')?.classList.remove('is-hidden');
+            logTelemetry('Modal Opened');
+          } else if (act === 'close-modal') {
+            document.getElementById('ov-modal')?.classList.add('is-hidden');
+          } else if (act === 'open-alert') {
+            document.getElementById('ov-alert')?.classList.remove('is-hidden');
+            logTelemetry('Alert Opened');
+          } else if (act === 'close-alert') {
+            document.getElementById('ov-alert')?.classList.add('is-hidden');
+          } else if (act === 'open-command') {
+            const c = document.getElementById('ov-command');
+            if (c) { c.classList.remove('is-hidden'); document.getElementById('cmd-search')?.focus(); }
+            logTelemetry('Command Palette Opened');
+          } else if (act === 'open-context-btn') {
+            const cm = document.getElementById('ov-context');
+            if (cm) {
+              const r = actEl.getBoundingClientRect();
+              cm.style.left = Math.min(window.innerWidth - 180, r.left) + 'px';
+              cm.style.top = (r.bottom + 4) + 'px';
+              cm.classList.toggle('is-hidden');
+            }
+          } else if (act === 'open-radial-btn') {
+            const rm = document.getElementById('ov-radial');
+            if (rm) {
+              rm.style.left = (window.innerWidth / 2) + 'px';
+              rm.style.top = (window.innerHeight / 2) + 'px';
+              rm.classList.toggle('is-hidden');
+            }
+          } else if (act === 'toggle-popover') {
+            const pop = document.getElementById('ov-popover');
+            if (pop) {
+              const r = actEl.getBoundingClientRect();
+              pop.style.left = Math.min(window.innerWidth - 230, r.left) + 'px';
+              pop.style.top = (r.bottom + 6) + 'px';
+              pop.classList.toggle('is-hidden');
+            }
+          } else if (act === 'close-popover') {
+            document.getElementById('ov-popover')?.classList.add('is-hidden');
+          } else if (act === 'fire-toast') {
+            const kinds = ['info', 'ok', 'warn', 'error'];
+            const k = actEl.getAttribute('data-kind') || kinds[Math.floor(Math.random() * kinds.length)];
+            spawnToast(k, 'Sample ' + k + ' notification');
+          } else if (act === 'open-snackbar') {
+            const sb = document.getElementById('ov-snackbar');
+            if (sb) {
+              sb.classList.remove('is-hidden');
+              clearTimeout(sb._t);
+              sb._t = setTimeout(() => sb.classList.add('is-hidden'), 4000);
+            }
+            logTelemetry('Snackbar Shown');
+          } else if (act === 'undo-snackbar') {
+            document.getElementById('ov-snackbar')?.classList.add('is-hidden');
+            logTelemetry('Snackbar Undo');
+          } else if (act === 'open-floating') {
+            document.getElementById('ov-floating')?.classList.remove('is-hidden');
+            logTelemetry('Floating Panel Opened');
+          } else if (act === 'close-floating') {
+            document.getElementById('ov-floating')?.classList.add('is-hidden');
+          } else if (act === 'toggle-chip') {
+            actEl.classList.toggle('is-selected');
+          } else if (act === 'dismiss-chip') {
+            actEl.remove();
+          } else if (act === 'toggle-split-menu') {
+            actEl.parentElement.querySelector('[data-split-menu]')?.classList.toggle('is-hidden');
+          } else if (act === 'toggle-stress-menu') {
+            actEl.parentElement.querySelector('[data-stress-menu]')?.classList.toggle('is-hidden');
+          } else if (act === 'cycle-indeterminate') {
+            const cb = actEl.closest('.ui-tile-body')?.querySelector('[data-indeterminate-demo]');
+            if (cb) {
+              if (cb.indeterminate) { cb.indeterminate = false; cb.checked = true; }
+              else if (cb.checked) { cb.checked = false; }
+              else { cb.indeterminate = true; }
+            }
+          } else if (act === 'clear-input') {
+            const inp = actEl.parentElement.querySelector('[data-clear-target]');
+            if (inp) inp.value = '';
+          } else if (act === 'toggle-acc') {
+            actEl.nextElementSibling?.classList.toggle('is-hidden');
+          } else if (act === 'step-progress') {
+            const bar = actEl.closest('.ui-tile-body')?.querySelector('[data-progress-bar]');
+            if (bar) {
+              const cur = parseInt(bar.style.width, 10) || 0;
+              bar.style.width = (cur >= 100 ? 20 : cur + 20) + '%';
+            }
+          } else if (act === 'toggle-tree') {
+            actEl.nextElementSibling?.classList.toggle('is-hidden');
+          }
+        }
+
+        // Bottom Sheet snap buttons
+        const snap = e.target.closest('[data-sheet-snap]');
+        if (snap) {
+          const sh = document.getElementById('ov-bottom-sheet');
+          if (sh) sh.setAttribute('data-snap', snap.getAttribute('data-sheet-snap'));
+        }
+
+        // Segmented controls
+        const segBtn = e.target.closest('[data-segmented] button');
+        if (segBtn) {
+          segBtn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('is-active'));
+          segBtn.classList.add('is-active');
+        }
+
+        // Tabs
+        const tabBtn = e.target.closest('[data-tabs] [data-tab]');
+        if (tabBtn) {
+          const wrap = tabBtn.closest('[data-tabs]');
+          wrap.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('is-active'));
+          tabBtn.classList.add('is-active');
+          const copy = ['First tab panel content.', 'Second tab panel metrics.', 'Third tab panel details.'];
+          const out = wrap.querySelector('[data-tab-out]');
+          if (out) out.textContent = copy[parseInt(tabBtn.getAttribute('data-tab'), 10)] || '';
+        }
+
+        // Pagination & Steps
+        const pageBtn = e.target.closest('[data-pagination] [data-page]');
+        if (pageBtn) {
+          pageBtn.parentElement.querySelectorAll('[data-page]').forEach(b => b.classList.remove('ui-btn-solid'));
+          pageBtn.classList.add('ui-btn-solid');
+          logTelemetry('Page ' + pageBtn.getAttribute('data-page'));
+        }
+        const stepItem = e.target.closest('[data-steps] [data-step-item]');
+        if (stepItem) {
+          stepItem.parentElement.querySelectorAll('[data-step-item]').forEach(b => b.classList.remove('is-selected'));
+          stepItem.classList.add('is-selected');
+        }
+
+        // Stepper
+        const stepBtn = e.target.closest('[data-stepper] [data-step]');
+        if (stepBtn) {
+          const v = stepBtn.parentElement.querySelector('[data-step-val]');
+          if (v) {
+            v.textContent = parseInt(v.textContent, 10) + parseInt(stepBtn.getAttribute('data-step'), 10);
+            logTelemetry('Stepper ' + v.textContent);
+          }
+        }
+
+        // Custom Select
+        const selBtn = e.target.closest('[data-select-btn]');
+        if (selBtn) selBtn.nextElementSibling?.classList.toggle('is-hidden');
+        const selOpt = e.target.closest('[data-select-opt]');
+        if (selOpt) {
+          const wrap = selOpt.closest('[data-custom-select]');
+          wrap.querySelector('[data-select-label]').textContent = selOpt.getAttribute('data-select-opt');
+          wrap.querySelector('[data-select-list]').classList.add('is-hidden');
+          logTelemetry('Select ' + selOpt.getAttribute('data-select-opt'));
+        }
+
+        // Command palette actions
+        const cmdBtn = e.target.closest('[data-cmd]');
+        if (cmdBtn) {
+          const c = cmdBtn.getAttribute('data-cmd');
+          document.getElementById('ov-command')?.classList.add('is-hidden');
+          if (c === 'Toggle Sidebar') document.getElementById('shell-sidebar')?.classList.toggle('is-collapsed');
+          if (c === 'Reset Telemetry') logTelemetry('Ready');
+          if (c === 'Trigger Info Toast') spawnToast('info', 'Command executed');
+        }
+
+        // Close context / radial on outside click
+        if (!e.target.closest('#ov-context') && !e.target.closest('[data-action="open-context-btn"]')) {
+          document.getElementById('ov-context')?.classList.add('is-hidden');
+        }
+        if (!e.target.closest('#ov-radial') && !e.target.closest('[data-action="open-radial-btn"]')) {
+          document.getElementById('ov-radial')?.classList.add('is-hidden');
+        }
+        if (e.target.id === 'ov-modal') e.target.classList.add('is-hidden');
+        if (e.target.id === 'ov-command') e.target.classList.add('is-hidden');
+      });
+
+      function spawnToast(kind, text) {
+        const stack = document.getElementById('ov-toasts');
+        if (!stack) return;
+        const item = document.createElement('div');
+        item.className = 'ui-toast';
+        item.setAttribute('data-kind', kind);
+        item.innerHTML = '<span>' + text + '</span><button class="ui-btn ui-btn-sm ui-btn-ghost" onclick="this.parentElement.remove()">x</button>';
+        stack.appendChild(item);
+        setTimeout(() => item.remove(), 3400);
+        logTelemetry('Toast ' + kind);
+      }
+
+      // Context Menu & Shift+Right-Click Radial Menu on Workspace
+      const ws = document.getElementById('stage-workspace');
+      if (ws) {
+        ws.addEventListener('contextmenu', function (e) {
+          const radial = document.getElementById('ov-radial');
+          const ctx = document.getElementById('ov-context');
+          if (e.shiftKey && radial && !radial.hasAttribute('data-disabled-overlay')) {
+            e.preventDefault();
+            radial.style.left = e.clientX + 'px';
+            radial.style.top = e.clientY + 'px';
+            radial.classList.remove('is-hidden');
+          } else if (ctx && !ctx.hasAttribute('data-disabled-overlay')) {
+            e.preventDefault();
+            ctx.style.left = Math.min(window.innerWidth - 180, e.clientX) + 'px';
+            ctx.style.top = Math.min(window.innerHeight - 120, e.clientY) + 'px';
+            ctx.classList.remove('is-hidden');
+          }
+        });
+
+        // Scroll Rail Sync
+        ws.addEventListener('scroll', function () {
+          const bar = document.getElementById('scroll-rail-bar');
+          if (!bar) return;
+          const max = ws.scrollHeight - ws.clientHeight;
+          bar.style.height = (max > 0 ? (ws.scrollTop / max) * 100 : 0) + '%';
+        });
+      }
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          const cmd = document.getElementById('ov-command');
+          if (cmd && !cmd.hasAttribute('data-disabled-overlay')) {
+            e.preventDefault();
+            cmd.classList.remove('is-hidden');
+            document.getElementById('cmd-search')?.focus();
+          }
+        }
+        if (e.key === 'Escape') {
+          document.getElementById('ov-modal')?.classList.add('is-hidden');
+          document.getElementById('ov-command')?.classList.add('is-hidden');
+          document.getElementById('ov-context')?.classList.add('is-hidden');
+          document.getElementById('ov-radial')?.classList.add('is-hidden');
+        }
+      });
+
+      // Command Palette Filter
+      const cmdSearch = document.getElementById('cmd-search');
+      if (cmdSearch) {
+        cmdSearch.addEventListener('input', function () {
+          const q = this.value.toLowerCase();
+          document.querySelectorAll('#cmd-items [data-cmd]').forEach(btn => {
+            btn.classList.toggle('is-hidden', !btn.textContent.toLowerCase().includes(q));
+          });
+        });
+      }
+
+      // Sliders & Dual Range Slider (stopPropagation so parent tile never drags)
+      document.querySelectorAll('[data-bind]').forEach(inp => {
+        inp.addEventListener('pointerdown', e => e.stopPropagation());
+        inp.addEventListener('input', function () {
+          const out = document.querySelector('[data-out="' + this.getAttribute('data-bind') + '"]');
+          if (out) out.textContent = this.value;
+          logTelemetry(this.getAttribute('data-telemetry') + ' ' + this.value);
+        });
+      });
+
+      document.querySelectorAll('[data-dual-slider]').forEach(wrap => {
+        const minIn = wrap.querySelector('[data-dual="min"]');
+        const maxIn = wrap.querySelector('[data-dual="max"]');
+        const fill = wrap.querySelector('.ui-dual-fill');
+        const out = wrap.parentElement.querySelector('[data-dual-out]');
+        const sync = () => {
+          let a = parseInt(minIn.value, 10), b = parseInt(maxIn.value, 10);
+          if (a > b) { const t = a; a = b; b = t; }
+          fill.style.left = a + '%';
+          fill.style.width = (b - a) + '%';
+          if (out) out.textContent = a + ' .. ' + b;
+        };
+        [minIn, maxIn].forEach(el => {
+          el.addEventListener('pointerdown', e => e.stopPropagation());
+          el.addEventListener('input', sync);
+        });
+      });
+
+      // Indeterminate Checkbox Init
+      document.querySelectorAll('[data-indeterminate-demo]').forEach(cb => cb.indeterminate = true);
+
+      // Rotary Dials with Pointer Capture
+      document.querySelectorAll('[data-dial]').forEach(dial => {
+        const needle = dial.querySelector('.dial-needle');
+        const out = dial.querySelector('.dial-val');
+        const setVal = v => {
+          v = Math.min(100, Math.max(0, Math.round(v)));
+          dial.dataset.val = v;
+          needle.setAttribute('transform', 'rotate(' + (-135 + (v / 100) * 270) + ' 25 25)');
+          if (out) out.textContent = v;
+        };
+        setVal(parseInt(dial.dataset.val, 10));
+        dial.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          dial.setPointerCapture(e.pointerId);
+          const startY = e.clientY, startV = parseInt(dial.dataset.val, 10);
+          const onMove = ev => { setVal(startV + (startY - ev.clientY) * 0.6); logTelemetry('Dial ' + dial.dataset.dial + ' ' + dial.dataset.val); };
+          const onUp = () => { dial.removeEventListener('pointermove', onMove); dial.removeEventListener('pointerup', onUp); };
+          dial.addEventListener('pointermove', onMove);
+          dial.addEventListener('pointerup', onUp);
+        });
+      });
+
+      // XY Pad with Pointer Capture
+      document.querySelectorAll('[data-xy-pad]').forEach(pad => {
+        const puck = pad.querySelector('.ui-xy-puck');
+        const out = pad.parentElement.querySelector('[data-xy-out]');
+        const update = e => {
+          const r = pad.getBoundingClientRect();
+          const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+          const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+          puck.style.left = (x * 100) + '%';
+          puck.style.top = (y * 100) + '%';
+          const txt = 'X ' + Math.round(x * 100) + ' Y ' + Math.round(y * 100);
+          if (out) out.textContent = txt;
+          logTelemetry('XY ' + txt);
+        };
+        pad.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          pad.setPointerCapture(e.pointerId);
+          update(e);
+          const onUp = () => { pad.removeEventListener('pointermove', update); pad.removeEventListener('pointerup', onUp); };
+          pad.addEventListener('pointermove', update);
+          pad.addEventListener('pointerup', onUp);
+        });
+      });
+
+      // Split Pane Gutter with Pointer Capture
+      document.querySelectorAll('[data-split-gutter]').forEach(gut => {
+        const pane = gut.closest('[data-split-pane]');
+        const left = pane.querySelector('[data-split-left]');
+        gut.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          gut.setPointerCapture(e.pointerId);
+          const onMove = ev => {
+            const r = pane.getBoundingClientRect();
+            const pct = Math.min(80, Math.max(20, ((ev.clientX - r.left) / r.width) * 100));
+            left.style.width = pct + '%';
+          };
+          const onUp = () => { gut.removeEventListener('pointermove', onMove); gut.removeEventListener('pointerup', onUp); };
+          gut.addEventListener('pointermove', onMove);
+          gut.addEventListener('pointerup', onUp);
+        });
+      });
+
+      // Dropzone Feedback
+      document.querySelectorAll('[data-dropzone]').forEach(dz => {
+        dz.addEventListener('click', () => { dz.textContent = 'Sample file selected'; logTelemetry('Dropzone Clicked'); });
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('is-over'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('is-over'));
+        dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('is-over'); dz.textContent = 'File dropped'; });
+      });
+
+      // Floating Panel Drag & Resize with Pointer Capture
+      const fp = document.getElementById('ov-floating');
+      if (fp) {
+        const head = fp.querySelector('[data-float-drag]');
+        const grip = fp.querySelector('[data-float-resize]');
+        head.addEventListener('pointerdown', e => {
+          if (e.target.closest('button')) return;
+          e.stopPropagation();
+          head.setPointerCapture(e.pointerId);
+          const sx = e.clientX, sy = e.clientY, ol = fp.offsetLeft, ot = fp.offsetTop;
+          const onMove = ev => { fp.style.left = Math.max(0, ol + ev.clientX - sx) + 'px'; fp.style.top = Math.max(0, ot + ev.clientY - sy) + 'px'; };
+          const onUp = () => { head.removeEventListener('pointermove', onMove); head.removeEventListener('pointerup', onUp); };
+          head.addEventListener('pointermove', onMove);
+          head.addEventListener('pointerup', onUp);
+        });
+        grip.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          grip.setPointerCapture(e.pointerId);
+          const sx = e.clientX, sy = e.clientY, ow = fp.offsetWidth, oh = fp.offsetHeight;
+          const onMove = ev => { fp.style.width = Math.max(180, ow + ev.clientX - sx) + 'px'; fp.style.height = Math.max(110, oh + ev.clientY - sy) + 'px'; };
+          const onUp = () => { grip.removeEventListener('pointermove', onMove); grip.removeEventListener('pointerup', onUp); };
+          grip.addEventListener('pointermove', onMove);
+          grip.addEventListener('pointerup', onUp);
+        });
+      }
+    })();
+  </script>
+
+  <!-- =====================================================================
+       SECTION 6: WORKBENCH STUDIO LOGIC (Stripped completely on Export)
+       ===================================================================== -->
+  <script type="module" id="workbench-script">
+    import { bootSkeletonWorkbench } from "./skeleton/workbench.js";
+    bootSkeletonWorkbench();
+  </script>
+</body>
+</html>

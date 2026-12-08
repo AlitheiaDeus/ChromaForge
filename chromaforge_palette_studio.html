@@ -172,6 +172,20 @@
         <span>Material Studio</span>
       </button>
 
+      <!-- Shared Tray & Skeleton Studio Handoff -->
+      <button id="btn-toss-tray" title="Toss active palette & colors into Shared ChromaForge Tray"
+        class="forge-btn px-2.5 py-1 text-xs font-medium rounded-sm">
+        + Tray
+      </button>
+      <button id="btn-send-skeleton" title="Apply palette to Skeleton Studio and jump back"
+        class="whitehot-btn px-2.5 py-1 text-xs font-semibold rounded-sm">
+        Skeleton ↗
+      </button>
+      <a href="chromaforge_skeleton_studio.html" title="Back to Skeleton Studio"
+        class="forge-btn px-2.5 py-1 text-xs font-medium rounded-sm no-underline">
+        ← Skeleton
+      </a>
+
       <!-- Quit Server Button (Visible only when served via serve.py) -->
       <button id="btn-quit-server" title="Stop local ChromaForge server"
         class="hidden forge-btn px-2.5 py-1 text-xs font-medium rounded-sm text-cinder hover:text-red-400">
@@ -926,6 +940,13 @@
       seededRng
     };
     window.ChromaForgeCore = ChromaForgeCore;
+    window.__cfGetPaletteSnapshot = () => ({
+      swatches: state.slots.map(s => s.hex),
+      harmonyMode: state.harmonyMode,
+    });
+    window.__cfShowToast = (msg) => {
+      if (typeof showToast === "function") showToast(msg);
+    };
 
     const ChromaForgePacks = {
       loaded: false,
@@ -3883,6 +3904,45 @@
     }
 
     window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+
+  <script type="module">
+    import { loadKit, updateKit, tossPaletteToTray } from "./shared/kit-store.js";
+    import { deriveSemanticRoles } from "./shared/color-roles.js";
+
+    loadKit();
+
+    function getCurrentPalette() {
+      const snap = window.__cfGetPaletteSnapshot?.();
+      if (!snap || !snap.swatches?.length) return null;
+      const preferBase = snap.harmonyMode === "ui-dark" ? "dark" : snap.harmonyMode === "ui-light" ? "light" : "auto";
+      return { swatches: snap.swatches, preferBase, harmonyMode: snap.harmonyMode };
+    }
+
+    document.getElementById("btn-toss-tray")?.addEventListener("click", async () => {
+      const cur = getCurrentPalette();
+      if (!cur) return;
+      await tossPaletteToTray(`Palette (${cur.harmonyMode})`, cur.swatches, cur.preferBase);
+      window.__cfShowToast?.("Tossed palette & colors to Shared Tray");
+    });
+
+    document.getElementById("btn-send-skeleton")?.addEventListener("click", async () => {
+      const cur = getCurrentPalette();
+      if (!cur) return;
+      const derived = deriveSemanticRoles(cur.swatches, cur.preferBase);
+      const name = `Forged (${cur.harmonyMode})`;
+      await tossPaletteToTray(name, derived.swatches, derived.base);
+      await updateKit((kit) => {
+        kit.active.palette = {
+          name,
+          base: derived.base,
+          swatches: derived.swatches,
+          roles: derived.roles,
+        };
+        return kit;
+      });
+      window.location.href = "chromaforge_skeleton_studio.html";
+    });
   </script>
 </body>
 </html>

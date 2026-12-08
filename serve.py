@@ -16,7 +16,9 @@ import webbrowser
 
 ROOT_DIR = Path(__file__).resolve().parent
 PREFS_FILE = ROOT_DIR / "chromaforge_prefs.json"
+KIT_FILE = ROOT_DIR / "chromaforge_kit.json"
 MAX_PREFS_BYTES = 65536
+MAX_KIT_BYTES = 2 * 1024 * 1024
 
 
 class ChromaForgeHandler(SimpleHTTPRequestHandler):
@@ -44,8 +46,13 @@ class ChromaForgeHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         req_path = urlparse(self.path).path
         if req_path == "/":
-            self.path = "/chromaforge_palette_studio.html"
+            self.path = "/chromaforge_skeleton_studio.html"
             super().do_GET()
+            return
+        if req_path == "/web_ui_skeleton_studio.html":
+            self.send_response(302)
+            self.send_header("Location", "/chromaforge_skeleton_studio.html")
+            self.end_headers()
             return
         if req_path == "/favicon.ico":
             svg = (
@@ -74,6 +81,16 @@ class ChromaForgeHandler(SimpleHTTPRequestHandler):
             except (OSError, ValueError):
                 self._send_json(200, {})
             return
+        if req_path == "/api/kit":
+            if not KIT_FILE.is_file():
+                self._send_json(200, {})
+                return
+            try:
+                data = json.loads(KIT_FILE.read_text(encoding="utf-8"))
+                self._send_json(200, data if isinstance(data, dict) else {})
+            except (OSError, ValueError):
+                self._send_json(200, {})
+            return
         super().do_GET()
 
     def do_POST(self) -> None:
@@ -82,15 +99,17 @@ class ChromaForgeHandler(SimpleHTTPRequestHandler):
             self._send_json(200, {"ok": True, "stopping": True})
             threading.Thread(target=self.server.shutdown, daemon=True).start()
             return
-        if req_path != "/api/prefs":
+        if req_path not in ("/api/prefs", "/api/kit"):
             self._send_json(404, {"error": "not found"})
             return
+        target_file = KIT_FILE if req_path == "/api/kit" else PREFS_FILE
+        max_bytes = MAX_KIT_BYTES if req_path == "/api/kit" else MAX_PREFS_BYTES
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             self._send_json(400, {"error": "invalid content-length"})
             return
-        if length < 0 or length > MAX_PREFS_BYTES:
+        if length < 0 or length > max_bytes:
             self._send_json(400, {"error": "payload too large"})
             return
         raw = self.rfile.read(length)
@@ -103,7 +122,7 @@ class ChromaForgeHandler(SimpleHTTPRequestHandler):
             self._send_json(400, {"error": "json object required"})
             return
         try:
-            PREFS_FILE.write_text(
+            target_file.write_text(
                 json.dumps(parsed, indent=2) + "\n", encoding="utf-8"
             )
         except OSError as exc:
