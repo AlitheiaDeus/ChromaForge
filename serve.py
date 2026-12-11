@@ -46,12 +46,12 @@ class ChromaForgeHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         req_path = urlparse(self.path).path
         if req_path == "/":
-            self.path = "/chromaforge_skeleton_studio.html"
+            self.path = "/chromaforge_playground.html"
             super().do_GET()
             return
         if req_path == "/web_ui_skeleton_studio.html":
             self.send_response(302)
-            self.send_header("Location", "/chromaforge_skeleton_studio.html")
+            self.send_header("Location", "/chromaforge_playground.html")
             self.end_headers()
             return
         if req_path == "/favicon.ico":

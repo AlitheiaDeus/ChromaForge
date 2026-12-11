@@ -5,6 +5,19 @@
  */
 import { computeContrastSummary } from "./theme-applier.js";
 
+export function formatCssTokensBlock(appliedVars, includeDataUrls = true) {
+  if (!appliedVars || !Object.keys(appliedVars).length) {
+    return ":root {\n  /* No active overrides */\n}";
+  }
+  const lines = Object.entries(appliedVars).map(([k, v]) => {
+    if (!includeDataUrls && typeof v === "string" && v.startsWith('url("data:')) {
+      return `  ${k}: /* baked texture data-URI (${v.length} chars) */;`;
+    }
+    return `  ${k}: ${v};`;
+  });
+  return `:root {\n${lines.join("\n")}\n}`;
+}
+
 function buildTokensBlock(baseCssText, appliedVars) {
   if (!appliedVars || !Object.keys(appliedVars).length) {
     return baseCssText;
@@ -14,28 +27,49 @@ function buildTokensBlock(baseCssText, appliedVars) {
 }
 
 export function buildPlayableHtml(studio, kit, applied) {
-  const clone = document.getElementById("stage-shell").cloneNode(true);
+  const liveShell = document.getElementById("stage-shell");
+  const clone = liveShell.cloneNode(true);
 
-  // Strip Arrange-only handles
+  // Snapshot live whole-space Surface & Shadow canvases into non-tiling inline <img> layers
+  const liveCanvases = liveShell.querySelectorAll("canvas.cf-canvas-bg, canvas.cf-surface-canvas, canvas.cf-shadow-canvas");
+  const cloneCanvases = clone.querySelectorAll("canvas.cf-canvas-bg, canvas.cf-surface-canvas, canvas.cf-shadow-canvas");
+  liveCanvases.forEach((srcCanvas, idx) => {
+    const dst = cloneCanvases[idx];
+    if (!dst || srcCanvas.width < 2 || srcCanvas.height < 2) return;
+    try {
+      const img = document.createElement("img");
+      img.className = srcCanvas.className;
+      img.src = srcCanvas.toDataURL("image/png");
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      dst.replaceWith(img);
+    } catch {}
+  });
+
+  // Strip Arrange-only handles and inspect/stress artifacts
   clone.querySelectorAll(".arrange-only").forEach((el) => el.remove());
+  clone.querySelectorAll("[data-inspect-highlight]").forEach((el) => el.removeAttribute("data-inspect-highlight"));
+  clone.removeAttribute("data-stress-state");
 
   // Strip disabled Shell regions
-  Object.entries(studio.shell).forEach(([id, enabled]) => {
+  Object.entries(studio.shell || {}).forEach(([id, enabled]) => {
     if (!enabled) clone.querySelector("#shell-" + id)?.remove();
   });
 
   // Strip disabled Overlays and their aux elements
-  Object.entries(studio.overlays).forEach(([id, enabled]) => {
+  Object.entries(studio.overlays || {}).forEach(([id, enabled]) => {
     if (!enabled) {
       clone.querySelector("#ov-" + id)?.remove();
       clone.querySelectorAll('[data-overlay-aux="' + id + '"]').forEach((el) => el.remove());
     }
   });
 
-  // Strip disabled Tiles
-  Object.entries(studio.tiles).forEach(([id, enabled]) => {
-    if (!enabled) clone.querySelector('.ui-tile[data-tile="' + id + '"]')?.remove();
-  });
+  // Backwards-compatible tile stripping if legacy snapshot contains studio.tiles
+  if (studio.tiles && typeof studio.tiles === "object") {
+    Object.entries(studio.tiles).forEach(([id, enabled]) => {
+      if (!enabled) clone.querySelector('.ui-tile[data-tile="' + id + '"]')?.remove();
+    });
+  }
 
   const baseTokensCss = document.getElementById("theme-tokens").textContent;
   const tokensCss = buildTokensBlock(baseTokensCss, applied?.vars);
@@ -53,12 +87,21 @@ export function buildPlayableHtml(studio, kit, applied) {
   });
 
   const mappingSpec = {
-    schema: "chromaforge-visual-mapping/v1",
+    schema: "chromaforge-visual-mapping/v2",
+    nonTilingTextures: true,
+    shapeDrivenRendering: true,
+    synthesisOrder: [
+      "1. Intent (canvas, panel, button, overlay, dock, rail, header, chip)",
+      "2. Size + Shape (aspect-invariant pixel contour per intent)",
+      "3. Material Edge Effects + Whole-Space Non-Tiling Texture",
+      "4. Shape-Following Vector Border + Exterior Transparency Shadow",
+      "5. Safe Inscribed Content Inset",
+    ],
     layoutIsDummyReference: true,
     agentInstructions: [
       "THIS LAYOUT IS A DUMMY PROOFING BENCH — DO NOT REPLICATE THIS GRID OR DEMO CONTROLS AS THE TARGET APP LAYOUT.",
-      "Extract #theme-tokens (color roles, radii, border widths, baked --tex-* data URIs, --shape-* clip-paths, shadows) and #theme-surfaces.",
-      "Map surface roles (canvas, surface, elevated, rail, dock, overlay) and Edge Style onto the target application's actual architecture.",
+      "Render material textures as whole non-tiling surfaces matched to each element's live size and closed contour.",
+      "Follow the 5-stage order: Intent -> Size/Shape -> Material Edge + Whole Texture -> Border + Exterior Shadow -> Content Safe Inset.",
       "Preserve the verified WCAG contrast pairings between bgCanvas/bgSurface/accentColor and inkPrimary/accentInk.",
     ],
     palette: {
@@ -72,9 +115,12 @@ export function buildPlayableHtml(studio, kit, applied) {
         accentToInk: Number(contrast.accentInk.ratio.toFixed(2)),
       },
     },
+    shapes: kit?.active?.shapes || {},
+    materialEdges: kit?.active?.materialEdges || { enabled: true, intensity: 0.65 },
     surfaces: kit?.active?.surfaces || {},
-    shadow: kit?.active?.shadow || { id: "none" },
-    edgeStyle: kit?.active?.edge || { id: "clean-default" },
+    border: kit?.active?.border || { style: "thin", width: 1.25 },
+    shadow: kit?.active?.shadow || { id: "soft-elevation", elevation: 0.55 },
+    content: kit?.active?.content || { extraInset: 0 },
   };
 
   const edgeId = kit?.active?.edge?.id || "clean-default";

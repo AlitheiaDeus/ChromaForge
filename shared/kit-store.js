@@ -31,7 +31,29 @@ export function createDefaultKit() {
         overlay: null,
       },
       shadow: {
-        id: "none",
+        id: "soft-elevation",
+        elevation: 0.55,
+      },
+      shapes: {
+        panel: { id: "rounded", contour: 0.45 },
+        button: { id: "rounded", contour: 0.45 },
+        overlay: { id: "rounded", contour: 0.5 },
+        dock: { id: "pill", contour: 0.55 },
+        rail: { id: "flush", contour: 0.0 },
+        header: { id: "flush", contour: 0.0 },
+        chip: { id: "pill", contour: 0.5 },
+        seed: 42,
+      },
+      materialEdges: {
+        enabled: true,
+        intensity: 0.65,
+      },
+      border: {
+        style: "thin",
+        width: 1.25,
+      },
+      content: {
+        extraInset: 0,
       },
       edge: {
         id: "clean-default",
@@ -49,8 +71,40 @@ export function createDefaultKit() {
       colors: ["#efe9dc", "#2c3d55", "#b84a39", "#4a6449", "#141110", "#d4a656"],
       palettes: [],
       materials: [],
+      shadows: [],
       edges: [],
     },
+  };
+}
+
+function mapLegacyEdgeToPipeline(edge) {
+  if (!edge || !edge.id) return null;
+  const contour = typeof edge.contour === "number" ? edge.contour : 0.5;
+  const seed = edge.seed ?? 42;
+  const map = {
+    "clean-default": { shape: "rounded", borderStyle: "thin", width: 1.25, matEdge: true },
+    "frameless-oval": { shape: "superellipse", borderStyle: "none", width: 0, matEdge: true },
+    "chiseled-bevel": { shape: "chamfer", borderStyle: "bevel", width: 1.5, matEdge: true },
+    "edge-crumbling": { shape: "organic-cut", borderStyle: "thin", width: 1.25, matEdge: true },
+    "sleek-neon": { shape: "rounded", borderStyle: "glow", width: 1.5, matEdge: false },
+    "harmonic-cut": { shape: "organic-cut", borderStyle: "thin", width: 1.25, matEdge: true },
+    "notched-tab": { shape: "notched-tab", borderStyle: "bevel", width: 1.5, matEdge: true },
+  };
+  const m = map[edge.id] || map["clean-default"];
+  const t = edge.targets || {};
+  return {
+    shapes: {
+      panel: { id: t.tiles !== false ? m.shape : "rounded", contour },
+      button: { id: t.buttons !== false ? m.shape : "rounded", contour },
+      overlay: { id: t.overlays !== false ? m.shape : "rounded", contour },
+      dock: { id: t.docks ? m.shape : "pill", contour },
+      rail: { id: "flush", contour: 0 },
+      header: { id: "flush", contour: 0 },
+      chip: { id: "pill", contour: 0.5 },
+      seed,
+    },
+    border: { style: m.borderStyle, width: m.width },
+    materialEdges: { enabled: m.matEdge, intensity: 0.65 },
   };
 }
 
@@ -59,6 +113,18 @@ function mergeKit(raw) {
   if (!raw || typeof raw !== "object" || raw.version !== 1) return def;
   const active = raw.active || {};
   const tray = raw.tray || {};
+  const legacy = !active.shapes && active.edge ? mapLegacyEdgeToPipeline(active.edge) : null;
+  const rawShapes = active.shapes || legacy?.shapes || {};
+  const mergedShapes = {
+    panel: { ...def.active.shapes.panel, ...(rawShapes.panel || {}) },
+    button: { ...def.active.shapes.button, ...(rawShapes.button || {}) },
+    overlay: { ...def.active.shapes.overlay, ...(rawShapes.overlay || {}) },
+    dock: { ...def.active.shapes.dock, ...(rawShapes.dock || {}) },
+    rail: { ...def.active.shapes.rail, ...(rawShapes.rail || {}) },
+    header: { ...def.active.shapes.header, ...(rawShapes.header || {}) },
+    chip: { ...def.active.shapes.chip, ...(rawShapes.chip || {}) },
+    seed: Number(rawShapes.seed ?? def.active.shapes.seed) || 42,
+  };
   return {
     version: 1,
     updatedAt: Number(raw.updatedAt) || 0,
@@ -79,6 +145,21 @@ function mergeKit(raw) {
         ...def.active.shadow,
         ...(active.shadow || {}),
       },
+      shapes: mergedShapes,
+      materialEdges: {
+        ...def.active.materialEdges,
+        ...(legacy?.materialEdges || {}),
+        ...(active.materialEdges || {}),
+      },
+      border: {
+        ...def.active.border,
+        ...(legacy?.border || {}),
+        ...(active.border || {}),
+      },
+      content: {
+        ...def.active.content,
+        ...(active.content || {}),
+      },
       edge: {
         ...def.active.edge,
         ...(active.edge || {}),
@@ -92,6 +173,7 @@ function mergeKit(raw) {
       colors: Array.isArray(tray.colors) ? tray.colors : def.tray.colors,
       palettes: Array.isArray(tray.palettes) ? tray.palettes : [],
       materials: Array.isArray(tray.materials) ? tray.materials : [],
+      shadows: Array.isArray(tray.shadows) ? tray.shadows : [],
       edges: Array.isArray(tray.edges) ? tray.edges : [],
     },
   };
@@ -195,17 +277,19 @@ export async function tossColorsToTray(hexList) {
   });
 }
 
-export async function tossPaletteToTray(name, swatches, base = "auto") {
+export async function tossPaletteToTray(name, swatches, base = "auto", roles = null) {
   const clean = (swatches || []).map(normalizeHex);
   if (!clean.length) return readLocalKit();
+  const derived = deriveSemanticRoles(clean, base);
   return updateKit((kit) => {
     const id = `${name}::${clean.join(",")}`;
     const filtered = kit.tray.palettes.filter((p) => p.id !== id);
     filtered.unshift({
       id,
       name: name || `Palette (${clean.length})`,
-      base,
-      swatches: clean,
+      base: derived.base,
+      swatches: derived.swatches,
+      roles: roles || derived.roles,
     });
     kit.tray.palettes = filtered.slice(0, 12);
     const colSet = new Set(kit.tray.colors.map(normalizeHex));
@@ -249,6 +333,21 @@ export async function tossEdgeToTray(edgeSpec) {
       targets: edgeSpec.targets || { tiles: true, buttons: true, overlays: true, docks: false },
     });
     kit.tray.edges = filtered.slice(0, 10);
+    return kit;
+  });
+}
+
+export async function tossShadowToTray(shadowSpec) {
+  if (!shadowSpec || !shadowSpec.id) return readLocalKit();
+  return updateKit((kit) => {
+    const uid = `${shadowSpec.id}`;
+    const filtered = (kit.tray.shadows || []).filter((s) => s.uid !== uid);
+    filtered.unshift({
+      uid,
+      id: shadowSpec.id,
+      name: shadowSpec.name || shadowSpec.id,
+    });
+    kit.tray.shadows = filtered.slice(0, 10);
     return kit;
   });
 }

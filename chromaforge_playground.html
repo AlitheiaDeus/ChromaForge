@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChromaForge — UI Element Playground</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23120E0D'/%3E%3Cpolygon points='16,4 27,13 22,27 10,27 5,13' fill='%23EA580C'/%3E%3Cpolygon points='16,7 23,14 19,24 13,24 9,14' fill='%23FEF08A'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="chromaforge_theme.css" />
+
+  <style id="theme-tokens">
+    :root {
+      --bg-canvas: #efe9dc;
+      --bg-surface: #fbf8f1;
+      --bg-elevated: #e5dfd2;
+      --bg-subtle: #f4efe4;
+      --bg-hover: #dfd8ca;
+      --bg-active: #d3cbb9;
+      --border-color: #cfc6b4;
+      --border-strong: #9c927e;
+      --ink-primary: #1d2229;
+      --ink-muted: #5a6069;
+      --accent-color: #2c3d55;
+      --accent-ink: #ffffff;
+      --status-info: #365678;
+      --status-ok: #2e6449;
+      --status-warn: #8c5c22;
+      --status-error: #963834;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --border-w: 1px;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-pill: 999px;
+    }
+  </style>
+
+  <style id="theme-surfaces">
+    *, *::before, *::after { box-sizing: border-box; }
+
+    /* 5-Stage Surface Engine Layers & Non-Overlapping Sibling Isolation */
+    .cf-canvas-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    .cf-layer {
+      position: absolute;
+      pointer-events: none;
+      display: block;
+    }
+    .cf-shadow-canvas {
+      inset: -36px;
+      width: calc(100% + 72px);
+      height: calc(100% + 72px);
+      z-index: -2;
+    }
+    .cf-surface-canvas {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    .cf-border-svg {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      z-index: 2;
+    }
+
+    .cf-host.cf-managed {
+      position: relative;
+      overflow: visible !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+    }
+
+    /* Sibling-level isolation so shadows NEVER paint over parallel siblings */
+    .arena-block,
+    .arena-grid-2,
+    .arena-grid-3,
+    .arena-btn-row,
+    .arena-stack,
+    .arena-adj-row,
+    .arena-nested-row {
+      isolation: isolate;
+      position: relative;
+    }
+
+    /* Stage Core Typography & Controls */
+    .pg-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .pg-stage-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 22px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .arena-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .arena-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .arena-heading h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+    }
+    .arena-heading span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .arena-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .arena-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .arena-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .arena-adj-row {
+      display: grid;
+      grid-template-columns: minmax(170px, 210px) minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .arena-adj-row { grid-template-columns: 1fr; }
+    }
+
+    .arena-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Element Surface Primitives (Respecting Stage 5 Safe Content Insets) */
+    .el-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(10px + var(--cf-inset-t, 0px)) calc(14px + var(--cf-inset-r, 0px)) calc(10px + var(--cf-inset-b, 0px)) calc(14px + var(--cf-inset-l, 0px));
+    }
+    .el-subheader {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: calc(7px + var(--cf-inset-t, 0px)) calc(14px + var(--cf-inset-r, 0px)) calc(7px + var(--cf-inset-b, 0px)) calc(14px + var(--cf-inset-l, 0px));
+    }
+    .el-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      padding: calc(8px + var(--cf-inset-t, 0px)) calc(14px + var(--cf-inset-r, 0px)) calc(8px + var(--cf-inset-b, 0px)) calc(14px + var(--cf-inset-l, 0px));
+    }
+    .el-nontile {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: calc(8px + var(--cf-inset-t, 0px)) calc(10px + var(--cf-inset-r, 0px)) calc(8px + var(--cf-inset-b, 0px)) calc(10px + var(--cf-inset-l, 0px));
+    }
+    .el-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: calc(14px + var(--cf-inset-t, 0px)) calc(16px + var(--cf-inset-r, 0px)) calc(14px + var(--cf-inset-b, 0px)) calc(16px + var(--cf-inset-l, 0px));
+    }
+    .el-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: calc(12px + var(--cf-inset-t, 0px)) calc(14px + var(--cf-inset-r, 0px)) calc(12px + var(--cf-inset-b, 0px)) calc(14px + var(--cf-inset-l, 0px));
+    }
+    .el-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: calc(14px + var(--cf-inset-t, 0px)) calc(16px + var(--cf-inset-r, 0px)) calc(14px + var(--cf-inset-b, 0px)) calc(16px + var(--cf-inset-l, 0px));
+    }
+    .el-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: calc(12px + var(--cf-inset-t, 0px)) calc(14px + var(--cf-inset-r, 0px)) calc(12px + var(--cf-inset-b, 0px)) calc(14px + var(--cf-inset-l, 0px));
+    }
+    .el-alert {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: calc(10px + var(--cf-inset-t, 0px)) calc(14px + var(--cf-inset-r, 0px)) calc(10px + var(--cf-inset-b, 0px)) calc(14px + var(--cf-inset-l, 0px));
+    }
+    .el-toast {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      padding: calc(9px + var(--cf-inset-t, 0px)) calc(13px + var(--cf-inset-r, 0px)) calc(9px + var(--cf-inset-b, 0px)) calc(13px + var(--cf-inset-l, 0px));
+    }
+    .ui-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: calc(6px + var(--cf-inset-t, 0px)) calc(12px + var(--cf-inset-r, 0px)) calc(6px + var(--cf-inset-b, 0px)) calc(12px + var(--cf-inset-l, 0px));
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .ui-btn-solid {
+      color: var(--accent-ink);
+    }
+
+    .el-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink-primary); }
+    .el-big { margin: 0; font-size: 20px; font-weight: 700; color: var(--ink-primary); font-family: var(--font-mono); }
+    .el-copy { margin: 0; font-size: 12.5px; line-height: 1.5; color: color-mix(in srgb, var(--ink-primary) 74%, var(--ink-muted)); }
+    .el-meta { font-family: var(--font-mono); font-size: 10.5px; color: color-mix(in srgb, var(--ink-primary) 68%, var(--ink-muted)); }
+    .el-rule { height: 1px; background: var(--border-color); width: 100%; opacity: 0.7; }
+    .el-tag {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 10px; border: 1px solid var(--border-color); color: var(--ink-primary);
+    }
+    .el-tag.is-ok { border-color: var(--status-ok); color: var(--status-ok); }
+    .el-tag.is-warn { border-color: var(--status-warn); color: var(--status-warn); }
+    .el-tag.is-err { border-color: var(--status-error); color: var(--status-error); }
+
+    /* Overlap Showcase Scenes */
+    .overlap-scene {
+      position: relative;
+      min-height: 230px;
+      padding: 16px;
+      isolation: isolate;
+    }
+    .overlap-base.cf-managed,
+    .overlap-base {
+      position: relative;
+      z-index: 1;
+      width: 82%;
+      min-height: 176px;
+    }
+    .overlap-top-right.cf-managed,
+    .overlap-top-right {
+      position: absolute;
+      top: 44px;
+      right: 12px;
+      width: min(270px, 66%);
+      z-index: 10;
+    }
+    .overlap-bottom-right.cf-managed,
+    .overlap-bottom-right {
+      position: absolute;
+      bottom: 14px;
+      right: 12px;
+      width: min(290px, 72%);
+      z-index: 12;
+    }
+    .overlap-drawer-over.cf-managed,
+    .overlap-drawer-over {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      bottom: 10px;
+      width: min(220px, 56%);
+      z-index: 10;
+    }
+
+    /* Group Click Selection Cue (Studio Only) */
+    [data-cf-intent] { cursor: pointer; }
+    .is-selected-group-el {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 3px;
+    }
+  </style>
+
+  <style id="workbench-styles">
+    #pg-app {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--basalt);
+      color: var(--ash);
+    }
+
+    #pg-rail {
+      width: 364px;
+      min-width: 344px;
+      flex-shrink: 0;
+      background: var(--cavern);
+      border-right: 1px solid var(--chisel);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .pg-rail-head {
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pg-rail-title { font-size: 14px; font-weight: 700; margin: 0; color: var(--ash); }
+    .pg-rail-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #0D0A09;
+    }
+
+    .pg-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 10px;
+      background: var(--slab);
+      border: 1px solid var(--chisel);
+      border-radius: var(--cf-radius);
+    }
+    .pg-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cinder);
+    }
+    .pg-mini-btn { padding: 3px 7px; font-size: 10.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .pg-select { background: #0D0A09; color: var(--ash); border: 1px solid var(--bronze); border-radius: var(--cf-radius); padding: 4px 6px; font-size: 11px; font-family: inherit; }
+
+    .pg-pal-list { display: flex; flex-direction: column; gap: 4px; }
+    .pg-pal-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 7px; background: #120E0D; border: 1px solid var(--chisel); border-radius: 2px;
+      cursor: pointer; font-size: 11px; color: var(--ash);
+    }
+    .pg-pal-row:hover { border-color: var(--magma); }
+    .pg-pal-row.is-active { border-color: var(--whitehot); background: #261913; }
+    .pg-pal-dots { display: inline-flex; height: 12px; border-radius: 2px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18); flex-shrink: 0; }
+    .pg-pal-dots i { display: inline-block; width: 10px; height: 100%; }
+
+    .pg-mat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .pg-mat-item {
+      display: flex; flex-direction: column; gap: 4px; padding: 5px 6px;
+      background: #120E0D; border: 1px solid var(--chisel); border-radius: 2px;
+      cursor: pointer; text-align: left; color: var(--ash);
+    }
+    .pg-mat-item:hover { border-color: var(--magma); background: #1E1410; }
+    .pg-mat-thumb-wrap { position: relative; width: 100%; height: 34px; }
+    .pg-mat-thumb-wrap canvas { width: 100%; height: 34px; display: block; }
+    .pg-mat-thumb-wrap svg { position: absolute; inset: 0; width: 100%; height: 34px; overflow: visible; pointer-events: none; }
+    .pg-mat-name { font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pg-mat-spec { font-family: "JetBrains Mono", monospace; font-size: 9px; color: var(--cinder); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .pg-group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .pg-group-btn {
+      padding: 5px 4px; font-size: 10.5px; font-weight: 600; text-align: center;
+      border-radius: 2px; border: 1px solid var(--chisel); background: #120E0D; color: var(--cinder);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .pg-group-btn:hover { border-color: var(--bronze); color: var(--ash); }
+    .pg-group-btn.is-active { border-color: var(--magma); background: #2A160E; color: var(--whitehot); }
+    .pg-painted-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--magma); flex-shrink: 0; }
+
+    .pg-pill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .pg-grade {
+      display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 2px;
+      font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 700;
+      border: 1px solid var(--chisel); background: #171210; color: var(--cinder);
+    }
+    .pg-grade.is-aaa { border-color: #2f6548; color: #6ee7b7; background: rgba(47, 101, 72, 0.22); }
+    .pg-grade.is-aa { border-color: #3a566f; color: #93c5fd; background: rgba(58, 86, 111, 0.22); }
+    .pg-grade.is-low { border-color: #991b1b; color: #fca5a5; background: rgba(153, 27, 27, 0.28); }
+
+    /* Right Stage Wrapper */
+    #pg-stage-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: #070506;
+    }
+    #pg-topbar {
+      min-height: 40px;
+      padding: 5px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+    .pg-bar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .pg-bar-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cinder); }
+    .pg-inspect-bar {
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--whitehot);
+      background: #0D0A09; border: 1px solid var(--bronze); padding: 3px 8px; border-radius: 2px;
+      max-width: 440px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    #pg-viewport {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      transform: translateZ(0);
+    }
+    #pg-viewport.vp-constrained {
+      padding: 16px;
+      background: radial-gradient(circle at 50% 0%, rgba(234, 88, 12, 0.08), transparent 65%), #090707;
+    }
+    #pg-viewport.vp-constrained #pg-stage {
+      border: 1px solid var(--bronze);
+      border-radius: 6px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+    }
+    #pg-viewport.vp-desktop #pg-stage { max-width: 1120px; }
+    #pg-viewport.vp-tablet #pg-stage { max-width: 820px; }
+    #pg-viewport.vp-mobile #pg-stage { max-width: 430px; }
+
+    /* Paste Modal */
+    .pg-modal-dim {
+      position: fixed; inset: 0; z-index: 120; background: rgba(5, 4, 4, 0.8);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .pg-modal-box {
+      width: min(520px, 94vw); padding: 14px; border-radius: 3px; border: 1px solid var(--bronze);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .pg-paste-ta {
+      width: 100%; height: 150px; padding: 8px; font-family: "JetBrains Mono", monospace; font-size: 11px;
+      background: #090707; color: var(--ash); border: 1px solid var(--chisel); border-radius: 2px; resize: vertical;
+    }
+    .pg-toast {
+      position: fixed; bottom: 16px; right: 18px; z-index: 150; padding: 7px 13px;
+      background: #1C1513; border: 1px solid var(--magma); color: var(--whitehot);
+      font-size: 11.5px; font-weight: 600; border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity 0.15s ease;
+    }
+    .pg-toast.show { opacity: 1; }
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="pg-app">
+    <!-- ===================================================================
+         LEFT INDEPENDENT GROUP PAINTER & HEADLESS STUDIO BRIDGE
+         =================================================================== -->
+    <aside id="pg-rail">
+      <div class="pg-rail-head basalt-slab">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <h1 class="pg-rail-title">ChromaForge Playground</h1>
+          <div style="display:flex;gap:4px;">
+            <button id="btn-base-toggle" class="forge-btn pg-mini-btn">Light</button>
+            <button id="btn-reset-groups" class="forge-btn pg-mini-btn" title="Reset all groups to clean separation defaults">Reset</button>
+          </div>
+        </div>
+        <span style="font-size:10.5px;color:var(--cinder);">Paint UI groups independently. Studios stay decoupled.</span>
+      </div>
+
+      <div class="pg-rail-scroll">
+        <!-- Studio Bridge 1: Palette Lab -->
+        <div class="pg-sec">
+          <div class="pg-sec-head">
+            <span>Palette Studio Bridge</span>
+            <div style="display:flex;gap:4px;">
+              <button id="btn-roll-palettes" class="whitehot-btn pg-mini-btn">⚡ Roll</button>
+              <button id="btn-paste-palette" class="forge-btn pg-mini-btn">Paste</button>
+              <a class="forge-btn pg-mini-btn" href="chromaforge_palette_studio.html" target="_blank" rel="noopener">Lab ↗</a>
+            </div>
+          </div>
+          <div id="pg-palette-batch" class="pg-pal-list"></div>
+        </div>
+
+        <!-- Studio Bridge 2: Material & Shape Lab -->
+        <div class="pg-sec">
+          <div class="pg-sec-head">
+            <span>Material &amp; Shape Bridge</span>
+            <div style="display:flex;gap:4px;">
+              <button id="btn-roll-materials" class="whitehot-btn pg-mini-btn">⚡ Roll</button>
+              <button id="btn-paste-material" class="forge-btn pg-mini-btn">Paste</button>
+              <a class="forge-btn pg-mini-btn" href="chromaforge_material_studio.html" target="_blank" rel="noopener">Lab ↗</a>
+            </div>
+          </div>
+          <div style="font-size:10px;color:var(--cinder);">Click any recipe to paint <strong id="lbl-paint-target" style="color:var(--whitehot);">Panels</strong></div>
+          <div id="pg-material-batch" class="pg-mat-grid"></div>
+        </div>
+
+        <!-- Independent 12-Group Painter -->
+        <div class="pg-sec">
+          <div class="pg-sec-head">
+            <span>UI Element Groups (Click Stage or Pill)</span>
+          </div>
+          <div id="pg-group-grid" class="pg-group-grid"></div>
+        </div>
+
+        <!-- Active Group Inspector & 5-Stage Fine-Tune -->
+        <div id="pg-group-inspector" class="pg-sec"></div>
+
+        <!-- Agent Export -->
+        <div class="pg-sec">
+          <div class="pg-sec-head"><span>Export for Agent</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button id="btn-copy-agent-spec" class="whitehot-btn" style="padding:6px 8px;font-size:11px;">Copy Agent Spec</button>
+            <button id="btn-dl-proof-html" class="forge-btn" style="padding:6px 8px;font-size:11px;">Download Proof HTML</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================================================================
+         RIGHT PLAYGROUND STAGE (Standalone · Next To · Overlapped)
+         =================================================================== -->
+    <div id="pg-stage-area">
+      <div id="pg-topbar" class="basalt-slab">
+        <div class="pg-bar-group">
+          <span class="pg-bar-lbl">Arena</span>
+          <button class="forge-btn pg-mini-btn forge-btn-active" data-arena-mode="all">All 3</button>
+          <button class="forge-btn pg-mini-btn" data-arena-mode="standalone">Standalone</button>
+          <button class="forge-btn pg-mini-btn" data-arena-mode="adjacent">Next To</button>
+          <button class="forge-btn pg-mini-btn" data-arena-mode="overlapped">Overlapped</button>
+        </div>
+
+        <div class="pg-bar-group">
+          <span class="pg-bar-lbl">Width</span>
+          <button class="forge-btn pg-mini-btn forge-btn-active" data-vp="full">Full</button>
+          <button class="forge-btn pg-mini-btn" data-vp="desktop">1120px</button>
+          <button class="forge-btn pg-mini-btn" data-vp="tablet">820px</button>
+          <button class="forge-btn pg-mini-btn" data-vp="mobile">430px</button>
+          <button id="btn-inspect" class="forge-btn pg-mini-btn">Inspect</button>
+          <span id="pg-inspect-out" class="pg-inspect-bar is-hidden">Hover element to inspect</span>
+        </div>
+      </div>
+
+      <div id="pg-viewport">
+        <div id="pg-stage" class="pg-stage" data-cf-intent="background">
+          <canvas id="cf-canvas-bg" class="cf-canvas-bg" aria-hidden="true"></canvas>
+
+          <div class="pg-stage-inner">
+
+            <!-- ===========================================================
+                 ARENA 1: STANDALONE (Isolated on Background)
+                 =========================================================== -->
+            <section class="arena-section" data-arena="standalone">
+              <div class="arena-heading">
+                <h2>1 · Standalone</h2>
+                <span>Each group isolated on the Background — click any element to select &amp; paint its group</span>
+              </div>
+
+              <div class="arena-block">
+                <div class="arena-label"><span>Header</span><span>Chrome</span></div>
+                <header class="el-header" data-cf-intent="header" data-cf-corners="0,0,0,0">
+                  <strong>Studio Workspace</strong>
+                  <div class="arena-btn-row">
+                    <span class="el-meta">Overview · Specs · Export</span>
+                    <button class="ui-btn ui-btn-solid" data-cf-intent="button">Publish</button>
+                  </div>
+                </header>
+              </div>
+
+              <div class="arena-block">
+                <div class="arena-label"><span>Secondary Header</span><span>Sub-navigation &amp; Filter Strip</span></div>
+                <div class="el-subheader" data-cf-intent="subheader" data-cf-corners="0,0,0,0">
+                  <span>All Items · Active · Archived</span>
+                  <span>Sorted by Contrast</span>
+                </div>
+              </div>
+
+              <div class="arena-block">
+                <div class="arena-label"><span>Non-tile</span><span>Bare content directly on Background (no box required)</span></div>
+                <div class="el-nontile" data-cf-intent="non-tile">
+                  <h3 class="el-title" style="font-size:18px;">Editorial Heading on Open Ground</h3>
+                  <p class="el-copy">Not every section belongs in a framed tile. Open headings, body copy, and quiet metadata rely on direct Background/Ink contrast so framed Panels and Cards stand apart cleanly.</p>
+                  <div class="el-rule"></div>
+                </div>
+              </div>
+
+              <div class="arena-grid-3">
+                <div class="arena-block">
+                  <div class="arena-label"><span>Panel</span><span>Primary Work Surface</span></div>
+                  <div class="el-panel" data-cf-intent="panel">
+                    <h4 class="el-title">Structural Panel</h4>
+                    <p class="el-copy">Holds primary workspace content, editors, or forms with full safe inset clearance.</p>
+                  </div>
+                </div>
+
+                <div class="arena-block">
+                  <div class="arena-label"><span>Tile</span><span>Compact Modular Block</span></div>
+                  <div class="el-tile" data-cf-intent="tile">
+                    <span class="el-meta">Contrast Ratio</span>
+                    <p class="el-big">12.4:1</p>
+                    <span class="el-tag is-ok">WCAG AAA</span>
+                  </div>
+                </div>
+
+                <div class="arena-block">
+                  <div class="arena-label"><span>Card</span><span>Elevated Content Object</span></div>
+                  <div class="el-card" data-cf-intent="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <h4 class="el-title">Surface Card</h4>
+                      <span class="el-tag">v2</span>
+                    </div>
+                    <p class="el-copy">Distinct self-contained item separated from background and panels.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="arena-grid-2">
+                <div class="arena-block">
+                  <div class="arena-label"><span>Buttons</span><span>Compact Interactive Triggers</span></div>
+                  <div class="arena-btn-row">
+                    <button class="ui-btn ui-btn-solid" data-cf-intent="button">Primary Action</button>
+                    <button class="ui-btn" data-cf-intent="button">Secondary</button>
+                    <button class="ui-btn" data-cf-intent="button" data-state="focus">Focused</button>
+                    <button class="ui-btn" data-cf-intent="button" data-state="error">Destructive</button>
+                  </div>
+                </div>
+
+                <div class="arena-block">
+                  <div class="arena-label"><span>Drawer</span><span>Side Sheet / Navigation</span></div>
+                  <aside class="el-drawer" data-cf-intent="drawer">
+                    <strong style="font-size:12.5px;">Navigation Drawer</strong>
+                    <span class="el-copy">Workspace · Components · Tokens · History</span>
+                  </aside>
+                </div>
+              </div>
+
+              <div class="arena-grid-2">
+                <div class="arena-block">
+                  <div class="arena-label"><span>Alert</span><span>High-Salience Callout</span></div>
+                  <div class="el-alert" data-cf-intent="alert">
+                    <strong style="font-size:12.5px;">Contrast Verification Notice</strong>
+                    <p class="el-copy">Alerts must remain immediately distinguishable from passive panels and background.</p>
+                  </div>
+                </div>
+
+                <div class="arena-block">
+                  <div class="arena-label"><span>Toast</span><span>Transient Notification</span></div>
+                  <div class="el-toast" data-cf-intent="toast">
+                    <span>Theme recipe applied to active group.</span>
+                    <span class="el-tag is-ok">OK</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="arena-block">
+                <div class="arena-label"><span>Footer</span><span>Bottom Status Bar</span></div>
+                <footer class="el-footer" data-cf-intent="footer" data-cf-corners="0,0,0,0">
+                  <span>Status: Ready</span>
+                  <span>ChromaForge UI Playground</span>
+                </footer>
+              </div>
+            </section>
+
+            <!-- ===========================================================
+                 ARENA 2: NEXT TO (Adjacent / Parallel Section Separation)
+                 =========================================================== -->
+            <section class="arena-section" data-arena="adjacent">
+              <div class="arena-heading">
+                <h2>2 · Next To (Adjacent &amp; Parallel)</h2>
+                <span>Tests figure-ground separation between neighbors &amp; verifies shadows never paint over parallel siblings</span>
+              </div>
+
+              <div class="arena-block">
+                <div class="arena-label"><span>Header stacked directly over Secondary Header</span></div>
+                <div class="arena-stack" style="display:flex;flex-direction:column;gap:0;">
+                  <header class="el-header" data-cf-intent="header" data-cf-corners="0,0,0,0">
+                    <strong>App Bar</strong>
+                    <span class="el-meta">Primary Navigation</span>
+                  </header>
+                  <div class="el-subheader" data-cf-intent="subheader" data-cf-corners="0,0,0,0">
+                    <span>Filter: All · Painted · Bare</span>
+                    <span>3 Active Zones</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="arena-block">
+                <div class="arena-label"><span>Drawer · next to · Non-tile · next to · Panel</span></div>
+                <div class="arena-adj-row">
+                  <aside class="el-drawer" data-cf-intent="drawer">
+                    <strong style="font-size:12.5px;">Side Drawer</strong>
+                    <p class="el-copy">Docked rail contrasting cleanly against open ground.</p>
+                  </aside>
+                  <div class="el-nontile" data-cf-intent="non-tile">
+                    <h4 class="el-title">Non-tile Column</h4>
+                    <p class="el-copy">Quiet open content sitting straight on Background so the Drawer on the left and Panel on the right read instantly without box fatigue.</p>
+                  </div>
+                  <div class="el-panel" data-cf-intent="panel">
+                    <h4 class="el-title">Adjacent Panel</h4>
+                    <p class="el-copy">Framed work surface sitting directly beside open ground.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="arena-block">
+                <div class="arena-label"><span>Parallel Tiles (3 side-by-side — zero shadow bleed)</span></div>
+                <div class="arena-grid-3">
+                  <div class="el-tile" data-cf-intent="tile">
+                    <span class="el-meta">Tile A</span>
+                    <p class="el-big">94%</p>
+                    <p class="el-copy">Parallel sibling left</p>
+                  </div>
+                  <div class="el-tile" data-cf-intent="tile">
+                    <span class="el-meta">Tile B</span>
+                    <p class="el-big">12.1</p>
+                    <p class="el-copy">Parallel sibling center</p>
+                  </div>
+                  <div class="el-tile" data-cf-intent="tile">
+                    <span class="el-meta">Tile C</span>
+                    <p class="el-big">0px</p>
+                    <p class="el-copy">Parallel sibling right</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="arena-block">
+                <div class="arena-label"><span>Parallel Cards &amp; Parallel Buttons</span></div>
+                <div class="arena-grid-2">
+                  <div class="el-card" data-cf-intent="card">
+                    <h4 class="el-title">Parallel Card Left</h4>
+                    <p class="el-copy">Verify edge shaping, double/bevel borders, and exterior shadow remain strictly outside the neighboring card.</p>
+                    <div class="arena-btn-row">
+                      <button class="ui-btn ui-btn-solid" data-cf-intent="button">Confirm</button>
+                      <button class="ui-btn" data-cf-intent="button">Cancel</button>
+                    </div>
+                  </div>
+                  <div class="el-card" data-cf-intent="card">
+                    <h4 class="el-title">Parallel Card Right</h4>
+                    <p class="el-copy">Adjacent cards share identical height and rhythm without shadows overlapping each other.</p>
+                    <div class="arena-btn-row">
+                      <button class="ui-btn" data-cf-intent="button">Inspect</button>
+                      <button class="ui-btn" data-cf-intent="button">Share</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ===========================================================
+                 ARENA 3: OVERLAPPED (Layered Depth & Nesting)
+                 =========================================================== -->
+            <section class="arena-section" data-arena="overlapped">
+              <div class="arena-heading">
+                <h2>3 · Overlapped (Layered Depth)</h2>
+                <span>Tests nesting (Card inside Panel), exterior shadow coupling, and floating overlays (Alert, Drawer, Toast)</span>
+              </div>
+
+              <div class="arena-grid-2">
+                <!-- Nested Card + Buttons inside Panel -->
+                <div class="arena-block">
+                  <div class="arena-label"><span>Card + Buttons nested inside Panel</span></div>
+                  <div class="el-panel" data-cf-intent="panel">
+                    <h4 class="el-title">Outer Panel Surface</h4>
+                    <div class="arena-nested-row" style="display:flex;flex-direction:column;gap:12px;">
+                      <div class="el-card" data-cf-intent="card">
+                        <h4 class="el-title">Nested Card Inside Panel</h4>
+                        <p class="el-copy">Tests two-level contrast and shape-following shadow over textured panel ground.</p>
+                        <div class="arena-btn-row">
+                          <button class="ui-btn ui-btn-solid" data-cf-intent="button">Save</button>
+                          <button class="ui-btn" data-cf-intent="button">Preview</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Alert Dialog overlapping Panel -->
+                <div class="arena-block">
+                  <div class="arena-label"><span>Alert overlapping Panel</span></div>
+                  <div class="overlap-scene">
+                    <div class="el-panel overlap-base" data-cf-intent="panel">
+                      <h4 class="el-title">Underlying Panel</h4>
+                      <p class="el-copy">Partially occluded workspace behind an elevated Alert.</p>
+                    </div>
+                    <div class="el-alert overlap-top-right" data-cf-intent="alert">
+                      <strong style="font-size:13px;">Elevated Alert</strong>
+                      <p class="el-copy">Shadow follows exact shape and separates cleanly from the panel beneath.</p>
+                      <div class="arena-btn-row" style="justify-content:flex-end;">
+                        <button class="ui-btn" data-cf-intent="button">Dismiss</button>
+                        <button class="ui-btn ui-btn-solid" data-cf-intent="button">Confirm</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="arena-grid-2">
+                <!-- Drawer overlapping Panel + Non-tile -->
+                <div class="arena-block">
+                  <div class="arena-label"><span>Drawer sliding over Panel</span></div>
+                  <div class="overlap-scene">
+                    <div class="el-panel overlap-base" data-cf-intent="panel">
+                      <h4 class="el-title">Workspace Surface</h4>
+                      <p class="el-copy">Tests Drawer elevation and edge separation when sliding over active content.</p>
+                    </div>
+                    <aside class="el-drawer overlap-drawer-over" data-cf-intent="drawer">
+                      <strong style="font-size:12.5px;">Overlay Drawer</strong>
+                      <p class="el-copy">Elevated drawer overlapping panel surface cleanly.</p>
+                      <button class="ui-btn ui-btn-solid" data-cf-intent="button">Apply</button>
+                    </aside>
+                  </div>
+                </div>
+
+                <!-- Toast floating over Card -->
+                <div class="arena-block">
+                  <div class="arena-label"><span>Toast floating over Card</span></div>
+                  <div class="overlap-scene">
+                    <div class="el-card overlap-base" data-cf-intent="card">
+                      <h4 class="el-title">Underlying Card</h4>
+                      <p class="el-copy">Tests transient Toast readability and exterior transparency shadow over a Card.</p>
+                    </div>
+                    <div class="el-toast overlap-bottom-right" data-cf-intent="toast">
+                      <span><strong>Saved:</strong> Group tokens synced.</span>
+                      <span class="el-tag is-ok">Done</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clipboard Paste Fallback Modal -->
+  <div id="pg-paste-modal" class="pg-modal-dim is-hidden">
+    <div class="pg-modal-box basalt-slab">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <strong id="pg-paste-title" style="font-size:13px;">Paste Studio Export</strong>
+        <button id="btn-paste-close" class="forge-btn pg-mini-btn">Close</button>
+      </div>
+      <span id="pg-paste-hint" style="font-size:11px;color:var(--cinder);">Paste JSON, HEX array, or CSS variables copied from Palette Studio or Material Studio.</span>
+      <textarea id="pg-paste-ta" class="pg-paste-ta" placeholder="Paste clipboard text here (Ctrl+V)..."></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:6px;">
+        <button id="btn-paste-cancel" class="forge-btn pg-mini-btn">Cancel</button>
+        <button id="btn-paste-apply" class="whitehot-btn pg-mini-btn">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pg-toast" class="pg-toast">Ready</div>
+
+  <script type="module">
+    import { bootPlayground } from "./playground/playground.js";
+    bootPlayground();
+  </script>
+</body>
+</html>

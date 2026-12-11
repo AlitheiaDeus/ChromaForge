@@ -270,12 +270,11 @@
     <div class="rail-head basalt-slab">
       <div class="rail-head-top">
         <div style="display:flex;gap:5px;">
-          <a class="back-link forge-btn" href="chromaforge_skeleton_studio.html">← Skeleton</a>
-          <a class="back-link forge-btn" href="chromaforge_palette_studio.html">Palette</a>
+          <a class="back-link forge-btn" href="chromaforge_palette_studio.html">Palette Lab ↗</a>
         </div>
         <span id="mat-count-pill" class="count-pill mono">39 Items</span>
       </div>
-      <h1 class="rail-title">ChromaForge Material Studio</h1>
+      <h1 class="rail-title">ChromaForge Material &amp; Shape Lab</h1>
     </div>
 
     <div class="rail-filters">
@@ -285,9 +284,40 @@
     <div id="mat-list" class="mat-list"></div>
 
     <div class="rail-controls">
-      <div id="tray-colors-wrap">
-        <div class="ctrl-label"><span>Shared Tray Colors</span><span class="ctrl-val" style="font-size:10px;opacity:0.75;">Click: Base · Shift: Accent</span></div>
-        <div id="tray-swatches" class="tray-swatches"></div>
+      <div class="two-col">
+        <div>
+          <div class="ctrl-label"><span>Shape</span><span id="val-shape-contour" class="ctrl-val mono">45%</span></div>
+          <select id="sel-shape" class="slot-select" style="width:100%;">
+            <option value="rounded" selected>Rounded</option>
+            <option value="superellipse">Superellipse</option>
+            <option value="chamfer">45° Chamfer</option>
+            <option value="notched-tab">Notched Tab</option>
+            <option value="pill">Pill / Stadium</option>
+            <option value="organic-cut">Organic Cut</option>
+            <option value="sharp">Crisp Square</option>
+          </select>
+        </div>
+        <div>
+          <div class="ctrl-label"><span>Border</span><span id="val-mat-edge" class="ctrl-val" style="font-size:9.5px;">Auto</span></div>
+          <select id="sel-border" class="slot-select" style="width:100%;">
+            <option value="thin" selected>Thin</option>
+            <option value="none">None</option>
+            <option value="bold">Bold</option>
+            <option value="double">Double</option>
+            <option value="glow">Glow</option>
+            <option value="bevel">Bevel</option>
+            <option value="dashed">Dashed</option>
+          </select>
+        </div>
+      </div>
+      <div class="two-col" style="align-items:center;">
+        <div>
+          <input id="rng-shape-contour" class="forge-slider" type="range" min="0" max="1" step="0.05" value="0.45" title="Shape Contour" />
+        </div>
+        <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ash);cursor:pointer;">
+          <input id="cb-mat-edge" type="checkbox" checked style="accent-color:var(--magma);" />
+          <span>Material Edge</span>
+        </label>
       </div>
       <div>
         <div class="ctrl-label"><span>Finishes</span><span id="finish-label" class="ctrl-val"></span></div>
@@ -342,17 +372,7 @@
         <h2 id="active-title" class="banner-title">Carbon Fibre</h2>
       </div>
       <div class="banner-actions">
-        <select id="sel-skeleton-slot" class="slot-select" title="Target Skeleton UI Slot">
-          <option value="surface">Slot: Surface</option>
-          <option value="canvas">Slot: Canvas</option>
-          <option value="elevated">Slot: Elevated</option>
-          <option value="rail">Slot: Rail</option>
-          <option value="dock">Slot: Dock</option>
-          <option value="overlay">Slot: Overlay</option>
-          <option value="shadow">Slot: Shadow</option>
-        </select>
-        <button id="btn-toss-mat-tray" class="forge-btn" style="padding:5px 10px;font-size:11px;" title="Add tuned material to Shared ChromaForge Tray">+ Tray</button>
-        <button id="btn-apply-skeleton" class="whitehot-btn" style="padding:5px 11px;font-size:11px;" title="Apply directly to Skeleton Studio slot">Apply to Skeleton ↗</button>
+        <button id="btn-copy-recipe-json" class="whitehot-btn" style="padding:5px 11px;font-size:11px;" title="Copy complete Material + Shape + Border + Shadow JSON to clipboard">Copy Recipe JSON</button>
         <button id="btn-copy-colors" class="forge-btn" style="padding:5px 10px;font-size:11px;">Copy Colors</button>
         <button id="btn-open-export" class="forge-btn" style="padding:5px 10px;font-size:11px;">Export Code / PNG</button>
       </div>
@@ -416,11 +436,12 @@
           </div>
         </div>
         <div class="mat-wrap draggable-card" id="draggable-card">
-          <canvas class="shadow-canvas" id="shadow-sample"></canvas>
-          <div class="mat-host sample-card" id="host-sample">
+          <canvas class="shadow-canvas" id="shadow-sample" style="inset:-36px;width:calc(100% + 72px);height:calc(100% + 72px);"></canvas>
+          <div class="mat-host sample-card" id="host-sample" style="border:none;border-radius:0;background:transparent;">
             <canvas class="mat-canvas" id="canvas-sample"></canvas>
             <div class="mat-content"></div>
           </div>
+          <svg id="border-sample" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:5;"></svg>
         </div>
       </div>
     </div>
@@ -449,12 +470,20 @@
   <script type="module">
     import { CATEGORIES, MATERIALS } from "./materials/index.js";
     import { hashSeed, pickSafeInk, resolveOrientation } from "./materials/lib.js";
-    import { loadKit, updateKit, tossMaterialToTray, subscribeKit } from "./shared/kit-store.js";
+    import { SHAPE_DEFS, buildShapeContour } from "./generators/shape.js";
+    import { applyMaterialEdgeEffects, getMaterialEdgeProfile } from "./generators/material.js";
+    import { BORDER_STYLES, renderBorderSvg } from "./generators/border.js";
+    import { renderShadowCanvas } from "./generators/shadow.js";
+    import { serializeMaterialClipboard } from "./shared/material-api.js";
 
       const state = {
         cat: "Materials",
         matId: "carbon-fibre",
         shadowId: "none",
+        shapeId: "rounded",
+        shapeContour: 0.45,
+        matEdgeEnabled: true,
+        borderStyle: "thin",
         finishIdx: 0,
         patternIdx: 0,
         c1: "#141820",
@@ -659,11 +688,11 @@
 
         if (shadowCanvas) {
           const sdpr = window.devicePixelRatio || 1;
-          shadowCanvas.width = Math.round((w + 68) * sdpr);
-          shadowCanvas.height = Math.round((h + 68) * sdpr);
+          shadowCanvas.width = Math.round((w + 72) * sdpr);
+          shadowCanvas.height = Math.round((h + 72) * sdpr);
           const sctx = shadowCanvas.getContext("2d");
           sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
-          sctx.clearRect(0, 0, w + 68, h + 68);
+          sctx.clearRect(0, 0, w + 72, h + 72);
         }
 
         const rotOverride = matState.rotMode === "auto" ? "auto" : String(matState.rotDeg);
@@ -675,13 +704,52 @@
           siblingIndex,
           siblingCount: 1
         };
+
+        // 5-Stage Geometry: Size + Shape + Material Edge -> Clip Whole Texture -> Vector Border -> Exterior Shadow
+        const shapeRes = buildShapeContour("card", w, h, state.shapeId, state.shapeContour, specCtx.seed, [true, true, true, true]);
+        const edgeRes = applyMaterialEdgeEffects(
+          shapeRes.points,
+          w,
+          h,
+          mat.id,
+          state.matEdgeEnabled,
+          0.7,
+          specCtx.seed,
+          "card",
+          [true, true, true, true]
+        );
+        const edgeBadge = document.getElementById("val-mat-edge");
+        if (edgeBadge) edgeBadge.textContent = state.matEdgeEnabled ? getMaterialEdgeProfile(mat.id).label : "Off";
+
+        ctx.save();
+        ctx.clip(new Path2D(edgeRes.svgPathD));
         mat.render(ctx, w, h, matState, specCtx, host, null);
+        ctx.restore();
+
+        const borderSvg = document.getElementById("border-sample");
+        if (borderSvg) {
+          const roles = {
+            bgSurface: matState.c1,
+            borderColor: matState.c2,
+            borderStrong: matState.c2,
+            accentColor: matState.c2,
+            statusError: "#ef4444",
+          };
+          renderBorderSvg(borderSvg, w, h, edgeRes.points, edgeRes.svgPathD, { style: state.borderStyle, width: 1.5 }, roles, {});
+        }
 
         const shad = activeShadow();
-        if (shad) {
-          const shadState = buildLayerState(shad);
-          const sSpecCtx = { ...specCtx, role: "card" };
-          renderShadowLayer(shad, shadState, shadowCanvas, w, h, sSpecCtx, host, ctx);
+        if (shadowCanvas) {
+          if (shad) {
+            const roles = {
+              inkPrimary: "#0a0808",
+              accentColor: matState.c2,
+            };
+            renderShadowCanvas(shadowCanvas, w, h, edgeRes.svgPathD, { id: shad.id, elevation: 0.65 }, roles, state.stage === "dark" ? "dark" : "light", "card");
+          } else {
+            const sctx = shadowCanvas.getContext("2d");
+            sctx.clearRect(0, 0, shadowCanvas.width, shadowCanvas.height);
+          }
         }
       }
 
@@ -1201,14 +1269,13 @@
       }
 
       // =========================================================================
-      // 9. SHARED THEME KIT & TRAY INTEGRATION
+      // 9. SHAPE CONTROLS & STANDALONE RECIPE CLIPBOARD EXPORT
       // =========================================================================
       function buildCurrentRecipe() {
-        const mat = activeMaterial();
+        const mat = activeBaseMaterial();
         return {
           id: mat.id,
           name: mat.name,
-          cat: mat.cat,
           patternIdx: state.patternIdx,
           c1: state.c1,
           c2: state.c2,
@@ -1225,75 +1292,62 @@
             rotDeg: state.rotDeg,
             seed: state.seed,
           },
+          shape: { id: state.shapeId, contour: state.shapeContour },
+          materialEdges: { enabled: state.matEdgeEnabled, intensity: 0.7 },
+          border: { style: state.borderStyle, width: 1.5 },
+          shadow: { id: state.shadowId || "soft-elevation", elevation: 0.6 },
         };
       }
 
-      function renderSharedTrayColors(kit) {
-        const el = document.getElementById("tray-swatches");
-        if (!el) return;
-        const pool = [
-          ...(kit?.active?.palette?.swatches || []),
-          ...(kit?.tray?.colors || []),
-        ].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 14);
-        el.innerHTML = pool.map((hex) => `
-          <button type="button" class="tray-swatch" style="background:${hex};" data-hex="${hex}" title="${hex} (Click: Base · Shift: Accent)"></button>
-        `).join("");
-        el.querySelectorAll(".tray-swatch").forEach((btn) => {
-          btn.addEventListener("click", (e) => {
-            const hex = btn.dataset.hex;
-            const mat = activeMaterial();
-            const cf = getCustomFinish(mat);
-            if (e.shiftKey) {
-              cf.c2 = hex;
-              state.c2 = hex;
-            } else {
-              cf.c1 = hex;
-              state.c1 = hex;
-            }
-            state.finishIdx = -1;
-            saveCustomFinishes();
-            saveMaterialFinish(cutKey(), -1);
-            renderFinishes();
-            renderAll();
-            showToast(`${e.shiftKey ? "Accent" : "Base"} → ${hex}`);
-          });
-        });
+      // Populate Shape & Border selectors dynamically from generators/shape.js & generators/border.js
+      const selShapeEl = document.getElementById("sel-shape");
+      if (selShapeEl) {
+        const shapeEntries = Object.values(SHAPE_DEFS).filter((s) => s.id !== "flush");
+        selShapeEl.innerHTML = shapeEntries
+          .map((s) => `<option value="${s.id}" ${s.id === state.shapeId ? "selected" : ""}>${s.label}</option>`)
+          .join("");
+      }
+      const selBorderEl = document.getElementById("sel-border");
+      if (selBorderEl) {
+        selBorderEl.innerHTML = BORDER_STYLES
+          .map((b) => `<option value="${b.id}" ${b.id === state.borderStyle ? "selected" : ""}>${b.label}</option>`)
+          .join("");
       }
 
-      document.getElementById("btn-toss-mat-tray")?.addEventListener("click", async () => {
-        const recipe = buildCurrentRecipe();
-        if (recipe.cat === "Shadows") {
-          await updateKit((kit) => {
-            kit.active.shadow = { id: recipe.id };
-            return kit;
-          });
-          showToast(`Shadow "${recipe.name}" set on Skeleton Kit`);
-          return;
-        }
-        await tossMaterialToTray(recipe);
-        showToast(`Tossed "${recipe.name}" to Shared Tray`);
+      document.getElementById("sel-shape")?.addEventListener("change", (e) => {
+        state.shapeId = e.target.value;
+        renderAll();
+      });
+      document.getElementById("sel-border")?.addEventListener("change", (e) => {
+        state.borderStyle = e.target.value;
+        renderAll();
+      });
+      document.getElementById("rng-shape-contour")?.addEventListener("input", (e) => {
+        state.shapeContour = Number(e.target.value);
+        const out = document.getElementById("val-shape-contour");
+        if (out) out.textContent = `${Math.round(state.shapeContour * 100)}%`;
+        scheduleRender();
+      });
+      document.getElementById("cb-mat-edge")?.addEventListener("change", (e) => {
+        state.matEdgeEnabled = e.target.checked;
+        renderAll();
       });
 
-      document.getElementById("btn-apply-skeleton")?.addEventListener("click", async () => {
-        const slot = document.getElementById("sel-skeleton-slot")?.value || "surface";
-        const recipe = buildCurrentRecipe();
-        if (slot === "shadow" || recipe.cat === "Shadows") {
-          await updateKit((kit) => {
-            kit.active.shadow = { id: recipe.id };
-            return kit;
-          });
-        } else {
-          await tossMaterialToTray(recipe);
-          await updateKit((kit) => {
-            kit.active.surfaces[slot] = recipe;
-            return kit;
-          });
+      document.getElementById("btn-copy-recipe-json")?.addEventListener("click", async () => {
+        const json = serializeMaterialClipboard(buildCurrentRecipe());
+        try {
+          await navigator.clipboard.writeText(json);
+          showToast(`Copied "${activeBaseMaterial().name}" Recipe JSON`);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = json;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast(`Copied "${activeBaseMaterial().name}" Recipe JSON`);
         }
-        window.location.href = "chromaforge_skeleton_studio.html";
       });
-
-      subscribeKit((kit) => renderSharedTrayColors(kit));
-      loadKit().then((kit) => renderSharedTrayColors(kit));
   </script>
 </body>
 </html>

@@ -4,8 +4,7 @@
  * into live CSS custom properties on :root and computes WCAG contrast diagnostics.
  */
 import { contrastRatio } from "../shared/color-roles.js";
-import { computeEdgeStyleCss } from "../shared/edge-styles.js";
-import { bakeMaterialToDataUrl, shadowRecipeToCss } from "../shared/material-baker.js";
+import { shadowRecipeToCss } from "../shared/material-baker.js";
 
 const SLOT_BG_ROLE = {
   canvas: "bgCanvas",
@@ -16,15 +15,18 @@ const SLOT_BG_ROLE = {
   overlay: "bgSurface",
 };
 
+export function gradeContrast(ratio) {
+  return ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA18" : "LOW";
+}
+
 export function computeContrastSummary(roles) {
   const surfaceInk = contrastRatio(roles.bgSurface, roles.inkPrimary);
   const canvasInk = contrastRatio(roles.bgCanvas, roles.inkPrimary);
   const accentInk = contrastRatio(roles.accentColor, roles.accentInk);
-  const badge = (ratio) => (ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA18" : "LOW");
   return {
-    surfaceInk: { ratio: surfaceInk, grade: badge(surfaceInk) },
-    canvasInk: { ratio: canvasInk, grade: badge(canvasInk) },
-    accentInk: { ratio: accentInk, grade: badge(accentInk) },
+    surfaceInk: { ratio: surfaceInk, grade: gradeContrast(surfaceInk) },
+    canvasInk: { ratio: canvasInk, grade: gradeContrast(canvasInk) },
+    accentInk: { ratio: accentInk, grade: gradeContrast(accentInk) },
   };
 }
 
@@ -63,53 +65,49 @@ export function applyKitToDocument(kit, studio) {
     "--specular-edge": base === "dark" ? "rgba(255, 255, 255, 0.09)" : "rgba(255, 255, 255, 0.65)",
   };
 
-  // 2. Surface Material Textures
+  // 2. Surface Material Textures — Whole-space non-tiling canvases handle all tagged surfaces
+  // (No 256x256 CSS background-image tiling)
   const bakedSlots = {};
   const surfaces = kit.active.surfaces || {};
   for (const slot of ["canvas", "surface", "elevated", "rail", "dock", "overlay"]) {
     const recipe = surfaces[slot];
-    const bgHex = roles[SLOT_BG_ROLE[slot]] || roles.bgSurface;
-    if (recipe && recipe.id && recipe.id !== "none") {
-      const baked = bakeMaterialToDataUrl(recipe, bgHex, 256);
-      bakedSlots[slot] = baked;
-      roleVars[`--tex-${slot}`] = baked.cssImage;
-    } else {
-      bakedSlots[slot] = { cssImage: "none", name: "None" };
-      roleVars[`--tex-${slot}`] = "none";
-    }
+    bakedSlots[slot] = {
+      cssImage: "none",
+      name: recipe?.name || "None",
+      id: recipe?.id || "none",
+      bgHex: roles[SLOT_BG_ROLE[slot]] || roles.bgSurface,
+    };
+    roleVars[`--tex-${slot}`] = "none";
   }
-  roleVars["--tex-size"] = "256px 256px";
+  roleVars["--tex-size"] = "100% 100%";
 
-  // 3. Shadows
+  // 3. Shadows (Fallback tokens for transient menus/toasts; SurfaceEngine renders shape-following shadows)
   const shadows = shadowRecipeToCss(kit.active.shadow, roles.accentColor, base);
   roleVars["--shadow-sm"] = shadows.sm;
   roleVars["--shadow-md"] = shadows.md;
   roleVars["--shadow-lg"] = shadows.lg;
 
-  // 4. Holistic Edge Style
-  const edgeCfg = kit.active.edge || { id: "clean-default", contour: 0.5, seed: 42, targets: {} };
-  const edgeCss = computeEdgeStyleCss(edgeCfg.id, edgeCfg.contour, edgeCfg.seed, edgeCfg.targets);
-  document.body.setAttribute("data-edge-style", edgeCss.id);
+  // 4. Geometry & Border Tokens (SurfaceEngine renders shape contours & vector borders per intent)
+  const borderW = kit.active.border?.style === "none" ? 0 : Number(kit.active.border?.width ?? 1.25);
+  document.body.setAttribute("data-edge-style", "surface-engine");
 
-  roleVars["--shape-tile"] = edgeCss.tileClip;
-  roleVars["--shape-btn"] = edgeCss.btnClip;
-  roleVars["--shape-overlay"] = edgeCss.overlayClip;
-  roleVars["--shape-dock"] = edgeCss.dockClip;
-  roleVars["--shape-tile-inner"] = edgeCss.tileClipInner || edgeCss.tileClip;
-  roleVars["--shape-btn-inner"] = edgeCss.btnClipInner || edgeCss.btnClip;
-  roleVars["--shape-overlay-inner"] = edgeCss.overlayClipInner || edgeCss.overlayClip;
-  roleVars["--shape-dock-inner"] = edgeCss.dockClipInner || edgeCss.dockClip;
-  roleVars["--edge-shadow"] = edgeCss.edgeShadow;
-  roleVars["--bevel-light"] = edgeCss.bevelLight;
-  roleVars["--bevel-dark"] = edgeCss.bevelDark;
-  roleVars["--radius-sm"] = edgeCss.radiusSm;
-  roleVars["--radius-md"] = edgeCss.radiusMd;
-  roleVars["--radius-lg"] = edgeCss.radiusLg;
-  roleVars["--border-w"] = edgeCss.borderW;
+  roleVars["--shape-tile"] = "none";
+  roleVars["--shape-btn"] = "none";
+  roleVars["--shape-overlay"] = "none";
+  roleVars["--shape-dock"] = "none";
+  roleVars["--shape-tile-inner"] = "none";
+  roleVars["--shape-btn-inner"] = "none";
+  roleVars["--shape-overlay-inner"] = "none";
+  roleVars["--shape-dock-inner"] = "none";
+  roleVars["--edge-shadow"] = "none";
+  roleVars["--bevel-light"] = "transparent";
+  roleVars["--bevel-dark"] = "transparent";
+  roleVars["--border-w"] = `${borderW}px`;
 
-  if (edgeCss.id === "sleek-neon") {
-    roleVars["--border-color"] = roles.accentColor;
-    roleVars["--border-strong"] = roles.accentColor;
+  if (studio?.geometry) {
+    roleVars["--radius-md"] = `${studio.geometry.radiusMd ?? 6}px`;
+    roleVars["--dock-gap"] = `${studio.geometry.dockGap ?? 14}px`;
+    roleVars["--space-scale"] = String(studio.geometry.spaceScale ?? 1);
   }
 
   for (const [k, v] of Object.entries(roleVars)) {
@@ -119,7 +117,6 @@ export function applyKitToDocument(kit, studio) {
   return {
     vars: roleVars,
     bakedSlots,
-    edgeCss,
     contrast: computeContrastSummary(roles),
   };
 }

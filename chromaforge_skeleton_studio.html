@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChromaForge — Skeleton Studio</title>
+  <title>ChromaForge — UI Playground</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23120E0D'/%3E%3Cpolygon points='16,4 27,13 22,27 10,27 5,13' fill='%23EA580C'/%3E%3Cpolygon points='16,7 23,14 19,24 13,24 9,14' fill='%23FEF08A'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="chromaforge_theme.css" />
 
   <!-- =====================================================================
        SECTION 1: THEME TOKENS (Exported as #theme-tokens)
@@ -78,7 +82,7 @@
 
       /* Typography */
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --text-xs: 11px;
       --text-sm: 12px;
       --text-md: 13px;
@@ -89,7 +93,7 @@
       --header-h: 46px;
       --subheader-h: 36px;
       --footer-h: 30px;
-      --sidebar-w: 210px;
+      --sidebar-w: 184px;
       --inspector-w: 220px;
       --push-drawer-w: 240px;
     }
@@ -132,6 +136,88 @@
       background-size: var(--tex-size);
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
+    }
+
+    .stage-shell {
+      font-family: var(--font-sans);
+      font-size: var(--text-md);
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 5-Stage Surface Engine Layers & Non-Overlapping Sibling Isolation */
+    .cf-canvas-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    .cf-layer {
+      position: absolute;
+      pointer-events: none;
+      display: block;
+    }
+    .cf-shadow-canvas {
+      inset: -36px;
+      width: calc(100% + 72px);
+      height: calc(100% + 72px);
+      z-index: -2;
+    }
+    .cf-surface-canvas {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    .cf-border-svg {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      z-index: 2;
+    }
+
+    .cf-host.cf-managed {
+      position: relative;
+      overflow: visible !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+    }
+    .cf-host.cf-managed[data-cf-intent="button"]:not([disabled]):hover,
+    .cf-host.cf-managed[data-cf-intent="button"][data-state="hover"] {
+      filter: brightness(0.94);
+    }
+    [data-base="dark"] .cf-host.cf-managed[data-cf-intent="button"]:not([disabled]):hover,
+    [data-base="dark"] .cf-host.cf-managed[data-cf-intent="button"][data-state="hover"] {
+      filter: brightness(1.14);
+    }
+    .cf-host.cf-managed[data-cf-intent="button"]:not([disabled]):active,
+    .cf-host.cf-managed[data-cf-intent="button"][data-state="active"] {
+      transform: translateY(1px);
+      filter: brightness(0.90);
+    }
+
+    /* Sibling-level isolation so shadows NEVER paint over parallel siblings */
+    .app-view,
+    .app-form-grid,
+    .states-strip,
+    .row,
+    .header-triggers,
+    .ui-trigger-bar,
+    .app-pane-head,
+    .app-editor-pane,
+    .app-metric,
+    .app-section-head {
+      isolation: isolate;
+      position: relative;
     }
 
     /* Shell Surfaces */
@@ -203,7 +289,7 @@
       border-bottom: var(--border-w) solid var(--border-color);
     }
 
-    .ui-tile {
+    .ui-tile, .ui-panel {
       background-color: var(--bg-surface);
       background-image: var(--tex-surface);
       background-size: var(--tex-size);
@@ -245,18 +331,14 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 6px 11px;
+      padding: calc(6px + var(--cf-inset-t, 0px)) calc(11px + var(--cf-inset-r, 0px)) calc(6px + var(--cf-inset-b, 0px)) calc(11px + var(--cf-inset-l, 0px));
       font-family: var(--font-sans);
       font-size: var(--text-sm);
       font-weight: 500;
       color: var(--ink-primary);
       background-color: var(--bg-surface);
-      background-image: var(--tex-elevated);
-      background-size: var(--tex-size);
       border: var(--border-w) solid var(--border-color);
       border-radius: var(--radius-sm);
-      box-shadow: var(--edge-shadow);
-      clip-path: var(--shape-btn);
       cursor: pointer;
       user-select: none;
     }
@@ -265,7 +347,7 @@
     .ui-btn:focus-visible, .ui-btn[data-state="focus"] { outline: 2px solid var(--accent-color); outline-offset: 1px; }
     .ui-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
     .ui-btn[data-state="hover"] { background-color: var(--bg-hover); border-color: var(--border-strong); }
-    .ui-btn[data-state="selected"] { background-color: var(--accent-color); color: var(--accent-ink); border-color: var(--accent-color); }
+    .ui-btn[data-state="selected"], .ui-btn.is-active { background-color: var(--accent-color); color: var(--accent-ink); border-color: var(--accent-color); }
     .ui-btn[data-state="error"] { border-color: var(--status-error); color: var(--status-error); }
 
     .ui-btn-solid {
@@ -277,21 +359,23 @@
 
     .ui-btn-ghost {
       background-color: transparent;
+      background-image: none;
       border-color: transparent;
     }
     .ui-btn-ghost:hover { background-color: var(--bg-hover); border-color: transparent; }
+    .ui-btn-ghost.is-active { background-color: var(--bg-elevated); color: var(--ink-primary); border-color: var(--border-color); font-weight: 600; }
 
-    .ui-btn-sm { padding: 4px 8px; font-size: var(--text-xs); }
+    .ui-btn-sm { padding: calc(4px + var(--cf-inset-t, 0px)) calc(8px + var(--cf-inset-r, 0px)) calc(4px + var(--cf-inset-b, 0px)) calc(8px + var(--cf-inset-l, 0px)); font-size: var(--text-xs); }
     .ui-btn-icon { width: 28px; height: 28px; padding: 0; }
 
     /* Unclipped diagonal borders for aspect-invariant polygonal edge styles */
-    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-tile, .ui-dock, .ui-overlay-surface, .ui-btn:not(.ui-btn-ghost)) {
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-tile, .ui-panel, .ui-dock, .ui-overlay-surface, .ui-btn:not(.ui-btn-ghost)) {
       position: relative;
       isolation: isolate;
       border: none;
       box-shadow: none;
     }
-    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-tile {
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-tile, .ui-panel) {
       background-color: var(--border-color);
       background-image: none;
     }
@@ -317,7 +401,7 @@
       background-color: var(--status-error);
     }
 
-    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-tile, .ui-dock, .ui-overlay-surface, .ui-btn:not(.ui-btn-ghost))::before {
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-tile, .ui-panel, .ui-dock, .ui-overlay-surface, .ui-btn:not(.ui-btn-ghost))::before {
       content: "";
       position: absolute;
       inset: var(--border-w);
@@ -326,7 +410,7 @@
       background-size: var(--tex-size);
       box-shadow: var(--edge-shadow);
     }
-    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-tile::before {
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-tile, .ui-panel)::before {
       background-color: var(--bg-surface);
       background-image: var(--tex-surface);
       clip-path: var(--shape-tile-inner);
@@ -386,7 +470,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 9px;
+      padding: calc(3px + var(--cf-inset-t, 0px)) calc(9px + var(--cf-inset-r, 0px)) calc(3px + var(--cf-inset-b, 0px)) calc(9px + var(--cf-inset-l, 0px));
       font-size: var(--text-xs);
       border-radius: var(--radius-pill);
       border: var(--border-w) solid var(--border-color);
@@ -419,7 +503,7 @@
     .ui-dropzone {
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius-sm);
-      padding: 12px;
+      padding: 10px;
       text-align: center;
       font-size: var(--text-xs);
       color: var(--ink-muted);
@@ -445,6 +529,7 @@
       background-color: var(--bg-elevated);
       border: var(--border-w) solid var(--border-strong);
       position: relative;
+      flex-shrink: 0;
     }
     .ui-switch-thumb {
       width: 12px;
@@ -492,8 +577,8 @@
     /* Dials & XY Pad */
     .ui-dial { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: ns-resize; user-select: none; touch-action: none; }
     .ui-xy-pad {
-      width: 108px;
-      height: 108px;
+      width: 96px;
+      height: 96px;
       background-color: var(--bg-subtle);
       border: var(--border-w) solid var(--border-color);
       border-radius: var(--radius-sm);
@@ -503,7 +588,7 @@
       background-image:
         linear-gradient(to right, var(--bg-elevated) 1px, transparent 1px),
         linear-gradient(to bottom, var(--bg-elevated) 1px, transparent 1px);
-      background-size: 27px 27px;
+      background-size: 24px 24px;
     }
     .ui-xy-puck {
       width: 12px;
@@ -538,31 +623,33 @@
     }
     .ui-tabs { display: flex; border-bottom: var(--border-w) solid var(--border-color); gap: 2px; }
     .ui-tab {
-      border: none; background: transparent; color: var(--ink-muted); padding: 5px 9px;
+      border: none; background: transparent; color: var(--ink-muted); padding: 6px 10px;
       font-size: var(--text-xs); border-bottom: 2px solid transparent; cursor: pointer;
     }
     .ui-tab.is-active { color: var(--ink-primary); border-bottom-color: var(--accent-color); font-weight: 600; }
     .ui-acc { border: var(--border-w) solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden; }
     .ui-acc-btn {
-      width: 100%; display: flex; justify-content: space-between; padding: 6px 9px;
+      width: 100%; display: flex; justify-content: space-between; padding: 7px 10px;
       background: var(--bg-subtle); border: none; color: var(--ink-primary); font-size: var(--text-xs); font-weight: 600; cursor: pointer;
     }
-    .ui-acc-body { padding: 7px 9px; font-size: var(--text-xs); color: var(--ink-muted); border-top: var(--border-w) solid var(--border-color); }
+    .ui-acc-body { padding: 8px 10px; font-size: var(--text-xs); color: var(--ink-muted); border-top: var(--border-w) solid var(--border-color); }
 
     .ui-split-pane {
-      display: flex; height: 96px; border: var(--border-w) solid var(--border-color);
-      border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-subtle);
+      display: flex; min-height: 320px; border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md); overflow: visible; background: var(--bg-surface);
+      padding: var(--cf-inset-t, 0px) var(--cf-inset-r, 0px) var(--cf-inset-b, 0px) var(--cf-inset-l, 0px);
     }
-    .ui-split-left { width: 50%; padding: 8px; font-size: var(--text-xs); overflow: hidden; }
+    .ui-split-left { width: 52%; min-width: 180px; overflow: auto; display: flex; flex-direction: column; }
     .ui-split-gutter {
-      width: 7px; background: var(--bg-elevated); border-left: 1px solid var(--border-color);
+      width: 6px; background: var(--bg-elevated); border-left: 1px solid var(--border-color);
       border-right: 1px solid var(--border-color); cursor: col-resize; flex-shrink: 0; touch-action: none;
     }
-    .ui-split-right { flex: 1; padding: 8px; font-size: var(--text-xs); overflow: hidden; }
+    .ui-split-gutter:hover { background: var(--accent-color); }
+    .ui-split-right { flex: 1; min-width: 200px; overflow: auto; display: flex; flex-direction: column; background: transparent; }
 
     /* Scrollboxes */
     .ui-scrollbox {
-      height: 82px; overflow-y: auto; padding: 8px; font-size: var(--text-xs); color: var(--ink-muted);
+      height: 88px; overflow-y: auto; padding: 8px; font-size: var(--text-xs); color: var(--ink-muted);
       border: var(--border-w) solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-subtle);
     }
     .ui-scrollbox::-webkit-scrollbar { width: 8px; }
@@ -581,7 +668,7 @@
     @keyframes uiSpin { to { transform: rotate(360deg); } }
     .ui-skel { height: 9px; border-radius: var(--radius-sm); background: var(--bg-elevated); }
     .ui-callout {
-      padding: 6px 9px; font-size: var(--text-xs); border-radius: var(--radius-sm);
+      padding: 6px 10px; font-size: var(--text-xs); border-radius: var(--radius-sm);
       border: var(--border-w) solid var(--border-color); border-left-width: 3px; background: var(--bg-subtle);
     }
     .ui-callout[data-kind="info"] { border-left-color: var(--status-info); }
@@ -590,8 +677,13 @@
     .ui-callout[data-kind="ok"] { border-left-color: var(--status-ok); }
     .ui-badge {
       display: inline-flex; align-items: center; padding: 2px 7px; border-radius: var(--radius-pill);
-      font-size: 10px; font-family: var(--font-mono); border: 1px solid var(--border-color); background: var(--bg-elevated);
+      font-size: 10px; font-family: var(--font-mono); border: 1px solid var(--border-color); background: var(--bg-elevated); color: var(--ink-primary);
+      white-space: nowrap; flex-shrink: 0;
     }
+    .ui-badge[data-kind="ok"] { border-color: var(--status-ok); color: var(--status-ok); }
+    .ui-badge[data-kind="warn"] { border-color: var(--status-warn); color: var(--status-warn); }
+    .ui-badge[data-kind="error"] { border-color: var(--status-error); color: var(--status-error); }
+    .ui-badge[data-kind="info"] { border-color: var(--status-info); color: var(--status-info); }
 
     /* Tooltips */
     .ui-tip-wrap { position: relative; display: inline-flex; }
@@ -640,12 +732,60 @@
       display: flex; align-items: center; gap: 12px;
     }
 
-    /* Typography Tile */
-    .ui-typo-display { font-size: var(--text-xl); font-weight: 700; margin: 0; }
-    .ui-typo-heading { font-size: var(--text-lg); font-weight: 600; margin: 0; }
-    .ui-typo-body { font-size: var(--text-md); margin: 0; line-height: 1.45; }
-    .ui-typo-mono { font-family: var(--font-mono); font-size: var(--text-xs); margin: 0; }
+    /* Typography */
+    .ui-typo-display { font-size: var(--text-xl); font-weight: 700; margin: 0; color: var(--ink-primary); }
+    .ui-typo-heading { font-size: var(--text-lg); font-weight: 600; margin: 0; color: var(--ink-primary); }
+    .ui-typo-body { font-size: var(--text-md); margin: 0; line-height: 1.5; color: var(--ink-primary); }
+    .ui-typo-mono { font-family: var(--font-mono); font-size: var(--text-xs); margin: 0; color: var(--ink-primary); }
     .ui-typo-muted { font-size: var(--text-xs); color: var(--ink-muted); margin: 0; }
+
+    /* Architectural Application Layout (Interactive Multi-View Workspace) */
+    .app-view { display: flex; flex-direction: column; gap: var(--space-4); max-width: 1180px; margin: 0 auto; padding-bottom: 52px; }
+    .app-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+      padding-bottom: var(--space-3); border-bottom: var(--border-w) solid var(--border-color);
+      position: relative; z-index: 20;
+    }
+    .app-metrics-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3);
+      padding: calc(var(--space-3) + var(--cf-inset-t, 0px)) calc(var(--space-3) + var(--cf-inset-r, 0px)) calc(var(--space-3) + var(--cf-inset-b, 0px)) calc(var(--space-3) + var(--cf-inset-l, 0px));
+    }
+    @media (max-width: 860px) { .app-metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .app-metric { display: flex; flex-direction: column; gap: 4px; padding-right: var(--space-3); border-right: var(--border-w) solid var(--border-color); }
+    .app-metric:last-child { border-right: none; padding-right: 0; }
+    .app-metric-val { font-size: var(--text-xl); font-weight: 700; font-family: var(--font-mono); color: var(--ink-primary); }
+
+    .app-pane-head {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+      padding: var(--space-2) var(--space-3); background: var(--bg-subtle);
+      border-bottom: var(--border-w) solid var(--border-color);
+    }
+    .app-table { display: flex; flex-direction: column; }
+    .app-table-head, .app-table-row {
+      display: grid; grid-template-columns: 1.7fr 0.9fr 0.85fr 0.65fr; align-items: center; gap: var(--space-2);
+      padding: 9px var(--space-3); border-bottom: var(--border-w) solid var(--border-color); font-size: var(--text-sm);
+    }
+    .app-table-head { font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); background: var(--bg-subtle); }
+    .app-table-row { cursor: pointer; background: transparent; border-left: 3px solid transparent; transition: background-color 0.1s ease; text-align: left; }
+    .app-table-row:hover { background: var(--bg-hover); }
+    .app-table-row.is-selected { background: var(--bg-elevated); border-left-color: var(--accent-color); }
+    .app-editor-pane { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
+    .app-split.is-list-only .ui-split-gutter,
+    .app-split.is-list-only .ui-split-right { display: none; }
+    .app-split.is-list-only .ui-split-left { width: 100% !important; }
+
+    .app-section {
+      padding: calc(var(--space-3) + var(--cf-inset-t, 0px)) calc(var(--space-4) + var(--cf-inset-r, 0px)) calc(var(--space-3) + var(--cf-inset-b, 0px)) calc(var(--space-4) + var(--cf-inset-l, 0px));
+      display: flex; flex-direction: column; gap: var(--space-3);
+    }
+    .app-section-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: var(--space-2); border-bottom: var(--border-w) solid var(--border-color); }
+    .app-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+    @media (max-width: 720px) { .app-form-grid { grid-template-columns: 1fr; } }
+    .app-danger-zone {
+      padding: var(--space-3) var(--space-4); border: var(--border-w) solid var(--status-error);
+      border-radius: var(--radius-md); background: var(--bg-subtle);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+    }
   </style>
 
   <!-- =====================================================================
@@ -661,8 +801,8 @@
     .stage-shell {
       display: flex;
       flex-direction: column;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       position: relative;
       overflow: hidden;
     }
@@ -690,7 +830,7 @@
     .header-triggers { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 
     .stage-middle {
-      display: flex; flex: 1; min-height: 0; position: relative; overflow: hidden;
+      display: flex; flex: 1; min-height: 0; position: relative; overflow: hidden; z-index: 1;
     }
 
     /* Sidebar & Inspector */
@@ -733,27 +873,6 @@
     }
     .scroll-rail-bar { width: 100%; height: 0%; background: var(--accent-color); }
 
-    /* Grid vs Freeform */
-    .stage-grid {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-4); align-items: start; padding-bottom: 80px;
-    }
-    @media (max-width: 1080px) { .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 680px) { .stage-grid { grid-template-columns: 1fr; } }
-    .stage-grid .ui-tile[data-span="1"] { grid-column: span 1; }
-    .stage-grid .ui-tile[data-span="2"] { grid-column: span 2; }
-    .stage-grid .ui-tile[data-span="3"] { grid-column: span 3; }
-    @media (max-width: 680px) {
-      .stage-grid .ui-tile[data-span="2"], .stage-grid .ui-tile[data-span="3"] { grid-column: span 1; }
-    }
-
-    .stage-freeform { position: relative; min-width: 1120px; min-height: 920px; }
-    .stage-freeform .ui-tile { position: absolute; margin: 0; }
-
-    .ui-tile { display: flex; flex-direction: column; min-width: 0; position: relative; overflow: visible; }
-    .ui-tile-head { display: flex; align-items: center; justify-content: space-between; padding: 7px var(--space-3); gap: var(--space-2); }
-    .ui-tile-body { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); flex: 1; }
-
     /* Footer */
     .ui-footer {
       height: var(--footer-h); display: flex; align-items: center; justify-content: space-between;
@@ -761,14 +880,14 @@
     }
 
     /* Flush Dock */
-    .region-flush-dock { position: fixed; z-index: 30; display: flex; gap: 6px; padding: 6px; }
+    .region-flush-dock { position: fixed; z-index: 30; display: flex; gap: 6px; padding: calc(6px + var(--cf-inset-t, 0px)) calc(6px + var(--cf-inset-r, 0px)) calc(6px + var(--cf-inset-b, 0px)) calc(6px + var(--cf-inset-l, 0px)); }
     .region-flush-dock[data-edge="left"] { left: 0; top: 50%; transform: translateY(-50%); flex-direction: column; border-left: none; border-radius: 0 var(--radius-md) var(--radius-md) 0; }
     .region-flush-dock[data-edge="right"] { right: 0; top: 50%; transform: translateY(-50%); flex-direction: column; border-right: none; border-radius: var(--radius-md) 0 0 var(--radius-md); }
     .region-flush-dock[data-edge="top"] { top: 0; left: 50%; transform: translateX(-50%); flex-direction: row; border-top: none; border-radius: 0 0 var(--radius-md) var(--radius-md); }
     .region-flush-dock[data-edge="bottom"] { bottom: 0; left: 50%; transform: translateX(-50%); flex-direction: row; border-bottom: none; border-radius: var(--radius-md) var(--radius-md) 0 0; }
 
     /* Soft Dock */
-    .region-soft-dock { position: fixed; z-index: 30; display: flex; gap: 6px; padding: 6px 10px; border-radius: var(--radius-pill); }
+    .region-soft-dock { position: fixed; z-index: 30; display: flex; gap: 6px; padding: calc(6px + var(--cf-inset-t, 0px)) calc(10px + var(--cf-inset-r, 0px)) calc(6px + var(--cf-inset-b, 0px)) calc(10px + var(--cf-inset-l, 0px)); border-radius: var(--radius-pill); }
     .region-soft-dock[data-edge="bottom"] { bottom: var(--dock-gap); left: 50%; transform: translateX(-50%); flex-direction: row; }
     .region-soft-dock[data-edge="top"] { top: var(--dock-gap); left: 50%; transform: translateX(-50%); flex-direction: row; }
     .region-soft-dock[data-edge="left"] { left: var(--dock-gap); top: 50%; transform: translateY(-50%); flex-direction: column; }
@@ -783,7 +902,7 @@
 
     /* Slide Drawer */
     .drawer-dim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.28); z-index: 50; }
-    .region-slide-drawer { position: fixed; z-index: 52; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+    .region-slide-drawer { position: fixed; z-index: 52; padding: calc(var(--space-4) + var(--cf-inset-t, 0px)) calc(var(--space-4) + var(--cf-inset-r, 0px)) calc(var(--space-4) + var(--cf-inset-b, 0px)) calc(var(--space-4) + var(--cf-inset-l, 0px)); display: flex; flex-direction: column; gap: var(--space-3); }
     .region-slide-drawer[data-edge="right"] { top: 0; right: 0; bottom: 0; width: 280px; border-right: none; border-radius: 0; }
     .region-slide-drawer[data-edge="left"] { top: 0; left: 0; bottom: 0; width: 280px; border-left: none; border-radius: 0; }
     .region-slide-drawer[data-edge="top"] { top: 0; left: 0; right: 0; height: 220px; border-top: none; border-radius: 0; }
@@ -794,8 +913,8 @@
       position: fixed; z-index: 28; padding: 6px 8px; font-size: 10px; font-family: var(--font-mono);
       background: var(--bg-surface); border: var(--border-w) solid var(--border-color); color: var(--ink-primary); cursor: pointer;
     }
-    .drawer-pull-tab[data-edge="right"] { right: 0; top: 38%; border-right: none; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-    .drawer-pull-tab[data-edge="left"] { left: 0; top: 38%; border-left: none; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .drawer-pull-tab[data-edge="right"] { right: 0; bottom: 44px; border-right: none; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+    .drawer-pull-tab[data-edge="left"] { left: 0; bottom: 44px; border-left: none; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
     .drawer-pull-tab[data-edge="top"] { top: 0; left: 35%; border-top: none; border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
     .drawer-pull-tab[data-edge="bottom"] { bottom: 0; left: 35%; border-bottom: none; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
 
@@ -814,7 +933,7 @@
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.32); z-index: 70;
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    .dialog-card { width: min(400px, 92vw); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+    .dialog-card { width: min(400px, 92vw); padding: calc(var(--space-4) + var(--cf-inset-t, 0px)) calc(var(--space-4) + var(--cf-inset-r, 0px)) calc(var(--space-4) + var(--cf-inset-b, 0px)) calc(var(--space-4) + var(--cf-inset-l, 0px)); display: flex; flex-direction: column; gap: var(--space-3); }
 
     /* Radial Menu */
     .radial-menu { position: fixed; z-index: 88; width: 0; height: 0; }
@@ -850,830 +969,1264 @@
     .popover-panel { position: fixed; z-index: 84; width: 220px; padding: var(--space-3); }
 
     /* States Grid */
-    .states-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .states-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 900px) { .states-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   </style>
 
   <!-- =====================================================================
-       SECTION 4: BUILDER WORKBENCH STYLES (Stripped on Export)
+       SECTION 4: PLAYGROUND STUDIO WORKBENCH STYLES (Stripped on Export)
        ===================================================================== -->
   <style id="workbench-styles">
-    .wb-corner {
-      position: fixed; bottom: 10px; right: 12px; z-index: 120;
-      display: flex; align-items: center; gap: 6px;
-      opacity: 0.26; transition: opacity 0.16s ease;
-    }
-    .wb-corner:hover, .wb-corner:focus-within { opacity: 1; }
-    .wb-pill {
-      padding: 5px 10px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-      background: #1f2937; color: #f9fafb; border: 1px solid #4b5563; border-radius: 6px; cursor: pointer;
+    #pg-studio-frame {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--basalt);
+      color: var(--ash);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .wb-drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: 316px; max-width: 92vw; z-index: 130;
-      background: #181a1d; color: #f3f4f6; border-left: 1px solid #32373d;
-      display: flex; flex-direction: column; font-size: 12px;
-      box-shadow: -4px 0 18px rgba(0, 0, 0, 0.25); transition: transform 0.16s ease;
+    /* Left Persistent Studio Rail */
+    #pg-rail {
+      width: 358px;
+      min-width: 340px;
+      flex-shrink: 0;
+      background: var(--cavern);
+      border-right: 1px solid var(--chisel);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 20;
     }
-    .wb-drawer.is-collapsed { transform: translateX(105%); pointer-events: none; }
 
-    .wb-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #2b3036; gap: 8px; }
-    .wb-title { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pg-rail-head {
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
-    .wb-mode { display: inline-flex; background: #262a2e; padding: 2px; border-radius: 4px; border: 1px solid #393f46; }
-    .wb-mode button { border: none; background: transparent; color: #9ca3af; padding: 3px 8px; font-size: 11px; border-radius: 3px; cursor: pointer; }
-    .wb-mode button.is-active { background: #f3f4f6; color: #111315; font-weight: 600; }
+    .pg-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
 
-    .wb-tabs { display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 1px solid #2b3036; }
-    .wb-tab { border: none; background: transparent; color: #9ca3af; padding: 8px 2px; font-size: 10.5px; font-weight: 600; border-bottom: 2px solid transparent; cursor: pointer; }
-    .wb-tab.is-active { color: #ffffff; border-bottom-color: #f3f4f6; }
+    .pg-nav-links {
+      display: flex;
+      gap: 5px;
+    }
 
-    /* Theme Tab Controls */
-    .wb-sec { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 8px; border-bottom: 1px solid #23272c; }
-    .wb-sec-label { font-size: 11px; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-    .wb-bounce-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .wb-bounce-link {
-      display: flex; align-items: center; justify-content: center; gap: 4px;
-      padding: 6px 8px; border-radius: 4px; border: 1px solid #4A3325;
-      background: linear-gradient(180deg, #271a14 0%, #17100c 100%);
-      color: #fef08a; font-size: 11px; font-weight: 600; text-decoration: none;
+    .pg-nav-link {
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .wb-bounce-link:hover { border-color: #ea580c; filter: brightness(1.12); }
-    .wb-forge-btn {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 10px; border-radius: 4px; border: 1px solid #fdba74;
-      background: linear-gradient(180deg, #fef08a 0%, #ea580c 100%);
-      color: #120e0d; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; cursor: pointer;
-    }
-    .wb-forge-btn:hover { filter: brightness(1.06); }
-    .wb-kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; background: rgba(0,0,0,0.22); border-radius: 3px; }
-    .wb-lock-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-    .wb-lock-pill {
-      display: flex; align-items: center; justify-content: center; gap: 4px;
-      padding: 3px 4px; border-radius: 3px; border: 1px solid #32373d;
-      background: #202428; color: #9ca3af; font-size: 10px; cursor: pointer; user-select: none;
-    }
-    .wb-lock-pill.is-locked { border-color: #ea580c; color: #fef08a; background: #2c1810; }
-    .wb-lock-pill input { margin: 0; accent-color: #ea580c; }
-    .wb-mini-check { display: flex; align-items: center; gap: 3px; font-size: 10px; color: #cbd5e1; cursor: pointer; }
-    .wb-mini-btn {
-      border: 1px solid #3f464e; background: #262a2e; color: #e5e7eb;
-      border-radius: 3px; padding: 2px 6px; font-size: 10px; font-weight: 600; cursor: pointer;
-    }
-    .wb-mini-btn:hover { background: #32373d; }
-    .wb-swatch-strip { display: flex; flex-wrap: wrap; gap: 4px; }
-    .wb-swatch { width: 20px; height: 20px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.28); cursor: pointer; padding: 0; }
-    .wb-swatch:hover { transform: scale(1.1); border-color: #ffffff; }
-    .wb-contrast-row { display: flex; gap: 5px; flex-wrap: wrap; }
-    .wb-badge { font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: #22262b; border: 1px solid #343a40; color: #d1d5db; }
-    .wb-row-tight { display: flex; align-items: center; gap: 6px; }
-    .wb-edge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
-    .wb-edge-btn {
-      padding: 5px 6px; font-size: 10.5px; font-weight: 600; text-align: left;
-      border-radius: 3px; border: 1px solid #32373d; background: #22262a; color: #cbd5e1; cursor: pointer;
-    }
-    .wb-edge-btn:hover { border-color: #6b7280; }
-    .wb-edge-btn.is-active { border-color: #ea580c; background: #2b1810; color: #fef08a; }
-    .wb-tray-sub { font-size: 10px; color: #9ca3af; margin-top: 2px; }
-    .wb-tray-list { display: flex; flex-direction: column; gap: 4px; }
-    .wb-tray-chip {
-      display: flex; align-items: center; gap: 6px; padding: 4px 6px;
-      border-radius: 3px; border: 1px solid #32373d; background: #202428; cursor: pointer; font-size: 11px;
-    }
-    .wb-tray-chip:hover { border-color: #ea580c; background: #28221e; }
-    .wb-mini-dots { display: inline-flex; gap: 2px; }
-    .wb-mini-dots i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.2); }
-    .wb-tray-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .wb-tray-del { border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 12px; padding: 0 3px; }
-    .wb-tray-del:hover { color: #f87171; }
 
-    .wb-body { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-    .wb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid #23272c; }
-    .wb-col { display: flex; flex-direction: column; gap: 5px; padding: 5px 0; border-bottom: 1px solid #23272c; }
-    .wb-select { background: #262a2e; color: #f3f4f6; border: 1px solid #3f464e; border-radius: 4px; padding: 3px 6px; font-size: 11px; }
-    .wb-btn { width: 100%; padding: 7px 10px; border-radius: 4px; border: 1px solid #454c54; background: #262a2e; color: #f3f4f6; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .wb-btn:hover { background: #32373d; }
-    .wb-btn-primary { background: #f3f4f6; color: #111315; border-color: #f3f4f6; }
-    .wb-btn-primary:hover { background: #ffffff; }
+    .pg-brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ash);
+      letter-spacing: 0.02em;
+    }
 
-    /* Arrange Mode Only Controls (Hidden in Play Mode & Stripped on Export) */
-    .tile-grip {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 2px 5px; font-family: var(--font-mono); font-size: 11px;
-      color: var(--ink-muted); background: var(--bg-elevated);
-      border: 1px solid var(--border-color); border-radius: 3px; cursor: grab; user-select: none; touch-action: none;
+    .pg-forge-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
     }
-    .tile-grip:active { cursor: grabbing; }
-    .tile-span-btn {
-      font-family: var(--font-mono); font-size: 10px; padding: 2px 5px;
-      border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--ink-primary); border-radius: 3px; cursor: pointer;
-    }
-    .tile-resize-handle {
-      display: none; position: absolute; right: 2px; bottom: 2px; width: 13px; height: 13px;
-      cursor: nwse-resize; border-right: 2px solid var(--border-strong); border-bottom: 2px solid var(--border-strong); touch-action: none;
-    }
-    .stage-freeform .tile-resize-handle { display: block; }
 
+    .pg-forge-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+    }
+
+    .pg-kbd {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 2px;
+      background: rgba(0, 0, 0, 0.25);
+      color: #140B07;
+    }
+
+    .pg-lock-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .pg-lock-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 5px;
+      border-radius: var(--cf-radius);
+      border: 1px solid var(--chisel);
+      background: #0D0A09;
+      color: var(--cinder);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pg-lock-pill.is-locked {
+      border-color: var(--magma);
+      color: var(--whitehot);
+      background: #2A160E;
+    }
+    .pg-lock-pill input { margin: 0; accent-color: var(--magma); }
+
+    .pg-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--slab);
+      border-bottom: 1px solid var(--chisel);
+    }
+
+    .pg-tab {
+      border: none;
+      background: transparent;
+      color: var(--cinder);
+      padding: 9px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+    }
+    .pg-tab:hover { color: var(--ash); }
+    .pg-tab.is-active {
+      color: var(--whitehot);
+      border-bottom-color: var(--magma);
+      background: rgba(234, 88, 12, 0.08);
+    }
+
+    .pg-tab-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #0D0A09;
+    }
+
+    .pg-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 10px;
+      background: var(--slab);
+      border: 1px solid var(--chisel);
+      border-radius: var(--cf-radius);
+    }
+
+    .pg-group-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cinder);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pg-select {
+      background: #0D0A09;
+      color: var(--ash);
+      border: 1px solid var(--bronze);
+      border-radius: var(--cf-radius);
+      padding: 4px 7px;
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+    .pg-contrast-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .pg-contrast-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 5px 6px;
+      background: #0D0A09;
+      border: 1px solid var(--chisel);
+      border-radius: var(--cf-radius);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+    }
+    .pg-contrast-pill strong { font-size: 11px; color: var(--ash); }
+
+    .pg-grade {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 2px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      border: 1px solid var(--chisel);
+      background: #171210;
+      color: var(--cinder);
+    }
+    .pg-grade.is-aaa { border-color: #2f6548; color: #6ee7b7; background: rgba(47, 101, 72, 0.22); }
+    .pg-grade.is-aa { border-color: #3a566f; color: #93c5fd; background: rgba(58, 86, 111, 0.22); }
+    .pg-grade.is-aa18 { border-color: #815922; color: #fcd34d; background: rgba(129, 89, 34, 0.22); }
+    .pg-grade.is-low { border-color: #991b1b; color: #fca5a5; background: rgba(153, 27, 27, 0.28); }
+
+    /* Color Role Matrix Rows */
+    .pg-role-row {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--chisel);
+      border-radius: var(--cf-radius);
+      background: #120E0D;
+      overflow: hidden;
+    }
+    .pg-role-row.is-open { border-color: var(--magma); }
+
+    .pg-role-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+    .pg-role-main:hover { background: rgba(234, 88, 12, 0.06); }
+
+    .pg-role-swatch-wrap {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .pg-role-swatch-wrap input[type="color"] {
+      position: absolute;
+      inset: -4px;
+      width: 34px;
+      height: 34px;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      opacity: 0;
+    }
+
+    .pg-role-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .pg-role-name { font-size: 11.5px; font-weight: 600; color: var(--ash); display: flex; align-items: center; gap: 5px; }
+    .pg-role-var { font-family: "JetBrains Mono", monospace; font-size: 9.5px; color: var(--whitehot); opacity: 0.85; }
+    .pg-role-desc { font-size: 10px; color: var(--cinder); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .pg-role-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .pg-role-hex { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--ash); text-transform: uppercase; }
+
+    .pg-role-picker {
+      padding: 7px 8px;
+      background: #0B090A;
+      border-top: 1px solid var(--chisel);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .pg-pigment-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .pg-pigment-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 4px 6px;
+      background: #171210;
+      border: 1px solid var(--chisel);
+      border-radius: 2px;
+      color: var(--ash);
+      cursor: pointer;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+    }
+    .pg-pigment-btn:hover { border-color: var(--magma); background: #241812; }
+    .pg-pigment-chip { width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0; }
+
+    /* Palette Strip Rows */
+    .pg-pal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 5px 7px;
+      background: #120E0D;
+      border: 1px solid var(--chisel);
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--ash);
+    }
+    .pg-pal-row:hover { border-color: var(--magma); background: #1e1511; }
+    .pg-pal-row.is-active { border-color: var(--whitehot); background: #261913; }
+    .pg-pal-dots { display: inline-flex; height: 12px; border-radius: 2px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18); flex-shrink: 0; }
+    .pg-pal-dots i { display: inline-block; width: 10px; height: 100%; }
+
+    /* Surface Layer Stack */
+    .pg-slot-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 8px;
+      background: #120E0D;
+      border: 1px solid var(--chisel);
+      border-radius: var(--cf-radius);
+    }
+    .pg-slot-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pg-slot-preview {
+      width: 38px;
+      height: 28px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 8.5px;
+    }
+
+    .pg-edge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .pg-edge-btn {
+      padding: 5px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: left;
+      border-radius: 2px;
+      border: 1px solid var(--chisel);
+      background: #120E0D;
+      color: var(--cinder);
+      cursor: pointer;
+    }
+    .pg-edge-btn:hover { border-color: var(--bronze); color: var(--ash); }
+    .pg-edge-btn.is-active { border-color: var(--magma); background: #2A160E; color: var(--whitehot); }
+
+    .pg-arch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 0;
+      border-bottom: 1px solid #221915;
+      font-size: 11.5px;
+    }
+    .pg-arch-row:last-child { border-bottom: none; }
+
+    .pg-code-preview {
+      margin: 0;
+      padding: 8px;
+      background: #090707;
+      border: 1px solid var(--chisel);
+      border-radius: 2px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      line-height: 1.45;
+      color: #e5ddd3;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    /* Right Live Stage Area */
+    #pg-stage-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: #070506;
+    }
+
+    #pg-stage-bar {
+      min-height: 40px;
+      padding: 5px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
+    .pg-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pg-bar-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cinder);
+      margin-right: 2px;
+    }
+
+    .pg-pill-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .pg-inspect-readout {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      color: var(--whitehot);
+      background: #0D0A09;
+      border: 1px solid var(--bronze);
+      padding: 3px 8px;
+      border-radius: 2px;
+      max-width: 460px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #pg-stage-viewport {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      overflow: hidden;
+      position: relative;
+      transform: translateZ(0);
+    }
+    #pg-stage-viewport.vp-constrained {
+      padding: 16px;
+      background: radial-gradient(circle at 50% 0%, rgba(234, 88, 12, 0.08), transparent 65%), #090707;
+    }
+    #pg-stage-viewport.vp-constrained #stage-shell {
+      border: 1px solid var(--bronze);
+      border-radius: 6px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+    }
+    #pg-stage-viewport.vp-desktop #stage-shell { max-width: 1120px; }
+    #pg-stage-viewport.vp-tablet #stage-shell { max-width: 820px; }
+    #pg-stage-viewport.vp-mobile #stage-shell { max-width: 430px; }
+
+    /* Focus Mode (Play Mode) */
     body[data-studio-mode="play"] .arrange-only { display: none !important; }
-    .ui-tile.is-dragging { opacity: 0.55; border-color: var(--accent-color); }
+    body[data-studio-mode="play"] #pg-stage-viewport { padding: 0 !important; }
+    body[data-studio-mode="play"] #stage-shell { max-width: none !important; border: none !important; border-radius: 0 !important; }
+
+    .pg-focus-exit {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      right: 14px;
+      z-index: 200;
+      opacity: 0.45;
+      transition: opacity 0.15s ease;
+    }
+    .pg-focus-exit:hover { opacity: 1; }
+    body[data-studio-mode="play"] .pg-focus-exit { display: flex; }
+
+    /* Token Inspector Highlight */
+    [data-inspect-highlight="true"] {
+      outline: 2px dashed var(--accent-color) !important;
+      outline-offset: -2px !important;
+    }
+
+    /* Global State Stress Testing */
+    body[data-stress-state="hover"] #stage-shell .ui-btn:not([disabled]):not(.ui-btn-solid),
+    body[data-stress-state="hover"] #stage-shell .app-table-row:not(.is-selected) {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+    body[data-stress-state="active"] #stage-shell .ui-btn:not([disabled]):not(.ui-btn-solid) {
+      background-color: var(--bg-active);
+      border-color: var(--border-strong);
+    }
+    body[data-stress-state="focus"] #stage-shell :is(.ui-btn, .ui-input, .ui-textarea, .ui-select-trigger) {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 1px;
+      border-color: var(--accent-color);
+    }
+    body[data-stress-state="disabled"] #stage-shell :is(.ui-btn, .ui-input, .ui-textarea, .ui-select-trigger, .ui-range) {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    body[data-stress-state="error"] #stage-shell :is(.ui-input, .ui-textarea, .ui-select-trigger) {
+      border-color: var(--status-error);
+    }
   </style>
 </head>
-<body data-base="light" data-studio-mode="arrange">
+<body data-base="light" data-studio-mode="arrange" data-stress-state="live">
 
-  <!-- =====================================================================
-       LAYER 1: LIVE STAGE (Plain Neutral UI Skeleton)
-       ===================================================================== -->
-  <div id="stage-shell" class="stage-shell">
+  <div id="pg-studio-frame">
 
-    <!-- SHELL: BANNER -->
-    <div id="shell-banner" class="ui-banner is-hidden" data-region="banner">
-      <span>System banner strip ready for persistent status copy.</span>
-      <button class="ui-btn ui-btn-sm" data-action="dismiss-banner">Dismiss</button>
-    </div>
-
-    <!-- SHELL: HEADER -->
-    <header id="shell-header" class="ui-header is-sticky" data-region="header">
-      <div class="row">
-        <strong style="font-size:13px;">Workspace</strong>
-      </div>
-      <div id="header-triggers" class="header-triggers"></div>
-    </header>
-
-    <!-- AUTO-MANAGED TRIGGER BAR (Shown when Header is OFF and Overlays exist) -->
-    <div id="standalone-trigger-bar" class="ui-trigger-bar is-hidden"></div>
-
-    <!-- SHELL: SUBHEADER -->
-    <div id="shell-subheader" class="ui-subheader is-hidden" data-region="subheader">
-      <div class="row">
-        <span class="ui-chip is-selected" data-action="toggle-chip">All</span>
-        <span class="ui-chip" data-action="toggle-chip">Active</span>
-        <span class="ui-chip" data-action="toggle-chip">Archived</span>
-      </div>
-      <span class="mono-xs">Filter</span>
-    </div>
-
-    <!-- MIDDLE SHELL -->
-    <div id="stage-middle" class="stage-middle">
-
-      <!-- SHELL: SIDEBAR -->
-      <aside id="shell-sidebar" class="ui-rail region-sidebar" data-region="sidebar" data-edge="left">
-        <div class="between" style="padding:10px;border-bottom:var(--border-w) solid var(--border-color);">
-          <strong class="rail-label" style="font-size:12px;">Navigation</strong>
-          <button class="ui-btn ui-btn-icon ui-btn-sm ui-btn-ghost" data-action="toggle-sidebar" title="Collapse">&#9776;</button>
-        </div>
-        <nav class="col" style="padding:8px;gap:4px;">
-          <button class="ui-btn ui-btn-ghost" style="justify-content:flex-start;" data-telemetry="Sidebar Overview"><span>&#9635;</span><span class="rail-label">Overview</span></button>
-          <button class="ui-btn ui-btn-ghost" style="justify-content:flex-start;" data-telemetry="Sidebar Projects"><span>&#9638;</span><span class="rail-label">Projects</span></button>
-          <button class="ui-btn ui-btn-ghost" style="justify-content:flex-start;" data-telemetry="Sidebar Library"><span>&#9673;</span><span class="rail-label">Library</span></button>
-          <button class="ui-btn ui-btn-ghost" style="justify-content:flex-start;" data-telemetry="Sidebar Settings"><span>&#9881;</span><span class="rail-label">Settings</span></button>
-        </nav>
-      </aside>
-
-      <!-- OVERLAY: PUSH DRAWER -->
-      <aside id="ov-push-drawer" class="ui-rail region-push-drawer is-hidden" data-overlay="push-drawer" data-edge="left">
-        <div class="push-drawer-inner">
-          <div class="between">
-            <strong>Push Drawer</strong>
-            <button class="ui-btn ui-btn-sm" data-action="close-push-drawer">Close</button>
+    <!-- ===================================================================
+         LEFT PERSISTENT STUDIO RAIL (Organized, Tuned, Stripped on Export)
+         =================================================================== -->
+    <aside id="pg-rail" class="arrange-only">
+      <div class="pg-rail-head basalt-slab">
+        <div class="pg-nav-row">
+          <div class="pg-nav-links">
+            <a class="pg-nav-link forge-btn" href="chromaforge_palette_studio.html">Palette ↗</a>
+            <a class="pg-nav-link forge-btn" href="chromaforge_material_studio.html">Material ↗</a>
           </div>
-          <p class="ui-typo-muted">Compresses workspace width smoothly when opened.</p>
-          <button class="ui-btn ui-btn-sm" data-telemetry="Push Drawer Action">Run Action</button>
+          <button id="btn-toggle-base" class="forge-btn" style="padding:3px 8px;font-size:11px;font-weight:600;">Light Base</button>
         </div>
-      </aside>
 
-      <!-- WORKSPACE CANVAS -->
-      <main id="stage-workspace" class="stage-workspace">
-        <div id="stage-container" class="stage-grid">
-
-          <!-- TILE: BUTTONS -->
-          <section class="ui-tile" data-tile="buttons" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only" title="Drag tile">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Buttons</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="buttons">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="row">
-                <button class="ui-btn ui-btn-solid" data-telemetry="Solid Button">Solid</button>
-                <button class="ui-btn" data-telemetry="Outline Button">Outline</button>
-                <button class="ui-btn ui-btn-ghost" data-telemetry="Ghost Button">Ghost</button>
-                <button class="ui-btn ui-btn-icon" data-telemetry="Icon Button" aria-label="Star">&#9733;</button>
-              </div>
-              <div class="row">
-                <div class="ui-split-btn">
-                  <button class="ui-btn ui-btn-solid" data-telemetry="Split Primary">Publish</button>
-                  <button class="ui-btn ui-btn-solid" data-action="toggle-split-menu">&#9662;</button>
-                  <div class="ui-menu is-hidden" style="position:absolute;top:calc(100% + 4px);left:0;" data-split-menu>
-                    <button class="ui-menu-item" data-telemetry="Split Draft">Save Draft</button>
-                    <button class="ui-menu-item" data-telemetry="Split Schedule">Schedule</button>
-                  </div>
-                </div>
-                <div class="ui-segmented" data-segmented>
-                  <button class="is-active" data-telemetry="Segment List">List</button>
-                  <button data-telemetry="Segment Grid">Grid</button>
-                  <button data-telemetry="Segment Board">Board</button>
-                </div>
-              </div>
-              <div class="row">
-                <span class="ui-chip is-selected" data-action="toggle-chip">Selected</span>
-                <span class="ui-chip" data-action="toggle-chip">Neutral</span>
-                <span class="ui-chip" data-action="dismiss-chip">Dismiss x</span>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: TOGGLES -->
-          <section class="ui-tile is-hidden" data-tile="toggles" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Toggles</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="toggles">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="row">
-                <label class="ui-switch"><input type="checkbox" checked data-telemetry="Switch Active"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span><span>Active</span></label>
-                <label class="ui-switch"><input type="checkbox" data-telemetry="Switch Quiet"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span><span>Quiet</span></label>
-              </div>
-              <div class="row">
-                <label class="ui-check"><input type="checkbox" checked data-telemetry="Checkbox Checked"> Checked</label>
-                <label class="ui-check"><input type="checkbox" data-indeterminate-demo data-telemetry="Checkbox Partial"> Partial</label>
-                <button class="ui-btn ui-btn-sm" data-action="cycle-indeterminate">Cycle</button>
-              </div>
-              <div class="row">
-                <label class="ui-check"><input type="radio" name="ui-rad" checked data-telemetry="Radio Alpha"> Alpha</label>
-                <label class="ui-check"><input type="radio" name="ui-rad" data-telemetry="Radio Beta"> Beta</label>
-                <label class="ui-check"><input type="radio" name="ui-rad" data-telemetry="Radio Gamma"> Gamma</label>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: SLIDERS -->
-          <section class="ui-tile" data-tile="sliders" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Sliders</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="sliders">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="col">
-                <div class="between"><span class="mono-xs">Continuous</span><span class="mono-xs" data-out="s-cont">62</span></div>
-                <input type="range" class="ui-range" min="0" max="100" value="62" data-bind="s-cont" data-telemetry="Slider Continuous">
-              </div>
-              <div class="col">
-                <div class="between"><span class="mono-xs">Stepped</span><span class="mono-xs" data-out="s-step">50</span></div>
-                <input type="range" class="ui-range" min="0" max="100" step="25" value="50" data-bind="s-step" data-telemetry="Slider Stepped">
-              </div>
-              <div class="col">
-                <div class="between"><span class="mono-xs">Range</span><span class="mono-xs" data-dual-out>25 .. 75</span></div>
-                <div class="ui-dual-wrap" data-dual-slider>
-                  <div class="ui-dual-track"></div>
-                  <div class="ui-dual-fill" style="left:25%;width:50%;"></div>
-                  <input type="range" min="0" max="100" value="25" data-dual="min">
-                  <input type="range" min="0" max="100" value="75" data-dual="max">
-                </div>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: DIALS -->
-          <section class="ui-tile" data-tile="dials" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Dials</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="dials">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="between" style="align-items:flex-start;">
-                <div class="col" style="align-items:center;">
-                  <div class="row">
-                    <div class="ui-dial" data-dial="Gain" data-val="40">
-                      <svg width="50" height="50" viewBox="0 0 50 50">
-                        <circle cx="25" cy="25" r="20" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2"></circle>
-                        <line class="dial-needle" x1="25" y1="25" x2="25" y2="8" stroke="var(--accent-color)" stroke-width="2.5" stroke-linecap="round"></line>
-                      </svg>
-                      <span class="mono-xs dial-val">40</span>
-                    </div>
-                    <div class="ui-dial" data-dial="Tone" data-val="72">
-                      <svg width="50" height="50" viewBox="0 0 50 50">
-                        <circle cx="25" cy="25" r="20" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2"></circle>
-                        <line class="dial-needle" x1="25" y1="25" x2="25" y2="8" stroke="var(--accent-color)" stroke-width="2.5" stroke-linecap="round"></line>
-                      </svg>
-                      <span class="mono-xs dial-val">72</span>
-                    </div>
-                  </div>
-                  <div class="ui-stepper" data-stepper>
-                    <button data-step="-1" aria-label="Minus">&#8722;</button>
-                    <span data-step-val>10</span>
-                    <button data-step="1" aria-label="Plus">&#43;</button>
-                  </div>
-                </div>
-                <div class="col" style="align-items:center;">
-                  <div class="ui-xy-pad" data-xy-pad>
-                    <div class="ui-xy-puck" style="left:50%;top:50%;"></div>
-                  </div>
-                  <span class="mono-xs" data-xy-out>X 50 Y 50</span>
-                </div>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: INPUTS -->
-          <section class="ui-tile is-hidden" data-tile="inputs" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Inputs</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="inputs">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div style="position:relative;display:flex;align-items:center;">
-                <input class="ui-input" type="text" value="Plain field" data-clear-target data-telemetry="Text Input">
-                <button class="ui-btn ui-btn-ghost ui-btn-sm" style="position:absolute;right:2px;" data-action="clear-input">x</button>
-              </div>
-              <input class="ui-input" type="search" placeholder="Search" data-telemetry="Search Input">
-              <div style="position:relative;" data-custom-select>
-                <button class="ui-select-trigger between" type="button" data-select-btn>
-                  <span data-select-label>Option One</span><span>&#9662;</span>
-                </button>
-                <div class="ui-menu is-hidden" style="position:absolute;top:calc(100% + 4px);left:0;right:0;" data-select-list>
-                  <button class="ui-menu-item" data-select-opt="Option One">Option One</button>
-                  <button class="ui-menu-item" data-select-opt="Option Two">Option Two</button>
-                  <button class="ui-menu-item" data-select-opt="Option Three">Option Three</button>
-                </div>
-              </div>
-              <textarea class="ui-textarea" rows="2" placeholder="Notes" data-telemetry="Textarea"></textarea>
-              <div class="ui-dropzone" data-dropzone>Click or drop file here</div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: TOOLTIPS -->
-          <section class="ui-tile is-hidden" data-tile="tooltips" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Tooltips</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="tooltips">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="row" style="justify-content:space-around;padding:10px 0;">
-                <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm">Top</button><span class="ui-tip-bubble ui-tip-top">Top tooltip</span></span>
-                <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm">Bottom</button><span class="ui-tip-bubble ui-tip-bottom">Bottom tooltip</span></span>
-                <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm">Left</button><span class="ui-tip-bubble ui-tip-left">Left tooltip</span></span>
-                <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm">Right</button><span class="ui-tip-bubble ui-tip-right">Right tooltip</span></span>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: PANELS -->
-          <section class="ui-tile is-hidden" data-tile="panels" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Panels</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="panels">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="ui-card">Nested plain card surface.</div>
-              <div data-tabs>
-                <div class="ui-tabs">
-                  <button class="ui-tab is-active" data-tab="0">First</button>
-                  <button class="ui-tab" data-tab="1">Second</button>
-                  <button class="ui-tab" data-tab="2">Third</button>
-                </div>
-                <div style="padding:8px 2px;font-size:12px;color:var(--ink-muted);" data-tab-out>First tab panel content.</div>
-              </div>
-              <div class="ui-acc">
-                <button class="ui-acc-btn" data-action="toggle-acc"><span>Accordion</span><span>&#9662;</span></button>
-                <div class="ui-acc-body">Collapsible section body.</div>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: SPLIT PANE -->
-          <section class="ui-tile is-hidden" data-tile="split-pane" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Split Pane</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="split-pane">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="ui-split-pane" data-split-pane>
-                <div class="ui-split-left" data-split-left>Left Region</div>
-                <div class="ui-split-gutter" data-split-gutter></div>
-                <div class="ui-split-right">Right Region</div>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: SCROLLBOX -->
-          <section class="ui-tile is-hidden" data-tile="scrollbox" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Scrollbox</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="scrollbox">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div style="position:relative;">
-                <div class="ui-scrollbox">
-                  <p style="margin-top:0;">Custom scrollbar track row 01.</p>
-                  <p>Custom scrollbar track row 02.</p>
-                  <p>Custom scrollbar track row 03.</p>
-                  <p>Custom scrollbar track row 04.</p>
-                  <p>Custom scrollbar track row 05.</p>
-                </div>
-                <div style="position:absolute;left:1px;right:10px;bottom:1px;height:18px;background:linear-gradient(transparent, var(--bg-subtle));pointer-events:none;"></div>
-              </div>
-              <div class="ui-scrollbox is-autohide">
-                <p style="margin-top:0;">Auto-hide scrollbar row 01.</p>
-                <p>Auto-hide scrollbar row 02.</p>
-                <p>Auto-hide scrollbar row 03.</p>
-                <p>Auto-hide scrollbar row 04.</p>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: FEEDBACK -->
-          <section class="ui-tile is-hidden" data-tile="feedback" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Feedback</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="feedback">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="row">
-                <div class="ui-progress" style="flex:1;"><div class="ui-progress-fill" data-progress-bar style="width:60%;"></div></div>
-                <button class="ui-btn ui-btn-sm" data-action="step-progress">Step</button>
-              </div>
-              <div class="row">
-                <svg width="30" height="30" viewBox="0 0 36 36">
-                  <circle cx="18" cy="18" r="14" fill="none" stroke="var(--bg-elevated)" stroke-width="3"></circle>
-                  <circle cx="18" cy="18" r="14" fill="none" stroke="var(--accent-color)" stroke-width="3" stroke-dasharray="88" stroke-dashoffset="30" transform="rotate(-90 18 18)"></circle>
-                </svg>
-                <div class="ui-spinner"></div>
-                <div class="col" style="flex:1;gap:4px;">
-                  <div class="ui-skel" style="width:85%;"></div>
-                  <div class="ui-skel" style="width:55%;"></div>
-                </div>
-                <span class="ui-badge">12</span>
-              </div>
-              <div class="col" style="gap:5px;">
-                <div class="ui-callout" data-kind="info">Info callout</div>
-                <div class="ui-callout" data-kind="warn">Warning callout</div>
-                <div class="ui-callout" data-kind="error">Error callout</div>
-                <div class="ui-callout" data-kind="ok">Success callout</div>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: NAVIGATION -->
-          <section class="ui-tile is-hidden" data-tile="navigation" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Navigation</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="navigation">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="row mono-xs">
-                <button class="ui-btn ui-btn-ghost ui-btn-sm" data-telemetry="Crumb Root">Root</button><span>/</span>
-                <button class="ui-btn ui-btn-ghost ui-btn-sm" data-telemetry="Crumb Assets">Assets</button><span>/</span>
-                <strong style="color:var(--ink-primary);">Item</strong>
-              </div>
-              <div class="row" data-pagination>
-                <button class="ui-btn ui-btn-sm ui-btn-solid" data-page="1">1</button>
-                <button class="ui-btn ui-btn-sm" data-page="2">2</button>
-                <button class="ui-btn ui-btn-sm" data-page="3">3</button>
-              </div>
-              <div class="row" data-steps>
-                <button class="ui-chip is-selected" data-step-item>1 Draft</button>
-                <button class="ui-chip" data-step-item>2 Review</button>
-                <button class="ui-chip" data-step-item>3 Live</button>
-              </div>
-              <div class="col" style="gap:2px;">
-                <button class="ui-btn ui-btn-ghost ui-btn-sm" style="justify-content:flex-start;" data-action="toggle-tree">&#9662; Folder</button>
-                <div class="col" style="padding-left:16px;gap:2px;">
-                  <span class="mono-xs">tokens.css</span>
-                  <span class="mono-xs">surfaces.css</span>
-                </div>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: STATES -->
-          <section class="ui-tile" data-tile="states" data-span="2">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">States</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="states">2c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="states-strip">
-                <div class="col"><span class="mono-xs">Rest</span><button class="ui-btn ui-btn-sm">Btn</button><input class="ui-input" value="Text" readonly></div>
-                <div class="col"><span class="mono-xs">Hover</span><button class="ui-btn ui-btn-sm" data-state="hover">Btn</button><input class="ui-input" value="Text" readonly></div>
-                <div class="col"><span class="mono-xs">Active</span><button class="ui-btn ui-btn-sm" data-state="active">Btn</button><input class="ui-input" value="Text" readonly></div>
-                <div class="col"><span class="mono-xs">Focus</span><button class="ui-btn ui-btn-sm" data-state="focus">Btn</button><input class="ui-input" value="Text" readonly></div>
-                <div class="col"><span class="mono-xs">Disabled</span><button class="ui-btn ui-btn-sm" disabled>Btn</button><input class="ui-input" value="Text" disabled></div>
-                <div class="col"><span class="mono-xs">Selected</span><button class="ui-btn ui-btn-sm" data-state="selected">Btn</button><input class="ui-input" value="Text" readonly></div>
-                <div class="col"><span class="mono-xs">Error</span><button class="ui-btn ui-btn-sm" data-state="error">Btn</button><input class="ui-input" data-state="error" value="Text" readonly></div>
-              </div>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: TYPOGRAPHY -->
-          <section class="ui-tile is-hidden" data-tile="typography" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Typography</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="typography">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <p class="ui-typo-display" contenteditable="true">Display Sample</p>
-              <p class="ui-typo-heading" contenteditable="true">Section Heading</p>
-              <p class="ui-typo-body" contenteditable="true">Editable body copy for testing legibility over textures.</p>
-              <p class="ui-typo-mono" contenteditable="true">MONOSPACE 0123456789</p>
-              <p class="ui-typo-muted" contenteditable="true">Muted secondary caption text.</p>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
-          <!-- TILE: EDGE STRESS -->
-          <section class="ui-tile is-hidden" data-tile="edge-stress" data-span="1">
-            <div class="ui-tile-head">
-              <div class="row" style="gap:6px;">
-                <span class="tile-grip arrange-only">&#8942;&#8942;</span>
-                <h2 class="ui-tile-title">Edge Stress</h2>
-              </div>
-              <button class="tile-span-btn arrange-only" data-span-btn="edge-stress">1c</button>
-            </div>
-            <div class="ui-tile-body">
-              <div class="row">
-                <div style="position:relative;">
-                  <button class="ui-btn ui-btn-sm" data-action="toggle-stress-menu">Spill Menu &#9662;</button>
-                  <div class="ui-menu is-hidden" style="position:absolute;top:calc(100% + 4px);left:-18px;" data-stress-menu>
-                    <button class="ui-menu-item" data-telemetry="Stress Menu Item">Overflows card boundary</button>
-                    <button class="ui-menu-item" data-telemetry="Stress Menu Item">Checks stacking context</button>
-                  </div>
-                </div>
-                <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm">Edge Tip</button><span class="ui-tip-bubble ui-tip-top">Crosses tile border cleanly</span></span>
-              </div>
-              <p class="ui-typo-muted" style="margin:0;word-break:break-word;">LongWrappingIdentifierWithoutSpaces_ToVerifyOverflowHandlingAndTextWrappingInsideConstrainedPanels.</p>
-            </div>
-            <div class="tile-resize-handle arrange-only"></div>
-          </section>
-
+        <div class="pg-nav-row">
+          <h1 class="pg-brand-title">ChromaForge Playground</h1>
+          <span id="pg-palette-badge" class="mono" style="font-size:10px;color:var(--whitehot);">Neutral</span>
         </div>
-      </main>
 
-      <!-- SHELL: SCROLL RAIL -->
-      <div id="shell-scroll-rail" class="region-scroll-rail is-hidden" data-region="scroll-rail">
-        <div id="scroll-rail-bar" class="scroll-rail-bar"></div>
+        <div class="pg-forge-row">
+          <button id="btn-wb-forge" class="whitehot-btn pg-forge-btn" title="Forge new unlocked theme tokens (Spacebar)">
+            <span>⚡ Forge Theme</span>
+            <kbd class="pg-kbd">Space</kbd>
+          </button>
+        </div>
+
+        <div id="pg-lock-row" class="pg-lock-row"></div>
       </div>
 
-      <!-- SHELL: INSPECTOR -->
-      <aside id="shell-inspector" class="ui-rail region-inspector is-hidden" data-region="inspector" data-edge="right">
-        <div class="between">
-          <strong class="inspector-body" style="font-size:12px;">Inspector</strong>
-          <button class="ui-btn ui-btn-icon ui-btn-sm ui-btn-ghost" data-action="toggle-inspector" title="Collapse">&#8644;</button>
-        </div>
-        <div class="inspector-body col">
-          <span class="mono-xs">Opacity</span>
-          <input type="range" class="ui-range" min="0" max="100" value="100" data-telemetry="Inspector Opacity">
-          <div class="ui-card">Secondary inspector column.</div>
-        </div>
-      </aside>
+      <nav class="pg-tabs" aria-label="Playground Inspector Tabs">
+        <button class="pg-tab is-active" data-pg-tab="colors">Colors</button>
+        <button class="pg-tab" data-pg-tab="surfaces">Pipeline</button>
+        <button class="pg-tab" data-pg-tab="arch">Architecture</button>
+        <button class="pg-tab" data-pg-tab="export">Export</button>
+      </nav>
 
-    </div>
-
-    <!-- SHELL: FOOTER -->
-    <footer id="shell-footer" class="ui-footer is-hidden" data-region="footer">
-      <span>Last: <strong id="telemetry-readout">Ready</strong></span>
-      <span>Neutral Skeleton</span>
-    </footer>
-
-    <!-- SHELL: FLUSH DOCK -->
-    <div id="shell-flush-dock" class="ui-dock region-flush-dock is-hidden" data-region="flush-dock" data-edge="left">
-      <button class="ui-btn ui-btn-icon ui-btn-sm" data-telemetry="Flush Dock Select">&#9654;</button>
-      <button class="ui-btn ui-btn-icon ui-btn-sm" data-telemetry="Flush Dock Frame">&#9633;</button>
-      <button class="ui-btn ui-btn-icon ui-btn-sm" data-telemetry="Flush Dock Layer">&#9776;</button>
-    </div>
-
-    <!-- SHELL: SOFT DOCK -->
-    <div id="shell-soft-dock" class="ui-dock region-soft-dock is-hidden" data-region="soft-dock" data-edge="bottom">
-      <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Soft Dock Select">Select</button>
-      <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Soft Dock Frame">Frame</button>
-      <button class="ui-btn ui-btn-sm ui-btn-solid" data-telemetry="Soft Dock Run">Run</button>
-    </div>
-
-    <!-- SHELL: FADE MENU -->
-    <div id="shell-fade-menu" class="ui-fade-menu region-fade-menu is-hidden" data-region="fade-menu" data-corner="top-right">
-      <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Fade Menu Zoom">Zoom</button>
-      <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Fade Menu Grid">Grid</button>
-      <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Fade Menu Reset">Reset</button>
-    </div>
-
-    <!-- OVERLAY: SLIDE DRAWER + EDGE PULL TAB -->
-    <button id="ov-slide-pull" class="drawer-pull-tab" data-overlay-aux="slide-drawer" data-edge="right" data-action="open-slide-drawer">Drawer</button>
-    <div id="ov-slide-dim" class="drawer-dim is-hidden" data-overlay-aux="slide-drawer" data-action="close-slide-drawer"></div>
-    <aside id="ov-slide-drawer" class="ui-overlay-surface region-slide-drawer is-hidden" data-overlay="slide-drawer" data-edge="right">
-      <div class="between">
-        <strong>Slide Drawer</strong>
-        <button class="ui-btn ui-btn-sm" data-action="close-slide-drawer">Close</button>
+      <div class="pg-tab-body">
+        <div id="pg-tab-colors" class="col" style="gap:9px;"></div>
+        <div id="pg-tab-surfaces" class="col is-hidden" style="gap:9px;"></div>
+        <div id="pg-tab-arch" class="col is-hidden" style="gap:9px;"></div>
+        <div id="pg-tab-export" class="col is-hidden" style="gap:9px;"></div>
       </div>
-      <p class="ui-typo-muted">Slides over the stage with a dim backdrop.</p>
-      <button class="ui-btn ui-btn-sm" data-telemetry="Slide Drawer Action">Trigger Action</button>
     </aside>
 
-    <!-- OVERLAY: BOTTOM SHEET -->
-    <section id="ov-bottom-sheet" class="ui-overlay-surface region-bottom-sheet is-hidden" data-overlay="bottom-sheet" data-snap="peek">
-      <div class="between">
-        <strong>Bottom Sheet</strong>
-        <div class="row">
-          <button class="ui-btn ui-btn-sm" data-sheet-snap="peek">Peek</button>
-          <button class="ui-btn ui-btn-sm" data-sheet-snap="half">Half</button>
-          <button class="ui-btn ui-btn-sm" data-sheet-snap="full">Full</button>
-          <button class="ui-btn ui-btn-sm" data-action="close-bottom-sheet">Close</button>
+    <!-- ===================================================================
+         RIGHT LIVE INTERACTIVE STAGE AREA
+         =================================================================== -->
+    <div id="pg-stage-area">
+
+      <!-- Stage Utility Bar (Stripped in Focus Mode & Export) -->
+      <div id="pg-stage-bar" class="arrange-only basalt-slab">
+        <div class="pg-bar-group">
+          <span class="pg-bar-label">Viewport</span>
+          <button class="forge-btn pg-pill-btn forge-btn-active" data-vp="full">Full</button>
+          <button class="forge-btn pg-pill-btn" data-vp="desktop">1120px</button>
+          <button class="forge-btn pg-pill-btn" data-vp="tablet">820px</button>
+          <button class="forge-btn pg-pill-btn" data-vp="mobile">430px</button>
+        </div>
+
+        <div class="pg-bar-group">
+          <span class="pg-bar-label">State</span>
+          <select id="sel-stress-state" class="pg-select" title="Force interactive UI state across live stage">
+            <option value="live">Live Interactive</option>
+            <option value="hover">Force :hover</option>
+            <option value="active">Force :active</option>
+            <option value="focus">Force :focus</option>
+            <option value="disabled">Force Disabled</option>
+            <option value="error">Force Error</option>
+          </select>
+          <button id="btn-inspect-tokens" class="forge-btn pg-pill-btn" title="Hover or click elements on stage to inspect bound tokens & contrast">Inspect Tokens</button>
+          <span id="pg-inspect-readout" class="pg-inspect-readout is-hidden">Hover stage element to inspect tokens</span>
+        </div>
+
+        <div class="pg-bar-group">
+          <button id="btn-focus-mode" class="forge-btn pg-pill-btn" title="Hide Studio chrome to test full-bleed UI">Focus Mode</button>
         </div>
       </div>
-      <p class="ui-typo-muted" style="margin-top:10px;">Select Peek, Half, or Full to test snap heights.</p>
-    </section>
 
-    <!-- OVERLAY: MODAL -->
-    <div id="ov-modal" class="overlay-dim is-hidden" data-overlay="modal">
-      <div class="ui-overlay-surface dialog-card">
-        <div class="between">
-          <strong>Modal</strong>
-          <button class="ui-btn ui-btn-sm ui-btn-ghost" data-action="close-modal">x</button>
+      <!-- Stage Viewport Wrapper -->
+      <div id="pg-stage-viewport">
+
+        <!-- =================================================================
+             LIVE APPLICATION STAGE (#stage-shell — Exported Cleanly)
+             ================================================================= -->
+        <div id="stage-shell" class="stage-shell">
+          <canvas id="cf-canvas-bg" class="cf-canvas-bg" aria-hidden="true"></canvas>
+
+          <!-- SHELL: BANNER -->
+          <div id="shell-banner" class="ui-banner is-hidden" data-region="banner">
+            <span>System maintenance window scheduled for 02:00 UTC. Token exports remain unaffected.</span>
+            <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-action="dismiss-banner">Dismiss</button>
+          </div>
+
+          <!-- SHELL: HEADER -->
+          <header id="shell-header" class="ui-header is-sticky" data-region="header" data-cf-intent="header" data-cf-corners="0,0,0,0">
+            <div class="row" style="gap:10px;">
+              <strong style="font-size:13px;letter-spacing:0.02em;">ForgeOps Console</strong>
+              <input id="app-search-input" class="ui-input" type="search" placeholder="Filter queue..." style="width:180px;padding:4px 8px;" data-telemetry="Header Search">
+            </div>
+            <div id="header-triggers" class="header-triggers"></div>
+          </header>
+
+          <!-- AUTO-MANAGED TRIGGER BAR (Shown when Header is OFF and Overlays exist) -->
+          <div id="standalone-trigger-bar" class="ui-trigger-bar is-hidden"></div>
+
+          <!-- SHELL: SUBHEADER -->
+          <div id="shell-subheader" class="ui-subheader" data-region="subheader">
+            <div class="row">
+              <span class="ui-chip is-selected" data-cf-intent="chip" data-filter-status="all">All</span>
+              <span class="ui-chip" data-cf-intent="chip" data-filter-status="active">Active</span>
+              <span class="ui-chip" data-cf-intent="chip" data-filter-status="review">In Review</span>
+              <span class="ui-chip" data-cf-intent="chip" data-filter-status="archived">Archived</span>
+            </div>
+            <span id="app-filter-count" class="mono-xs">5 items</span>
+          </div>
+
+          <!-- MIDDLE SHELL -->
+          <div id="stage-middle" class="stage-middle">
+
+            <!-- SHELL: SIDEBAR -->
+            <aside id="shell-sidebar" class="ui-rail region-sidebar" data-region="sidebar" data-edge="left" data-cf-intent="rail">
+              <div class="between" style="padding:10px;border-bottom:var(--border-w) solid var(--border-color);">
+                <strong class="rail-label" style="font-size:12px;">Views</strong>
+                <button class="ui-btn ui-btn-icon ui-btn-sm ui-btn-ghost" data-action="toggle-sidebar" title="Collapse">&#9776;</button>
+              </div>
+              <nav class="col" style="padding:8px;gap:4px;">
+                <button class="ui-btn ui-btn-ghost is-active" style="justify-content:flex-start;" data-nav-view="workspace" data-telemetry="View: Workspace"><span>&#9635;</span><span class="rail-label">Workspace</span></button>
+                <button class="ui-btn ui-btn-ghost" style="justify-content:flex-start;" data-nav-view="controls" data-telemetry="View: Controls & States"><span>&#9638;</span><span class="rail-label">Controls & States</span></button>
+                <button class="ui-btn ui-btn-ghost" style="justify-content:flex-start;" data-nav-view="settings" data-telemetry="View: Settings & Forms"><span>&#9881;</span><span class="rail-label">Settings & Forms</span></button>
+              </nav>
+            </aside>
+
+            <!-- OVERLAY: PUSH DRAWER -->
+            <aside id="ov-push-drawer" class="ui-rail region-push-drawer is-hidden" data-overlay="push-drawer" data-edge="left">
+              <div class="push-drawer-inner">
+                <div class="between">
+                  <strong>Audit Log</strong>
+                  <button class="ui-btn ui-btn-sm" data-action="close-push-drawer">Close</button>
+                </div>
+                <p class="ui-typo-muted">Compresses workspace width smoothly when opened.</p>
+                <div class="ui-callout" data-kind="info">Build #412 verified</div>
+                <button class="ui-btn ui-btn-sm" data-telemetry="Push Drawer Action">Sync Tokens</button>
+              </div>
+            </aside>
+
+            <!-- WORKSPACE CANVAS -->
+            <main id="stage-workspace" class="stage-workspace" data-region="canvas">
+
+              <!-- ===========================================================
+                   VIEW 1: WORKSPACE (Real Interactive App)
+                   =========================================================== -->
+              <div class="app-view" data-view="workspace">
+                <div class="app-topbar">
+                  <div>
+                    <h2 class="ui-typo-heading">Release Queue</h2>
+                    <p class="ui-typo-muted">Select any pipeline row to inspect, calibrate parameters, and commit live updates.</p>
+                  </div>
+                  <div class="row">
+                    <div class="ui-segmented" data-segmented data-workspace-mode>
+                      <button class="is-active" data-ws-layout="split" data-telemetry="Layout: Split">Split</button>
+                      <button data-ws-layout="list" data-telemetry="Layout: List">List</button>
+                    </div>
+                    <div class="ui-split-btn">
+                      <button class="ui-btn ui-btn-solid" data-cf-intent="button" data-action="fire-toast" data-kind="ok" data-telemetry="Deploy Triggered">Deploy</button>
+                      <button class="ui-btn ui-btn-solid" data-cf-intent="button" data-action="toggle-split-menu">&#9662;</button>
+                      <div class="ui-menu is-hidden" style="position:absolute;top:calc(100% + 4px);right:0;" data-split-menu>
+                        <button class="ui-menu-item" data-telemetry="Saved Draft">Save Draft</button>
+                        <button class="ui-menu-item" data-telemetry="Scheduled Window">Schedule Rollout</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Telemetry Strip (Single Panel with Hairline Dividers) -->
+                <section class="ui-panel app-metrics-strip" data-cf-intent="panel">
+                  <div class="app-metric">
+                    <span class="mono-xs">Active Items</span>
+                    <span id="app-metric-active" class="app-metric-val">3</span>
+                    <span class="ui-badge" data-kind="ok">Nominal</span>
+                  </div>
+                  <div class="app-metric">
+                    <span class="mono-xs">Pipeline Health</span>
+                    <div class="row" style="align-items:center;">
+                      <div class="ui-progress" style="flex:1;"><div class="ui-progress-fill" data-progress-bar style="width:72%;"></div></div>
+                      <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-action="step-progress">+20%</button>
+                    </div>
+                    <span class="ui-typo-muted">Throughput stable</span>
+                  </div>
+                  <div class="app-metric">
+                    <span class="mono-xs">Sync Status</span>
+                    <div class="row">
+                      <svg width="26" height="26" viewBox="0 0 36 36">
+                        <circle cx="18" cy="18" r="14" fill="none" stroke="var(--bg-elevated)" stroke-width="3"></circle>
+                        <circle cx="18" cy="18" r="14" fill="none" stroke="var(--accent-color)" stroke-width="3" stroke-dasharray="88" stroke-dashoffset="24" transform="rotate(-90 18 18)"></circle>
+                      </svg>
+                      <div class="ui-spinner"></div>
+                      <span class="ui-badge" data-kind="info">Live</span>
+                    </div>
+                  </div>
+                  <div class="app-metric">
+                    <span class="mono-xs">Alerts</span>
+                    <div class="ui-callout" data-kind="warn" style="padding:4px 8px;">1 item pending review</div>
+                  </div>
+                </section>
+
+                <!-- Split Queue Table + Live Inspector Editor -->
+                <section class="ui-panel ui-split-pane app-split" data-split-pane id="app-split-workspace" data-cf-intent="panel">
+                  <div class="ui-split-left" data-split-left style="padding:0;">
+                    <div class="app-pane-head">
+                      <strong style="font-size:12px;">Pipeline Items</strong>
+                      <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-action="open-modal">+ New Item</button>
+                    </div>
+                    <div class="app-table-head">
+                      <span>Name</span>
+                      <span>Channel</span>
+                      <span>Status</span>
+                      <span>Gain</span>
+                    </div>
+                    <div id="app-queue-list" class="app-table">
+                      <button type="button" class="app-table-row is-selected" data-item-row data-id="1" data-status="active" data-title="Core Token Compiler" data-channel="Production" data-notes="Validates semantic pairs and WCAG contrast ratios." data-gain="68" data-tone="74">
+                        <strong>Core Token Compiler</strong>
+                        <span class="mono-xs">Production</span>
+                        <span><span class="ui-badge" data-kind="ok">Active</span></span>
+                        <span class="mono-xs">68%</span>
+                      </button>
+                      <button type="button" class="app-table-row" data-item-row data-id="2" data-status="review" data-title="Surface Texture Baker" data-channel="Staging" data-notes="Bakes 256px procedural tiles for shell and overlay layers." data-gain="52" data-tone="60">
+                        <strong>Surface Texture Baker</strong>
+                        <span class="mono-xs">Staging</span>
+                        <span><span class="ui-badge" data-kind="warn">In Review</span></span>
+                        <span class="mono-xs">52%</span>
+                      </button>
+                      <button type="button" class="app-table-row" data-item-row data-id="3" data-status="active" data-title="Chamfer Edge Engine" data-channel="Production" data-notes="Computes aspect-invariant polygon bevels and borders." data-gain="84" data-tone="45">
+                        <strong>Chamfer Edge Engine</strong>
+                        <span class="mono-xs">Production</span>
+                        <span><span class="ui-badge" data-kind="ok">Active</span></span>
+                        <span class="mono-xs">84%</span>
+                      </button>
+                      <button type="button" class="app-table-row" data-item-row data-id="4" data-status="active" data-title="Palette Harmonizer" data-channel="Canary" data-notes="Derives 14 semantic roles from Wada tonal chords." data-gain="40" data-tone="88">
+                        <strong>Palette Harmonizer</strong>
+                        <span class="mono-xs">Canary</span>
+                        <span><span class="ui-badge" data-kind="info">Active</span></span>
+                        <span class="mono-xs">40%</span>
+                      </button>
+                      <button type="button" class="app-table-row" data-item-row data-id="5" data-status="archived" data-title="Legacy Theme Bridge" data-channel="Archive" data-notes="Deprecated static CSS stylesheet exporter." data-gain="25" data-tone="30">
+                        <strong>Legacy Theme Bridge</strong>
+                        <span class="mono-xs">Archive</span>
+                        <span><span class="ui-badge">Archived</span></span>
+                        <span class="mono-xs">25%</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="ui-split-gutter" data-split-gutter title="Drag to resize panes"></div>
+
+                  <div class="ui-split-right" style="padding:0;">
+                    <div class="app-pane-head">
+                      <strong id="editor-heading" style="font-size:12px;">Editing: Core Token Compiler</strong>
+                      <span id="editor-status-badge" class="ui-badge" data-kind="ok">Active</span>
+                    </div>
+                    <div class="app-editor-pane">
+                      <div class="col" style="gap:4px;">
+                        <span class="mono-xs">Item Title</span>
+                        <div style="position:relative;display:flex;align-items:center;">
+                          <input id="ed-title" class="ui-input" type="text" value="Core Token Compiler" data-clear-target data-telemetry="Editor Title">
+                          <button class="ui-btn ui-btn-ghost ui-btn-sm" style="position:absolute;right:2px;" data-action="clear-input" title="Clear">x</button>
+                        </div>
+                      </div>
+
+                      <div class="app-form-grid">
+                        <div class="col" style="gap:4px;">
+                          <span class="mono-xs">Channel</span>
+                          <div style="position:relative;" data-custom-select>
+                            <button class="ui-select-trigger between" type="button" data-select-btn>
+                              <span id="ed-channel-label" data-select-label>Production</span><span>&#9662;</span>
+                            </button>
+                            <div class="ui-menu is-hidden" style="position:absolute;top:calc(100% + 4px);left:0;right:0;" data-select-list>
+                              <button class="ui-menu-item" data-select-opt="Production">Production</button>
+                              <button class="ui-menu-item" data-select-opt="Staging">Staging</button>
+                              <button class="ui-menu-item" data-select-opt="Canary">Canary</button>
+                              <button class="ui-menu-item" data-select-opt="Archive">Archive</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="col" style="gap:4px;">
+                          <span class="mono-xs">Replica Count</span>
+                          <div class="ui-stepper" data-stepper>
+                            <button data-step="-1" aria-label="Minus">&#8722;</button>
+                            <span data-step-val>4</span>
+                            <button data-step="1" aria-label="Plus">&#43;</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col" style="gap:4px;">
+                        <span class="mono-xs">Release Notes</span>
+                        <textarea id="ed-notes" class="ui-textarea" rows="2" data-telemetry="Editor Notes">Validates semantic pairs and WCAG contrast ratios.</textarea>
+                      </div>
+
+                      <div class="col" style="gap:6px;">
+                        <div class="between"><span class="mono-xs">Gain Threshold</span><span id="ed-gain-out" class="mono-xs" data-out="s-cont">68</span></div>
+                        <input id="ed-gain-slider" type="range" class="ui-range" min="0" max="100" value="68" data-bind="s-cont" data-telemetry="Gain Slider">
+
+                        <div class="between"><span class="mono-xs">Bandwidth Window</span><span class="mono-xs" data-dual-out>25 .. 75</span></div>
+                        <div class="ui-dual-wrap" data-dual-slider>
+                          <div class="ui-dual-track"></div>
+                          <div class="ui-dual-fill" style="left:25%;width:50%;"></div>
+                          <input type="range" min="0" max="100" value="25" data-dual="min">
+                          <input type="range" min="0" max="100" value="75" data-dual="max">
+                        </div>
+                      </div>
+
+                      <div class="between" style="align-items:flex-start;">
+                        <div class="row" style="gap:10px;">
+                          <div class="ui-dial" data-dial="Gain" data-val="68">
+                            <svg width="46" height="46" viewBox="0 0 50 50">
+                              <circle cx="25" cy="25" r="20" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="2"></circle>
+                              <line class="dial-needle" x1="25" y1="25" x2="25" y2="8" stroke="var(--accent-color)" stroke-width="2.5" stroke-linecap="round"></line>
+                            </svg>
+                            <span class="mono-xs dial-val">68</span>
+                          </div>
+                          <div class="ui-dial" data-dial="Tone" data-val="74">
+                            <svg width="46" height="46" viewBox="0 0 50 50">
+                              <circle cx="25" cy="25" r="20" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="2"></circle>
+                              <line class="dial-needle" x1="25" y1="25" x2="25" y2="8" stroke="var(--accent-color)" stroke-width="2.5" stroke-linecap="round"></line>
+                            </svg>
+                            <span class="mono-xs dial-val">74</span>
+                          </div>
+                        </div>
+                        <div class="col" style="align-items:center;">
+                          <div class="ui-xy-pad" data-xy-pad>
+                            <div class="ui-xy-puck" style="left:50%;top:50%;"></div>
+                          </div>
+                          <span class="mono-xs" data-xy-out>X 50 Y 50</span>
+                        </div>
+                      </div>
+
+                      <div class="ui-dropzone" data-dropzone>Attach token manifest or drop JSON</div>
+
+                      <div class="between">
+                        <button class="ui-btn ui-btn-ghost ui-btn-sm" data-action="open-context-btn">More Actions &#9662;</button>
+                        <button id="btn-ed-save" class="ui-btn ui-btn-solid ui-btn-sm" data-cf-intent="button" data-action="save-editor-row">Save Changes</button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <!-- ===========================================================
+                   VIEW 2: CONTROLS & STATES (Architectural Proofing Matrix)
+                   =========================================================== -->
+              <div class="app-view is-hidden" data-view="controls">
+                <div class="app-topbar">
+                  <div>
+                    <h2 class="ui-typo-heading">Controls & Interaction States</h2>
+                    <p class="ui-typo-muted">Verify interactive legibility, state contrast, typography scale, and boundary overflow.</p>
+                  </div>
+                  <div class="row">
+                    <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm" data-cf-intent="button">Top Tip</button><span class="ui-tip-bubble ui-tip-top">Top tooltip</span></span>
+                    <span class="ui-tip-wrap"><button class="ui-btn ui-btn-sm" data-cf-intent="button">Right Tip</button><span class="ui-tip-bubble ui-tip-right">Right tooltip</span></span>
+                    <div style="position:relative;">
+                      <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-action="toggle-stress-menu">Menu Spill &#9662;</button>
+                      <div class="ui-menu is-hidden" style="position:absolute;top:calc(100% + 4px);right:0;" data-stress-menu>
+                        <button class="ui-menu-item" data-telemetry="Menu Spill A">Verifies z-index layering</button>
+                        <button class="ui-menu-item" data-telemetry="Menu Spill B">Overflows panel bounds</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Interactive State Matrix -->
+                <section class="ui-panel app-section" data-cf-intent="panel">
+                  <div class="app-section-head">
+                    <strong style="font-size:12px;">Component State Matrix</strong>
+                    <span class="mono-xs">Rest · Hover · Active · Focus · Disabled · Selected · Error</span>
+                  </div>
+                  <div class="states-strip">
+                    <div class="col"><span class="mono-xs">Rest</span><button class="ui-btn ui-btn-sm" data-cf-intent="button">Action</button><input class="ui-input" value="Value" readonly></div>
+                    <div class="col"><span class="mono-xs">Hover</span><button class="ui-btn ui-btn-sm" data-cf-intent="button" data-state="hover">Action</button><input class="ui-input" value="Value" readonly></div>
+                    <div class="col"><span class="mono-xs">Active</span><button class="ui-btn ui-btn-sm" data-cf-intent="button" data-state="active">Action</button><input class="ui-input" value="Value" readonly></div>
+                    <div class="col"><span class="mono-xs">Focus</span><button class="ui-btn ui-btn-sm" data-cf-intent="button" data-state="focus">Action</button><input class="ui-input" value="Value" readonly></div>
+                    <div class="col"><span class="mono-xs">Disabled</span><button class="ui-btn ui-btn-sm" data-cf-intent="button" disabled>Action</button><input class="ui-input" value="Value" disabled></div>
+                    <div class="col"><span class="mono-xs">Selected</span><button class="ui-btn ui-btn-sm" data-cf-intent="button" data-state="selected">Action</button><input class="ui-input" value="Value" readonly></div>
+                    <div class="col"><span class="mono-xs">Error</span><button class="ui-btn ui-btn-sm" data-cf-intent="button" data-state="error">Action</button><input class="ui-input" data-state="error" value="Invalid" readonly></div>
+                  </div>
+                  <div class="row" style="padding-top:4px;border-top:var(--border-w) solid var(--border-color);">
+                    <button class="ui-btn ui-btn-solid" data-cf-intent="button" data-telemetry="Solid Button">Solid CTA</button>
+                    <button class="ui-btn" data-cf-intent="button" data-telemetry="Outline Button">Outline</button>
+                    <button class="ui-btn ui-btn-ghost" data-telemetry="Ghost Button">Ghost</button>
+                    <button class="ui-btn ui-btn-icon" data-cf-intent="button" data-telemetry="Icon Button" aria-label="Star">&#9733;</button>
+                    <span class="ui-chip is-selected" data-cf-intent="chip" data-action="toggle-chip">Selected Chip</span>
+                    <span class="ui-chip" data-cf-intent="chip" data-action="toggle-chip">Toggle Chip</span>
+                  </div>
+                </section>
+
+                <!-- Typography & Navigation Row -->
+                <div class="app-form-grid">
+                  <section class="ui-panel app-section" data-cf-intent="panel">
+                    <div class="app-section-head">
+                      <strong style="font-size:12px;">Typography Hierarchy (Editable)</strong>
+                      <span class="mono-xs">Contrast over Surface</span>
+                    </div>
+                    <p class="ui-typo-display" contenteditable="true">Display Headline</p>
+                    <p class="ui-typo-heading" contenteditable="true">Section Subheading</p>
+                    <p class="ui-typo-body" contenteditable="true">Body copy rendered over the active surface texture and ink role pairing. Click to edit text inline.</p>
+                    <p class="ui-typo-mono" contenteditable="true">MONOSPACE TELEMETRY 0123456789 · #HEX</p>
+                    <p class="ui-typo-muted" contenteditable="true">Muted secondary caption and helper copy.</p>
+                  </section>
+
+                  <section class="ui-panel app-section" data-cf-intent="panel">
+                    <div class="app-section-head">
+                      <strong style="font-size:12px;">Navigation, Tabs & Disclosure</strong>
+                    </div>
+                    <div class="row mono-xs">
+                      <button class="ui-btn ui-btn-ghost ui-btn-sm" data-telemetry="Crumb Root">Root</button><span>/</span>
+                      <button class="ui-btn ui-btn-ghost ui-btn-sm" data-telemetry="Crumb System">System</button><span>/</span>
+                      <strong style="color:var(--ink-primary);">Tokens</strong>
+                    </div>
+                    <div data-tabs>
+                      <div class="ui-tabs">
+                        <button class="ui-tab is-active" data-tab="0">Overview</button>
+                        <button class="ui-tab" data-tab="1">Metrics</button>
+                        <button class="ui-tab" data-tab="2">Audit</button>
+                      </div>
+                      <div style="padding:8px 2px;font-size:12px;color:var(--ink-muted);" data-tab-out>Primary surface tab content.</div>
+                    </div>
+                    <div class="between">
+                      <div class="row" data-pagination>
+                        <button class="ui-btn ui-btn-sm ui-btn-solid" data-cf-intent="button" data-page="1">1</button>
+                        <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-page="2">2</button>
+                        <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-page="3">3</button>
+                      </div>
+                      <div class="row" data-steps>
+                        <button class="ui-chip is-selected" data-cf-intent="chip" data-step-item>1 Draft</button>
+                        <button class="ui-chip" data-cf-intent="chip" data-step-item>2 Live</button>
+                      </div>
+                    </div>
+                    <div class="ui-acc">
+                      <button class="ui-acc-btn" data-action="toggle-acc"><span>Token Diagnostics</span><span>&#9662;</span></button>
+                      <div class="ui-acc-body">Nested disclosure content inside a bordered accordion well.</div>
+                    </div>
+                  </section>
+                </div>
+
+                <!-- Feedback Callouts & Scrollbox -->
+                <section class="ui-panel app-section" data-cf-intent="panel">
+                  <div class="app-section-head">
+                    <strong style="font-size:12px;">Semantic Callouts & Scroll Tracks</strong>
+                  </div>
+                  <div class="app-form-grid">
+                    <div class="col" style="gap:6px;">
+                      <div class="ui-callout" data-kind="info">Info: Semantic tokens synchronized across studios.</div>
+                      <div class="ui-callout" data-kind="ok">Success: WCAG contrast pairs verified above threshold.</div>
+                      <div class="ui-callout" data-kind="warn">Warning: Secondary accent approaches low contrast.</div>
+                      <div class="ui-callout" data-kind="error">Error: Border token missing fallback value.</div>
+                    </div>
+                    <div class="col" style="gap:6px;">
+                      <div class="ui-scrollbox">
+                        <p style="margin-top:0;">Event log line 01 · Kit loaded from store.</p>
+                        <p>Event log line 02 · Baked surface textures at 256px.</p>
+                        <p>Event log line 03 · Edge geometry computed.</p>
+                        <p>Event log line 04 · Contrast diagnostics ready.</p>
+                        <p>Event log line 05 · Scrollbar track proofing.</p>
+                      </div>
+                      <div class="row">
+                        <button class="ui-btn ui-btn-ghost ui-btn-sm" style="justify-content:flex-start;" data-action="toggle-tree">&#9662; tokens/</button>
+                        <span class="mono-xs">theme-tokens.css · theme-surfaces.css</span>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <!-- ===========================================================
+                   VIEW 3: SETTINGS & FORMS
+                   =========================================================== -->
+              <div class="app-view is-hidden" data-view="settings">
+                <div class="app-topbar">
+                  <div>
+                    <h2 class="ui-typo-heading">Workspace Preferences</h2>
+                    <p class="ui-typo-muted">Configure delivery channels, toggle controls, and test destructive confirmation dialogs.</p>
+                  </div>
+                  <button class="ui-btn ui-btn-solid" data-cf-intent="button" data-action="fire-toast" data-kind="ok" data-telemetry="Settings Saved">Save Preferences</button>
+                </div>
+
+                <section class="ui-panel app-section" data-cf-intent="panel">
+                  <div class="app-section-head">
+                    <strong style="font-size:12px;">General & Notifications</strong>
+                  </div>
+                  <div class="app-form-grid">
+                    <div class="col" style="gap:4px;">
+                      <span class="mono-xs">Workspace Name</span>
+                      <input class="ui-input" type="text" value="ChromaForge Design System" data-telemetry="Workspace Name">
+                    </div>
+                    <div class="col" style="gap:4px;">
+                      <span class="mono-xs">Stepped Retention (Days)</span>
+                      <div class="between"><span class="mono-xs">Window</span><span class="mono-xs" data-out="s-step">50</span></div>
+                      <input type="range" class="ui-range" min="0" max="100" step="25" value="50" data-bind="s-step" data-telemetry="Retention Slider">
+                    </div>
+                  </div>
+
+                  <div class="row" style="gap:18px;padding-top:4px;">
+                    <label class="ui-switch"><input type="checkbox" checked data-telemetry="Switch Auto-Bake"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span><span>Auto-bake textures</span></label>
+                    <label class="ui-switch"><input type="checkbox" data-telemetry="Switch Strict WCAG"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span><span>Strict AAA contrast</span></label>
+                    <label class="ui-check"><input type="checkbox" checked data-telemetry="Checkbox Email"> Audit digest</label>
+                    <label class="ui-check"><input type="checkbox" data-indeterminate-demo data-telemetry="Checkbox Partial"> Partial sync</label>
+                    <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-action="cycle-indeterminate">Cycle</button>
+                  </div>
+
+                  <div class="row" style="gap:16px;padding-top:4px;border-top:var(--border-w) solid var(--border-color);">
+                    <span class="mono-xs">Export Mode:</span>
+                    <label class="ui-check"><input type="radio" name="ui-rad" checked data-telemetry="Radio Standalone"> Standalone HTML</label>
+                    <label class="ui-check"><input type="radio" name="ui-rad" data-telemetry="Radio Tokens"> CSS Tokens Only</label>
+                    <label class="ui-check"><input type="radio" name="ui-rad" data-telemetry="Radio JSON"> Snapshot JSON</label>
+                  </div>
+                </section>
+
+                <section class="ui-panel app-section" data-cf-intent="panel">
+                  <div class="app-section-head">
+                    <strong style="font-size:12px;">Storage Quota & Loading Skeleton</strong>
+                    <span class="ui-badge">64% Used</span>
+                  </div>
+                  <div class="ui-progress"><div class="ui-progress-fill" style="width:64%;"></div></div>
+                  <div class="col" style="gap:6px;">
+                    <span class="mono-xs">Pending index preview</span>
+                    <div class="ui-skel" style="width:82%;"></div>
+                    <div class="ui-skel" style="width:54%;"></div>
+                  </div>
+                </section>
+
+                <div class="app-danger-zone">
+                  <div>
+                    <strong style="color:var(--status-error);font-size:13px;">Danger Zone</strong>
+                    <p class="ui-typo-muted">Test blocking Alert Dialogs and Snackbar Undo flows in context.</p>
+                  </div>
+                  <div class="row">
+                    <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-action="open-snackbar">Trigger Undo Snackbar</button>
+                    <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-state="error" data-action="open-alert">Reset Environment...</button>
+                  </div>
+                </div>
+              </div>
+
+            </main>
+
+            <!-- SHELL: SCROLL RAIL -->
+            <div id="shell-scroll-rail" class="region-scroll-rail is-hidden" data-region="scroll-rail">
+              <div id="scroll-rail-bar" class="scroll-rail-bar"></div>
+            </div>
+
+            <!-- SHELL: INSPECTOR -->
+            <aside id="shell-inspector" class="ui-rail region-inspector is-hidden" data-region="inspector" data-edge="right" data-cf-intent="rail">
+              <div class="between">
+                <strong class="inspector-body" style="font-size:12px;">Stage Rail</strong>
+                <button class="ui-btn ui-btn-icon ui-btn-sm ui-btn-ghost" data-action="toggle-inspector" title="Collapse">&#8644;</button>
+              </div>
+              <div class="inspector-body col">
+                <span class="mono-xs">Layer Opacity</span>
+                <input type="range" class="ui-range" min="0" max="100" value="100" data-telemetry="Inspector Opacity">
+                <div class="ui-card">Secondary inspector rail proving multi-column shell behavior.</div>
+              </div>
+            </aside>
+
+          </div>
+
+          <!-- SHELL: FOOTER -->
+          <footer id="shell-footer" class="ui-footer" data-region="footer">
+            <span>Telemetry: <strong id="telemetry-readout">Ready</strong></span>
+            <span>ChromaForge UI Playground</span>
+          </footer>
+
+          <!-- SHELL: FLUSH DOCK -->
+          <div id="shell-flush-dock" class="ui-dock region-flush-dock is-hidden" data-region="flush-dock" data-edge="left" data-cf-intent="dock">
+            <button class="ui-btn ui-btn-icon ui-btn-sm" data-cf-intent="button" data-telemetry="Flush Dock Select">&#9654;</button>
+            <button class="ui-btn ui-btn-icon ui-btn-sm" data-cf-intent="button" data-telemetry="Flush Dock Frame">&#9633;</button>
+            <button class="ui-btn ui-btn-icon ui-btn-sm" data-cf-intent="button" data-telemetry="Flush Dock Layer">&#9776;</button>
+          </div>
+
+          <!-- SHELL: SOFT DOCK -->
+          <div id="shell-soft-dock" class="ui-dock region-soft-dock is-hidden" data-region="soft-dock" data-edge="bottom" data-cf-intent="dock">
+            <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Soft Dock Select">Select</button>
+            <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Soft Dock Frame">Frame</button>
+            <button class="ui-btn ui-btn-sm ui-btn-solid" data-cf-intent="button" data-telemetry="Soft Dock Run">Run</button>
+          </div>
+
+          <!-- SHELL: FADE MENU -->
+          <div id="shell-fade-menu" class="ui-fade-menu region-fade-menu is-hidden" data-region="fade-menu" data-corner="top-right">
+            <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Fade Menu Zoom">Zoom</button>
+            <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Fade Menu Grid">Grid</button>
+            <button class="ui-btn ui-btn-sm ui-btn-ghost" data-telemetry="Fade Menu Reset">Reset</button>
+          </div>
+
+          <!-- OVERLAY: SLIDE DRAWER + EDGE PULL TAB -->
+          <button id="ov-slide-pull" class="drawer-pull-tab" data-overlay-aux="slide-drawer" data-edge="right" data-action="open-slide-drawer">Drawer</button>
+          <div id="ov-slide-dim" class="drawer-dim is-hidden" data-overlay-aux="slide-drawer" data-action="close-slide-drawer"></div>
+          <aside id="ov-slide-drawer" class="ui-overlay-surface region-slide-drawer is-hidden" data-overlay="slide-drawer" data-edge="right" data-cf-intent="overlay">
+            <div class="between">
+              <strong>Release Notes Drawer</strong>
+              <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-action="close-slide-drawer">Close</button>
+            </div>
+            <p class="ui-typo-muted">Slides over the workspace using the Overlay surface slot and backdrop dim.</p>
+            <div class="ui-callout" data-kind="ok">All token checks passed</div>
+            <button class="ui-btn ui-btn-sm ui-btn-solid" data-cf-intent="button" data-action="fire-toast" data-kind="info">Test Toast</button>
+          </aside>
+
+          <!-- OVERLAY: BOTTOM SHEET -->
+          <section id="ov-bottom-sheet" class="ui-overlay-surface region-bottom-sheet is-hidden" data-overlay="bottom-sheet" data-snap="peek" data-cf-intent="overlay">
+            <div class="between">
+              <strong>Bottom Sheet</strong>
+              <div class="row">
+                <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-sheet-snap="peek">Peek</button>
+                <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-sheet-snap="half">Half</button>
+                <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-sheet-snap="full">Full</button>
+                <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-action="close-bottom-sheet">Close</button>
+              </div>
+            </div>
+            <p class="ui-typo-muted" style="margin-top:10px;">Select Peek, Half, or Full to test snap heights.</p>
+          </section>
+
+          <!-- OVERLAY: MODAL -->
+          <div id="ov-modal" class="overlay-dim is-hidden" data-overlay="modal">
+            <div class="ui-overlay-surface dialog-card" data-cf-intent="overlay">
+              <div class="between">
+                <strong>Create Pipeline Item</strong>
+                <button class="ui-btn ui-btn-sm ui-btn-ghost" data-action="close-modal">x</button>
+              </div>
+              <input id="modal-item-title" class="ui-input" type="text" placeholder="Pipeline item name">
+              <div class="row" style="justify-content:flex-end;">
+                <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-action="close-modal">Cancel</button>
+                <button class="ui-btn ui-btn-sm ui-btn-solid" data-cf-intent="button" data-action="create-modal-item">Create Item</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OVERLAY: ALERT DIALOG -->
+          <div id="ov-alert" class="overlay-dim is-hidden" data-overlay="alert">
+            <div class="ui-overlay-surface dialog-card" data-cf-intent="overlay">
+              <strong>Confirm Environment Reset</strong>
+              <p class="ui-typo-muted" style="margin:0;">Backdrop clicks are blocked until you choose Cancel or Confirm.</p>
+              <div class="row" style="justify-content:flex-end;">
+                <button class="ui-btn ui-btn-sm" data-cf-intent="button" data-action="close-alert" data-telemetry="Alert Cancelled">Cancel</button>
+                <button class="ui-btn ui-btn-sm ui-btn-solid" data-cf-intent="button" data-action="close-alert" data-telemetry="Alert Confirmed">Confirm</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OVERLAY: COMMAND PALETTE -->
+          <div id="ov-command" class="overlay-dim is-hidden" data-overlay="command">
+            <div class="ui-overlay-surface dialog-card" style="padding:10px;" data-cf-intent="overlay">
+              <input id="cmd-search" class="ui-input" type="text" placeholder="Filter commands (Ctrl+K)">
+              <div class="col" style="gap:2px;" id="cmd-items">
+                <button class="ui-menu-item" data-cmd="Toggle Sidebar">Toggle Sidebar</button>
+                <button class="ui-menu-item" data-cmd="Switch to Controls">Switch to Controls & States</button>
+                <button class="ui-menu-item" data-cmd="Trigger Info Toast">Trigger Info Toast</button>
+                <button class="ui-menu-item" data-cmd="Reset Telemetry">Reset Telemetry</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OVERLAY: CONTEXT MENU -->
+          <div id="ov-context" class="ui-menu is-hidden" style="position:fixed;" data-overlay="context">
+            <button class="ui-menu-item" data-telemetry="Context Inspect">Inspect Row</button>
+            <div class="ui-submenu-wrap">
+              <button class="ui-menu-item"><span>Promote Channel</span><span>&#9656;</span></button>
+              <div class="ui-menu ui-submenu">
+                <button class="ui-menu-item" data-telemetry="Promoted to Staging">Staging</button>
+                <button class="ui-menu-item" data-telemetry="Promoted to Production">Production</button>
+              </div>
+            </div>
+            <button class="ui-menu-item" data-telemetry="Context Archive">Archive</button>
+          </div>
+
+          <!-- OVERLAY: RADIAL MENU -->
+          <div id="ov-radial" class="radial-menu is-hidden" data-overlay="radial">
+            <button class="ui-btn ui-btn-sm radial-slice" style="left:0;top:-54px;" data-telemetry="Radial North">North</button>
+            <button class="ui-btn ui-btn-sm radial-slice" style="left:48px;top:-26px;" data-telemetry="Radial NE">NE</button>
+            <button class="ui-btn ui-btn-sm radial-slice" style="left:48px;top:26px;" data-telemetry="Radial SE">SE</button>
+            <button class="ui-btn ui-btn-sm radial-slice" style="left:0;top:54px;" data-telemetry="Radial South">South</button>
+            <button class="ui-btn ui-btn-sm radial-slice" style="left:-48px;top:26px;" data-telemetry="Radial SW">SW</button>
+            <button class="ui-btn ui-btn-sm radial-slice" style="left:-48px;top:-26px;" data-telemetry="Radial NW">NW</button>
+          </div>
+
+          <!-- OVERLAY: POPOVER -->
+          <div id="ov-popover" class="ui-overlay-surface popover-panel is-hidden" data-overlay="popover" data-cf-intent="overlay">
+            <div class="between" style="margin-bottom:8px;">
+              <strong style="font-size:12px;">Display Options</strong>
+              <button class="ui-btn ui-btn-sm ui-btn-ghost" data-action="close-popover">x</button>
+            </div>
+            <label class="ui-switch"><input type="checkbox" checked data-telemetry="Popover Toggle"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span><span>Compact rows</span></label>
+          </div>
+
+          <!-- OVERLAY: TOASTS -->
+          <div id="ov-toasts" class="toast-stack" data-overlay="toasts" data-corner="top-right"></div>
+
+          <!-- OVERLAY: SNACKBAR -->
+          <div id="ov-snackbar" class="snackbar-wrap is-hidden" data-overlay="snackbar">
+            <div class="ui-snackbar">
+              <span>Pipeline item archived</span>
+              <button class="ui-btn ui-btn-sm" data-action="undo-snackbar">Undo</button>
+            </div>
+          </div>
+
+          <!-- OVERLAY: FLOATING PANEL -->
+          <div id="ov-floating" class="ui-overlay-surface floating-panel is-hidden" data-overlay="floating" data-cf-intent="overlay">
+            <div class="floating-panel-head between" data-float-drag>
+              <strong style="font-size:12px;">Live Telemetry</strong>
+              <button class="ui-btn ui-btn-sm ui-btn-ghost" data-action="close-floating">x</button>
+            </div>
+            <div style="padding:10px;font-size:12px;color:var(--ink-muted);flex:1;">Draggable, resizable floating inspector inside stage.</div>
+            <div class="floating-panel-resize" data-float-resize></div>
+          </div>
+
         </div>
-        <input class="ui-input" type="text" placeholder="Project name">
-        <div class="row" style="justify-content:flex-end;">
-          <button class="ui-btn ui-btn-sm" data-action="close-modal">Cancel</button>
-          <button class="ui-btn ui-btn-sm ui-btn-solid" data-action="close-modal" data-telemetry="Modal Saved">Save</button>
-        </div>
       </div>
     </div>
-
-    <!-- OVERLAY: ALERT DIALOG -->
-    <div id="ov-alert" class="overlay-dim is-hidden" data-overlay="alert">
-      <div class="ui-overlay-surface dialog-card">
-        <strong>Alert Dialog</strong>
-        <p class="ui-typo-muted" style="margin:0;">Backdrop clicks are blocked until you choose Cancel or Confirm.</p>
-        <div class="row" style="justify-content:flex-end;">
-          <button class="ui-btn ui-btn-sm" data-action="close-alert" data-telemetry="Alert Cancelled">Cancel</button>
-          <button class="ui-btn ui-btn-sm ui-btn-solid" data-action="close-alert" data-telemetry="Alert Confirmed">Confirm</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- OVERLAY: COMMAND PALETTE -->
-    <div id="ov-command" class="overlay-dim is-hidden" data-overlay="command">
-      <div class="ui-overlay-surface dialog-card" style="padding:10px;">
-        <input id="cmd-search" class="ui-input" type="text" placeholder="Filter commands">
-        <div class="col" style="gap:2px;" id="cmd-items">
-          <button class="ui-menu-item" data-cmd="Toggle Sidebar">Toggle Sidebar</button>
-          <button class="ui-menu-item" data-cmd="Reset Telemetry">Reset Telemetry</button>
-          <button class="ui-menu-item" data-cmd="Trigger Info Toast">Trigger Info Toast</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- OVERLAY: CONTEXT MENU -->
-    <div id="ov-context" class="ui-menu is-hidden" style="position:fixed;" data-overlay="context">
-      <button class="ui-menu-item" data-telemetry="Context Inspect">Inspect</button>
-      <div class="ui-submenu-wrap">
-        <button class="ui-menu-item"><span>Transform</span><span>&#9656;</span></button>
-        <div class="ui-menu ui-submenu">
-          <button class="ui-menu-item" data-telemetry="Context Flip">Flip</button>
-          <button class="ui-menu-item" data-telemetry="Context Center">Center</button>
-        </div>
-      </div>
-      <button class="ui-menu-item" data-telemetry="Context Delete">Delete</button>
-    </div>
-
-    <!-- OVERLAY: RADIAL MENU -->
-    <div id="ov-radial" class="radial-menu is-hidden" data-overlay="radial">
-      <button class="ui-btn ui-btn-sm radial-slice" style="left:0;top:-54px;" data-telemetry="Radial North">North</button>
-      <button class="ui-btn ui-btn-sm radial-slice" style="left:48px;top:-26px;" data-telemetry="Radial NE">NE</button>
-      <button class="ui-btn ui-btn-sm radial-slice" style="left:48px;top:26px;" data-telemetry="Radial SE">SE</button>
-      <button class="ui-btn ui-btn-sm radial-slice" style="left:0;top:54px;" data-telemetry="Radial South">South</button>
-      <button class="ui-btn ui-btn-sm radial-slice" style="left:-48px;top:26px;" data-telemetry="Radial SW">SW</button>
-      <button class="ui-btn ui-btn-sm radial-slice" style="left:-48px;top:-26px;" data-telemetry="Radial NW">NW</button>
-    </div>
-
-    <!-- OVERLAY: POPOVER -->
-    <div id="ov-popover" class="ui-overlay-surface popover-panel is-hidden" data-overlay="popover">
-      <div class="between" style="margin-bottom:8px;">
-        <strong style="font-size:12px;">Popover</strong>
-        <button class="ui-btn ui-btn-sm ui-btn-ghost" data-action="close-popover">x</button>
-      </div>
-      <label class="ui-switch"><input type="checkbox" checked data-telemetry="Popover Toggle"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span><span>Option</span></label>
-    </div>
-
-    <!-- OVERLAY: TOASTS -->
-    <div id="ov-toasts" class="toast-stack" data-overlay="toasts" data-corner="top-right"></div>
-
-    <!-- OVERLAY: SNACKBAR -->
-    <div id="ov-snackbar" class="snackbar-wrap is-hidden" data-overlay="snackbar">
-      <div class="ui-snackbar">
-        <span>Item moved to archive</span>
-        <button class="ui-btn ui-btn-sm" data-action="undo-snackbar">Undo</button>
-      </div>
-    </div>
-
-    <!-- OVERLAY: FLOATING PANEL -->
-    <div id="ov-floating" class="ui-overlay-surface floating-panel is-hidden" data-overlay="floating">
-      <div class="floating-panel-head between" data-float-drag>
-        <strong style="font-size:12px;">Floating Panel</strong>
-        <button class="ui-btn ui-btn-sm ui-btn-ghost" data-action="close-floating">x</button>
-      </div>
-      <div style="padding:10px;font-size:12px;color:var(--ink-muted);flex:1;">Draggable, resizable mini-window inside viewport.</div>
-      <div class="floating-panel-resize" data-float-resize></div>
-    </div>
-
   </div>
 
-  <!-- =====================================================================
-       LAYER 2: WORKBENCH STUDIO (Stripped on Export)
-       ===================================================================== -->
-  <div id="wb-corner" class="wb-corner">
-    <button class="wb-pill" id="corner-mode-btn" onclick="toggleStudioMode()">Arrange</button>
-    <button class="wb-pill" onclick="toggleWorkbench(true)">Studio</button>
+  <!-- Focus Mode Exit Pill (Visible only when Studio Chrome is hidden) -->
+  <div id="pg-focus-exit" class="pg-focus-exit">
+    <button class="forge-btn" style="padding:6px 12px;font-size:11px;font-weight:700;" onclick="setStudioMode('arrange')">Exit Focus Mode</button>
   </div>
-
-  <aside id="wb-drawer" class="wb-drawer">
-    <div class="wb-head">
-      <span class="wb-title">Studio</span>
-      <div class="wb-mode">
-        <button id="mode-arrange" class="is-active" onclick="setStudioMode('arrange')">Arrange</button>
-        <button id="mode-play" onclick="setStudioMode('play')">Play</button>
-      </div>
-      <button class="wb-select" onclick="toggleWorkbench(false)">Hide</button>
-    </div>
-
-    <div class="wb-tabs">
-      <button class="wb-tab is-active" onclick="switchWbTab('theme', this)">Theme</button>
-      <button class="wb-tab" onclick="switchWbTab('shell', this)">Shell</button>
-      <button class="wb-tab" onclick="switchWbTab('overlays', this)">Overlays</button>
-      <button class="wb-tab" onclick="switchWbTab('tiles', this)">Tiles</button>
-      <button class="wb-tab" onclick="switchWbTab('layout', this)">Layout</button>
-      <button class="wb-tab" onclick="switchWbTab('export', this)">Export</button>
-    </div>
-
-    <div class="wb-body">
-      <div id="wb-tab-theme"></div>
-      <div id="wb-tab-shell" class="is-hidden"></div>
-      <div id="wb-tab-overlays" class="is-hidden"></div>
-      <div id="wb-tab-tiles" class="is-hidden"></div>
-      <div id="wb-tab-layout" class="is-hidden"></div>
-      <div id="wb-tab-export" class="is-hidden">
-        <div class="col" style="gap:8px;">
-          <p class="mono-xs" style="margin:0;line-height:1.4;">Exports a self-contained <strong>Visual Mapping Template</strong> with explicit instructions telling AI agents this layout is a dummy proofing bench—only colors, textures, edges, and surface roles should be extracted.</p>
-          <button class="wb-btn wb-btn-primary" onclick="downloadPlayableHtml()">Download Mapping Template HTML</button>
-          <button class="wb-btn" onclick="copyPlayableHtml()">Copy Mapping Template HTML</button>
-          <div id="export-status" class="mono-xs" style="min-height:16px;"></div>
-          <hr style="border:none;border-top:1px solid #2b3036;width:100%;">
-          <button class="wb-btn" onclick="downloadJson()">Download Kit + Layout JSON</button>
-          <label class="wb-btn" style="text-align:center;display:block;">
-            Load JSON
-            <input type="file" accept=".json" style="display:none;" onchange="loadJson(event)">
-          </label>
-        </div>
-      </div>
-    </div>
-  </aside>
 
   <!-- =====================================================================
        SECTION 5: PLAYABLE UI RUNTIME (Exported verbatim as #ui-runtime)
@@ -1685,31 +2238,120 @@
         if (readout) readout.textContent = msg;
       }
 
-      // Global click delegation for playable components
+      let currentFilter = 'all';
+      let searchQuery = '';
+
+      function applyQueueFilters() {
+        const rows = document.querySelectorAll('#app-queue-list [data-item-row]');
+        let visible = 0;
+        let activeCount = 0;
+        rows.forEach(row => {
+          const st = row.getAttribute('data-status') || 'active';
+          if (st === 'active') activeCount++;
+          const text = (row.getAttribute('data-title') + ' ' + row.getAttribute('data-channel')).toLowerCase();
+          const matchStatus = currentFilter === 'all' || st === currentFilter;
+          const matchSearch = !searchQuery || text.includes(searchQuery);
+          const show = matchStatus && matchSearch;
+          row.classList.toggle('is-hidden', !show);
+          if (show) visible++;
+        });
+        const cntEl = document.getElementById('app-filter-count');
+        if (cntEl) cntEl.textContent = visible + (visible === 1 ? ' item' : ' items');
+        const actEl = document.getElementById('app-metric-active');
+        if (actEl) actEl.textContent = String(activeCount);
+      }
+
+      function loadRowIntoEditor(row) {
+        if (!row) return;
+        document.querySelectorAll('#app-queue-list [data-item-row]').forEach(r => r.classList.remove('is-selected'));
+        row.classList.add('is-selected');
+        const title = row.getAttribute('data-title') || '';
+        const channel = row.getAttribute('data-channel') || 'Production';
+        const status = row.getAttribute('data-status') || 'active';
+        const notes = row.getAttribute('data-notes') || '';
+        const gain = parseInt(row.getAttribute('data-gain') || '50', 10);
+
+        const h = document.getElementById('editor-heading');
+        if (h) h.textContent = 'Editing: ' + title;
+        const tIn = document.getElementById('ed-title');
+        if (tIn) tIn.value = title;
+        const chLbl = document.getElementById('ed-channel-label');
+        if (chLbl) chLbl.textContent = channel;
+        const nIn = document.getElementById('ed-notes');
+        if (nIn) nIn.value = notes;
+        const gSlider = document.getElementById('ed-gain-slider');
+        if (gSlider) gSlider.value = String(gain);
+        const gOut = document.getElementById('ed-gain-out');
+        if (gOut) gOut.textContent = String(gain);
+        const badge = document.getElementById('editor-status-badge');
+        if (badge) {
+          badge.textContent = status === 'review' ? 'In Review' : status.charAt(0).toUpperCase() + status.slice(1);
+          badge.setAttribute('data-kind', status === 'active' ? 'ok' : status === 'review' ? 'warn' : 'info');
+        }
+        logTelemetry('Selected ' + title);
+      }
+
+      function spawnToast(kind, text) {
+        const stack = document.getElementById('ov-toasts');
+        if (!stack) return;
+        const item = document.createElement('div');
+        item.className = 'ui-toast';
+        item.setAttribute('data-kind', kind);
+        item.innerHTML = '<span>' + text + '</span><button class="ui-btn ui-btn-sm ui-btn-ghost" onclick="this.parentElement.remove()">x</button>';
+        stack.appendChild(item);
+        setTimeout(() => item.remove(), 3400);
+        logTelemetry('Toast: ' + text);
+      }
+
       document.addEventListener('click', function (e) {
         const tel = e.target.closest('[data-telemetry]');
         if (tel) logTelemetry(tel.getAttribute('data-telemetry'));
+
+        // Sidebar view navigation
+        const navBtn = e.target.closest('[data-nav-view]');
+        if (navBtn) {
+          const targetView = navBtn.getAttribute('data-nav-view');
+          document.querySelectorAll('[data-nav-view]').forEach(b => b.classList.toggle('is-active', b === navBtn));
+          document.querySelectorAll('[data-view]').forEach(v => v.classList.toggle('is-hidden', v.getAttribute('data-view') !== targetView));
+          logTelemetry('View ' + targetView);
+        }
+
+        // Subheader filter chips
+        const filterChip = e.target.closest('[data-filter-status]');
+        if (filterChip) {
+          currentFilter = filterChip.getAttribute('data-filter-status') || 'all';
+          filterChip.parentElement.querySelectorAll('[data-filter-status]').forEach(c => c.classList.toggle('is-selected', c === filterChip));
+          applyQueueFilters();
+          logTelemetry('Filter ' + currentFilter);
+        }
+
+        // Queue table row selection
+        const itemRow = e.target.closest('[data-item-row]');
+        if (itemRow) loadRowIntoEditor(itemRow);
+
+        // Workspace Split/List layout switch
+        const wsLayoutBtn = e.target.closest('[data-ws-layout]');
+        if (wsLayoutBtn) {
+          const mode = wsLayoutBtn.getAttribute('data-ws-layout');
+          const splitEl = document.getElementById('app-split-workspace');
+          if (splitEl) splitEl.classList.toggle('is-list-only', mode === 'list');
+        }
 
         const actEl = e.target.closest('[data-action]');
         if (actEl) {
           const act = actEl.getAttribute('data-action');
           if (act === 'toggle-sidebar') {
-            const sb = document.getElementById('shell-sidebar');
-            if (sb) sb.classList.toggle('is-collapsed');
+            document.getElementById('shell-sidebar')?.classList.toggle('is-collapsed');
             logTelemetry('Sidebar Toggled');
           } else if (act === 'toggle-inspector') {
-            const ins = document.getElementById('shell-inspector');
-            if (ins) ins.classList.toggle('is-collapsed');
+            document.getElementById('shell-inspector')?.classList.toggle('is-collapsed');
             logTelemetry('Inspector Toggled');
           } else if (act === 'dismiss-banner') {
-            const b = document.getElementById('shell-banner');
-            if (b) b.classList.add('is-hidden');
-            const rb = document.querySelector('[data-action="restore-banner"]');
-            if (rb) rb.classList.remove('is-hidden');
+            document.getElementById('shell-banner')?.classList.add('is-hidden');
+            document.querySelector('[data-action="restore-banner"]')?.classList.remove('is-hidden');
             logTelemetry('Banner Dismissed');
           } else if (act === 'restore-banner') {
-            const b = document.getElementById('shell-banner');
-            if (b) b.classList.remove('is-hidden');
+            document.getElementById('shell-banner')?.classList.remove('is-hidden');
             actEl.classList.add('is-hidden');
             logTelemetry('Banner Restored');
           } else if (act === 'open-slide-drawer') {
@@ -1731,9 +2373,53 @@
             document.getElementById('ov-bottom-sheet')?.classList.add('is-hidden');
           } else if (act === 'open-modal') {
             document.getElementById('ov-modal')?.classList.remove('is-hidden');
+            document.getElementById('modal-item-title')?.focus();
             logTelemetry('Modal Opened');
           } else if (act === 'close-modal') {
             document.getElementById('ov-modal')?.classList.add('is-hidden');
+          } else if (act === 'create-modal-item') {
+            const inp = document.getElementById('modal-item-title');
+            const name = (inp?.value || '').trim() || 'New Token Module';
+            const list = document.getElementById('app-queue-list');
+            if (list) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'app-table-row';
+              btn.setAttribute('data-item-row', '');
+              btn.setAttribute('data-id', String(Date.now()));
+              btn.setAttribute('data-status', 'active');
+              btn.setAttribute('data-title', name);
+              btn.setAttribute('data-channel', 'Canary');
+              btn.setAttribute('data-notes', 'Created from playground modal.');
+              btn.setAttribute('data-gain', '60');
+              btn.innerHTML = '<strong></strong><span class="mono-xs">Canary</span><span><span class="ui-badge" data-kind="ok">Active</span></span><span class="mono-xs">60%</span>';
+              btn.querySelector('strong').textContent = name;
+              list.prepend(btn);
+              loadRowIntoEditor(btn);
+              applyQueueFilters();
+            }
+            if (inp) inp.value = '';
+            document.getElementById('ov-modal')?.classList.add('is-hidden');
+            spawnToast('ok', 'Created "' + name + '"');
+          } else if (act === 'save-editor-row') {
+            const sel = document.querySelector('#app-queue-list [data-item-row].is-selected');
+            if (sel) {
+              const newTitle = document.getElementById('ed-title')?.value.trim() || 'Untitled Item';
+              const newChannel = document.getElementById('ed-channel-label')?.textContent || 'Production';
+              const newNotes = document.getElementById('ed-notes')?.value || '';
+              const newGain = document.getElementById('ed-gain-slider')?.value || '50';
+              sel.setAttribute('data-title', newTitle);
+              sel.setAttribute('data-channel', newChannel);
+              sel.setAttribute('data-notes', newNotes);
+              sel.setAttribute('data-gain', newGain);
+              sel.querySelector('strong').textContent = newTitle;
+              const spans = sel.querySelectorAll('span.mono-xs');
+              if (spans[0]) spans[0].textContent = newChannel;
+              if (spans[spans.length - 1]) spans[spans.length - 1].textContent = newGain + '%';
+              const h = document.getElementById('editor-heading');
+              if (h) h.textContent = 'Editing: ' + newTitle;
+              spawnToast('ok', 'Updated "' + newTitle + '"');
+            }
           } else if (act === 'open-alert') {
             document.getElementById('ov-alert')?.classList.remove('is-hidden');
             logTelemetry('Alert Opened');
@@ -1771,7 +2457,7 @@
           } else if (act === 'fire-toast') {
             const kinds = ['info', 'ok', 'warn', 'error'];
             const k = actEl.getAttribute('data-kind') || kinds[Math.floor(Math.random() * kinds.length)];
-            spawnToast(k, 'Sample ' + k + ' notification');
+            spawnToast(k, 'Pipeline ' + k + ' notification');
           } else if (act === 'open-snackbar') {
             const sb = document.getElementById('ov-snackbar');
             if (sb) {
@@ -1790,14 +2476,12 @@
             document.getElementById('ov-floating')?.classList.add('is-hidden');
           } else if (act === 'toggle-chip') {
             actEl.classList.toggle('is-selected');
-          } else if (act === 'dismiss-chip') {
-            actEl.remove();
           } else if (act === 'toggle-split-menu') {
             actEl.parentElement.querySelector('[data-split-menu]')?.classList.toggle('is-hidden');
           } else if (act === 'toggle-stress-menu') {
             actEl.parentElement.querySelector('[data-stress-menu]')?.classList.toggle('is-hidden');
           } else if (act === 'cycle-indeterminate') {
-            const cb = actEl.closest('.ui-tile-body')?.querySelector('[data-indeterminate-demo]');
+            const cb = actEl.closest('.app-section')?.querySelector('[data-indeterminate-demo]');
             if (cb) {
               if (cb.indeterminate) { cb.indeterminate = false; cb.checked = true; }
               else if (cb.checked) { cb.checked = false; }
@@ -1809,7 +2493,7 @@
           } else if (act === 'toggle-acc') {
             actEl.nextElementSibling?.classList.toggle('is-hidden');
           } else if (act === 'step-progress') {
-            const bar = actEl.closest('.ui-tile-body')?.querySelector('[data-progress-bar]');
+            const bar = document.querySelector('[data-progress-bar]');
             if (bar) {
               const cur = parseInt(bar.style.width, 10) || 0;
               bar.style.width = (cur >= 100 ? 20 : cur + 20) + '%';
@@ -1819,32 +2503,28 @@
           }
         }
 
-        // Bottom Sheet snap buttons
         const snap = e.target.closest('[data-sheet-snap]');
         if (snap) {
           const sh = document.getElementById('ov-bottom-sheet');
           if (sh) sh.setAttribute('data-snap', snap.getAttribute('data-sheet-snap'));
         }
 
-        // Segmented controls
         const segBtn = e.target.closest('[data-segmented] button');
         if (segBtn) {
           segBtn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('is-active'));
           segBtn.classList.add('is-active');
         }
 
-        // Tabs
         const tabBtn = e.target.closest('[data-tabs] [data-tab]');
         if (tabBtn) {
           const wrap = tabBtn.closest('[data-tabs]');
           wrap.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('is-active'));
           tabBtn.classList.add('is-active');
-          const copy = ['First tab panel content.', 'Second tab panel metrics.', 'Third tab panel details.'];
+          const copy = ['Primary surface tab content.', 'Performance metrics and contrast scores.', 'Audit trail and version history.'];
           const out = wrap.querySelector('[data-tab-out]');
           if (out) out.textContent = copy[parseInt(tabBtn.getAttribute('data-tab'), 10)] || '';
         }
 
-        // Pagination & Steps
         const pageBtn = e.target.closest('[data-pagination] [data-page]');
         if (pageBtn) {
           pageBtn.parentElement.querySelectorAll('[data-page]').forEach(b => b.classList.remove('ui-btn-solid'));
@@ -1857,17 +2537,15 @@
           stepItem.classList.add('is-selected');
         }
 
-        // Stepper
         const stepBtn = e.target.closest('[data-stepper] [data-step]');
         if (stepBtn) {
           const v = stepBtn.parentElement.querySelector('[data-step-val]');
           if (v) {
-            v.textContent = parseInt(v.textContent, 10) + parseInt(stepBtn.getAttribute('data-step'), 10);
-            logTelemetry('Stepper ' + v.textContent);
+            v.textContent = Math.max(1, parseInt(v.textContent, 10) + parseInt(stepBtn.getAttribute('data-step'), 10));
+            logTelemetry('Replicas ' + v.textContent);
           }
         }
 
-        // Custom Select
         const selBtn = e.target.closest('[data-select-btn]');
         if (selBtn) selBtn.nextElementSibling?.classList.toggle('is-hidden');
         const selOpt = e.target.closest('[data-select-opt]');
@@ -1875,20 +2553,19 @@
           const wrap = selOpt.closest('[data-custom-select]');
           wrap.querySelector('[data-select-label]').textContent = selOpt.getAttribute('data-select-opt');
           wrap.querySelector('[data-select-list]').classList.add('is-hidden');
-          logTelemetry('Select ' + selOpt.getAttribute('data-select-opt'));
+          logTelemetry('Channel ' + selOpt.getAttribute('data-select-opt'));
         }
 
-        // Command palette actions
         const cmdBtn = e.target.closest('[data-cmd]');
         if (cmdBtn) {
           const c = cmdBtn.getAttribute('data-cmd');
           document.getElementById('ov-command')?.classList.add('is-hidden');
           if (c === 'Toggle Sidebar') document.getElementById('shell-sidebar')?.classList.toggle('is-collapsed');
+          if (c === 'Switch to Controls') document.querySelector('[data-nav-view="controls"]')?.click();
           if (c === 'Reset Telemetry') logTelemetry('Ready');
           if (c === 'Trigger Info Toast') spawnToast('info', 'Command executed');
         }
 
-        // Close context / radial on outside click
         if (!e.target.closest('#ov-context') && !e.target.closest('[data-action="open-context-btn"]')) {
           document.getElementById('ov-context')?.classList.add('is-hidden');
         }
@@ -1899,19 +2576,11 @@
         if (e.target.id === 'ov-command') e.target.classList.add('is-hidden');
       });
 
-      function spawnToast(kind, text) {
-        const stack = document.getElementById('ov-toasts');
-        if (!stack) return;
-        const item = document.createElement('div');
-        item.className = 'ui-toast';
-        item.setAttribute('data-kind', kind);
-        item.innerHTML = '<span>' + text + '</span><button class="ui-btn ui-btn-sm ui-btn-ghost" onclick="this.parentElement.remove()">x</button>';
-        stack.appendChild(item);
-        setTimeout(() => item.remove(), 3400);
-        logTelemetry('Toast ' + kind);
-      }
+      document.getElementById('app-search-input')?.addEventListener('input', function () {
+        searchQuery = this.value.trim().toLowerCase();
+        applyQueueFilters();
+      });
 
-      // Context Menu & Shift+Right-Click Radial Menu on Workspace
       const ws = document.getElementById('stage-workspace');
       if (ws) {
         ws.addEventListener('contextmenu', function (e) {
@@ -1930,7 +2599,6 @@
           }
         });
 
-        // Scroll Rail Sync
         ws.addEventListener('scroll', function () {
           const bar = document.getElementById('scroll-rail-bar');
           if (!bar) return;
@@ -1939,7 +2607,6 @@
         });
       }
 
-      // Keyboard Shortcuts
       document.addEventListener('keydown', function (e) {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
           const cmd = document.getElementById('ov-command');
@@ -1957,7 +2624,6 @@
         }
       });
 
-      // Command Palette Filter
       const cmdSearch = document.getElementById('cmd-search');
       if (cmdSearch) {
         cmdSearch.addEventListener('input', function () {
@@ -1968,7 +2634,6 @@
         });
       }
 
-      // Sliders & Dual Range Slider (stopPropagation so parent tile never drags)
       document.querySelectorAll('[data-bind]').forEach(inp => {
         inp.addEventListener('pointerdown', e => e.stopPropagation());
         inp.addEventListener('input', function () {
@@ -1996,10 +2661,8 @@
         });
       });
 
-      // Indeterminate Checkbox Init
       document.querySelectorAll('[data-indeterminate-demo]').forEach(cb => cb.indeterminate = true);
 
-      // Rotary Dials with Pointer Capture
       document.querySelectorAll('[data-dial]').forEach(dial => {
         const needle = dial.querySelector('.dial-needle');
         const out = dial.querySelector('.dial-val');
@@ -2021,7 +2684,6 @@
         });
       });
 
-      // XY Pad with Pointer Capture
       document.querySelectorAll('[data-xy-pad]').forEach(pad => {
         const puck = pad.querySelector('.ui-xy-puck');
         const out = pad.parentElement.querySelector('[data-xy-out]');
@@ -2045,7 +2707,6 @@
         });
       });
 
-      // Split Pane Gutter with Pointer Capture
       document.querySelectorAll('[data-split-gutter]').forEach(gut => {
         const pane = gut.closest('[data-split-pane]');
         const left = pane.querySelector('[data-split-left]');
@@ -2054,7 +2715,7 @@
           gut.setPointerCapture(e.pointerId);
           const onMove = ev => {
             const r = pane.getBoundingClientRect();
-            const pct = Math.min(80, Math.max(20, ((ev.clientX - r.left) / r.width) * 100));
+            const pct = Math.min(75, Math.max(25, ((ev.clientX - r.left) / r.width) * 100));
             left.style.width = pct + '%';
           };
           const onUp = () => { gut.removeEventListener('pointermove', onMove); gut.removeEventListener('pointerup', onUp); };
@@ -2063,15 +2724,13 @@
         });
       });
 
-      // Dropzone Feedback
       document.querySelectorAll('[data-dropzone]').forEach(dz => {
-        dz.addEventListener('click', () => { dz.textContent = 'Sample file selected'; logTelemetry('Dropzone Clicked'); });
+        dz.addEventListener('click', () => { dz.textContent = 'manifest.tokens.json attached'; logTelemetry('Manifest Attached'); });
         dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('is-over'); });
         dz.addEventListener('dragleave', () => dz.classList.remove('is-over'));
-        dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('is-over'); dz.textContent = 'File dropped'; });
+        dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('is-over'); dz.textContent = 'Manifest dropped'; });
       });
 
-      // Floating Panel Drag & Resize with Pointer Capture
       const fp = document.getElementById('ov-floating');
       if (fp) {
         const head = fp.querySelector('[data-float-drag]');
