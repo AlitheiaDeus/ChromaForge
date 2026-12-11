@@ -23,32 +23,14 @@ function ptsToPoly(pts) {
     .join(", ")})`;
 }
 
-function buildChamferPoly(amtPct) {
-  const c = clamp(amtPct, 0.008, 0.075);
-  const cx = c;
-  const cy = c * 1.15;
-  return ptsToPoly([
-    [cx, 0],
-    [1 - cx, 0],
-    [1, cy],
-    [1, 1 - cy],
-    [1 - cx, 1],
-    [cx, 1],
-    [0, 1 - cy],
-    [0, cy],
-  ]);
+function buildChamferPolyPx(chamferPx) {
+  const c = clamp(chamferPx, 3, 28).toFixed(1);
+  return `polygon(${c}px 0px, calc(100% - ${c}px) 0px, 100% ${c}px, 100% calc(100% - ${c}px), calc(100% - ${c}px) 100%, ${c}px 100%, 0px calc(100% - ${c}px), 0px ${c}px)`;
 }
 
-function buildNotchedPoly(amtPct) {
-  const c = clamp(amtPct * 1.1, 0.012, 0.085);
-  return ptsToPoly([
-    [0, 0],
-    [1 - c, 0],
-    [1, c * 1.25],
-    [1, 1],
-    [c, 1],
-    [0, 1 - c * 1.25],
-  ]);
+function buildNotchedPolyPx(notchPx) {
+  const c = clamp(notchPx, 4, 32).toFixed(1);
+  return `polygon(0px 0px, calc(100% - ${c}px) 0px, 100% ${c}px, 100% 100%, ${c}px 100%, 0px calc(100% - ${c}px))`;
 }
 
 function buildHarmonicPoly(contour, seed) {
@@ -162,6 +144,10 @@ export function computeEdgeStyleCss(styleId = "clean-default", contour = 0.5, se
   let btnClip = "none";
   let overlayClip = "none";
   let dockClip = "none";
+  let tileClipInner = "none";
+  let btnClipInner = "none";
+  let overlayClipInner = "none";
+  let dockClipInner = "none";
   let radiusSm = "4px";
   let radiusMd = "6px";
   let radiusLg = "8px";
@@ -181,12 +167,17 @@ export function computeEdgeStyleCss(styleId = "clean-default", contour = 0.5, se
       break;
     }
     case "chiseled-bevel": {
-      const chamfer = 0.014 + c * 0.036;
-      const btnChamfer = 0.04 + c * 0.06;
-      tileClip = t.tiles ? buildChamferPoly(chamfer) : "none";
-      btnClip = t.buttons ? buildChamferPoly(btnChamfer) : "none";
-      overlayClip = t.overlays ? buildChamferPoly(chamfer * 0.85) : "none";
-      dockClip = t.docks ? buildChamferPoly(chamfer) : "none";
+      const chamferPx = 6 + c * 11;
+      const btnChamferPx = 4 + c * 5.5;
+      const ovChamferPx = chamferPx * 0.85;
+      tileClip = t.tiles ? buildChamferPolyPx(chamferPx) : "none";
+      btnClip = t.buttons ? buildChamferPolyPx(btnChamferPx) : "none";
+      overlayClip = t.overlays ? buildChamferPolyPx(ovChamferPx) : "none";
+      dockClip = t.docks ? buildChamferPolyPx(chamferPx) : "none";
+      tileClipInner = t.tiles ? buildChamferPolyPx(chamferPx - 0.586) : "none";
+      btnClipInner = t.buttons ? buildChamferPolyPx(btnChamferPx - 0.586) : "none";
+      overlayClipInner = t.overlays ? buildChamferPolyPx(ovChamferPx - 0.586) : "none";
+      dockClipInner = t.docks ? buildChamferPolyPx(chamferPx - 0.586) : "none";
       radiusSm = "0px";
       radiusMd = "0px";
       radiusLg = "0px";
@@ -232,11 +223,17 @@ export function computeEdgeStyleCss(styleId = "clean-default", contour = 0.5, se
       break;
     }
     case "notched-tab": {
-      const notch = 0.018 + c * 0.042;
-      tileClip = t.tiles ? buildNotchedPoly(notch) : "none";
-      btnClip = t.buttons ? buildNotchedPoly(notch * 1.7) : "none";
-      overlayClip = t.overlays ? buildNotchedPoly(notch * 0.85) : "none";
-      dockClip = t.docks ? buildNotchedPoly(notch) : "none";
+      const notchPx = 7 + c * 12;
+      const btnNotchPx = 5 + c * 6.5;
+      const ovNotchPx = notchPx * 0.85;
+      tileClip = t.tiles ? buildNotchedPolyPx(notchPx) : "none";
+      btnClip = t.buttons ? buildNotchedPolyPx(btnNotchPx) : "none";
+      overlayClip = t.overlays ? buildNotchedPolyPx(ovNotchPx) : "none";
+      dockClip = t.docks ? buildNotchedPolyPx(notchPx) : "none";
+      tileClipInner = t.tiles ? buildNotchedPolyPx(notchPx - 0.586) : "none";
+      btnClipInner = t.buttons ? buildNotchedPolyPx(btnNotchPx - 0.586) : "none";
+      overlayClipInner = t.overlays ? buildNotchedPolyPx(ovNotchPx - 0.586) : "none";
+      dockClipInner = t.docks ? buildNotchedPolyPx(notchPx - 0.586) : "none";
       radiusSm = "1px";
       radiusMd = "2px";
       radiusLg = "2px";
@@ -256,6 +253,10 @@ export function computeEdgeStyleCss(styleId = "clean-default", contour = 0.5, se
     btnClip,
     overlayClip,
     dockClip,
+    tileClipInner,
+    btnClipInner,
+    overlayClipInner,
+    dockClipInner,
     radiusSm,
     radiusMd,
     radiusLg,

@@ -95,6 +95,10 @@ export function applyKitToDocument(kit, studio) {
   roleVars["--shape-btn"] = edgeCss.btnClip;
   roleVars["--shape-overlay"] = edgeCss.overlayClip;
   roleVars["--shape-dock"] = edgeCss.dockClip;
+  roleVars["--shape-tile-inner"] = edgeCss.tileClipInner || edgeCss.tileClip;
+  roleVars["--shape-btn-inner"] = edgeCss.btnClipInner || edgeCss.btnClip;
+  roleVars["--shape-overlay-inner"] = edgeCss.overlayClipInner || edgeCss.overlayClip;
+  roleVars["--shape-dock-inner"] = edgeCss.dockClipInner || edgeCss.dockClip;
   roleVars["--edge-shadow"] = edgeCss.edgeShadow;
   roleVars["--bevel-light"] = edgeCss.bevelLight;
   roleVars["--bevel-dark"] = edgeCss.bevelDark;

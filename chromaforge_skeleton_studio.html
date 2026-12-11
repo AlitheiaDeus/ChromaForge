@@ -45,6 +45,10 @@
       --shape-btn: none;
       --shape-overlay: none;
       --shape-dock: none;
+      --shape-tile-inner: none;
+      --shape-btn-inner: none;
+      --shape-overlay-inner: none;
+      --shape-dock-inner: none;
       --edge-shadow: none;
 
       /* Lighting Slots */
@@ -279,6 +283,78 @@
 
     .ui-btn-sm { padding: 4px 8px; font-size: var(--text-xs); }
     .ui-btn-icon { width: 28px; height: 28px; padding: 0; }
+
+    /* Unclipped diagonal borders for aspect-invariant polygonal edge styles */
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-tile, .ui-dock, .ui-overlay-surface, .ui-btn:not(.ui-btn-ghost)) {
+      position: relative;
+      isolation: isolate;
+      border: none;
+      box-shadow: none;
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-tile {
+      background-color: var(--border-color);
+      background-image: none;
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-dock {
+      background-color: var(--border-color);
+      background-image: none;
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-overlay-surface {
+      background-color: var(--border-strong);
+      background-image: none;
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-btn:not(.ui-btn-ghost) {
+      background-color: var(--border-color);
+      background-image: none;
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-btn:not(.ui-btn-ghost):hover, .ui-btn:not(.ui-btn-ghost)[data-state="hover"], .ui-btn:not(.ui-btn-ghost):active, .ui-btn:not(.ui-btn-ghost)[data-state="active"]) {
+      background-color: var(--border-strong);
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-btn-solid, .ui-btn[data-state="selected"]) {
+      background-color: var(--accent-color);
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-btn[data-state="error"] {
+      background-color: var(--status-error);
+    }
+
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-tile, .ui-dock, .ui-overlay-surface, .ui-btn:not(.ui-btn-ghost))::before {
+      content: "";
+      position: absolute;
+      inset: var(--border-w);
+      z-index: -1;
+      pointer-events: none;
+      background-size: var(--tex-size);
+      box-shadow: var(--edge-shadow);
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-tile::before {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-surface);
+      clip-path: var(--shape-tile-inner);
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-dock::before {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-dock);
+      clip-path: var(--shape-dock-inner);
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-overlay-surface::before {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-overlay);
+      clip-path: var(--shape-overlay-inner);
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) .ui-btn:not(.ui-btn-ghost)::before {
+      background-color: var(--bg-surface);
+      background-image: var(--tex-elevated);
+      clip-path: var(--shape-btn-inner);
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-btn:not(.ui-btn-ghost):hover, .ui-btn:not(.ui-btn-ghost)[data-state="hover"])::before {
+      background-color: var(--bg-hover);
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-btn:not(.ui-btn-ghost):active, .ui-btn:not(.ui-btn-ghost)[data-state="active"])::before {
+      background-color: var(--bg-active);
+    }
+    :is([data-edge-style="chiseled-bevel"], [data-edge-style="notched-tab"]) :is(.ui-btn-solid, .ui-btn[data-state="selected"])::before {
+      background-color: var(--accent-color);
+    }
 
     .ui-split-btn { display: inline-flex; position: relative; }
     .ui-split-btn > .ui-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
